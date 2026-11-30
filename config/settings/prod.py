@@ -1,10 +1,12 @@
-"""Production settings for Hazazi Sport (Vercel & PostgreSQL ready)."""
+"""Production settings for Hazazi Sport (Vercel SQLite & PostgreSQL ready)."""
 
 import importlib.util
 import os
+import shutil
+from pathlib import Path
 
 from .base import *  # noqa: F403
-from .base import ALLOWED_HOSTS, MIDDLEWARE, env
+from .base import ALLOWED_HOSTS, BASE_DIR, DATABASES, MIDDLEWARE, env
 
 DEBUG = False
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -22,6 +24,14 @@ CSRF_TRUSTED_ORIGINS = [
     "https://*.vercel.app",
     *env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[]),
 ]
+
+# On Vercel Serverless (/var/task is read-only), copy bundled db.sqlite3 to writable /tmp
+if os.environ.get("VERCEL") and not os.environ.get("DATABASE_URL"):
+    src_db = BASE_DIR / "db.sqlite3"
+    tmp_db = Path("/tmp/db.sqlite3")
+    if src_db.exists() and not tmp_db.exists():
+        shutil.copy2(src_db, tmp_db)
+    DATABASES["default"]["NAME"] = str(tmp_db)
 
 # Serve /static/ cleanly in production (including Vercel Serverless) via WhiteNoise
 if importlib.util.find_spec("whitenoise") is not None:
