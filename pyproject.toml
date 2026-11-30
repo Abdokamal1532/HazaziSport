@@ -1,3 +1,23 @@
+[project]
+name = "hazazi-sport"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=5.2,<5.3",
+    "django-environ>=0.11",
+    "rapidfuzz>=3.9",
+    "httpx>=0.27",
+    "Pillow>=10.4",
+    "whitenoise>=6.7",
+    "psycopg[binary]>=3.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest-django>=4.9",
+    "ruff>=0.6",
+]
+
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.dev"
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
