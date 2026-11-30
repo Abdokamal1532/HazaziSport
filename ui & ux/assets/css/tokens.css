@@ -1,0 +1,178 @@
+/* ==========================================================================
+   هزازي سبورت — متغيرات التصميم المركزية (Design Tokens)
+   تُعرَّف على :root وتُبدَّل بخاصية data-theme على وسم html
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  /* الألوان الأساسية — الوضع الداكن (الافتراضي) */
+  --bg: #0A1224;            /* Navy 950 — خلفية الصفحة */
+  --surface: #101A33;       /* Navy 900 — الكروت (Surface 1) */
+  --surface-2: #17223F;     /* Navy 800 — الكروت المرتفعة (Surface 2) */
+  --surface-glass: rgba(16, 26, 51, 0.78);
+  --modal-backdrop: rgba(5, 10, 22, 0.72);
+  --border: #22305A;        /* الحدود */
+  --border-subtle: rgba(34, 48, 90, 0.6);
+
+  /* ألوان الهوية والحالات */
+  --primary: #19D3C5;       /* Teal من اللوجو */
+  --primary-hover: #0FB5A9; /* Teal 600 */
+  --primary-soft: rgba(25, 211, 197, 0.13);
+  --primary-glow: rgba(25, 211, 197, 0.28);
+  --on-primary: #061320;
+
+  --accent: #3B82F6;        /* Electric Blue */
+  --accent-soft: rgba(59, 130, 246, 0.14);
+
+  --gold: #F5B93B;          /* تمييز / مميَّز (Premium) */
+  --gold-soft: rgba(245, 185, 59, 0.14);
+
+  --live: #FF4D5E;          /* مباشر (LIVE) */
+  --live-soft: rgba(255, 77, 94, 0.14);
+
+  --success: #22C55E;       /* نجاح */
+  --success-soft: rgba(34, 197, 94, 0.14);
+
+  --warning: #F59E0B;       /* تحذير */
+  --warning-soft: rgba(245, 158, 11, 0.14);
+
+  --danger: #EF4444;        /* خطأ / حذف */
+  --danger-soft: rgba(239, 68, 68, 0.14);
+
+  --info: #38BDF8;          /* معلومة */
+  --info-soft: rgba(56, 189, 248, 0.14);
+
+  /* ألوان النصوص */
+  --text: #F2F6FF;          /* النص الأساسي */
+  --muted: #9AA8C7;         /* النص الثانوي */
+  --disabled: #5B6A8C;      /* نص معطَّل */
+
+  /* التدرجات (Gradients) */
+  --grad-brand: linear-gradient(135deg, #19D3C5 0%, #3B82F6 100%);
+  --grad-live: linear-gradient(135deg, #FF4D5E 0%, #F5B93B 100%);
+  --grad-hero:
+    radial-gradient(circle at 20% 0%, rgba(25, 211, 197, 0.18), transparent 50%),
+    radial-gradient(circle at 90% 30%, rgba(59, 130, 246, 0.18), transparent 50%),
+    #0A1224;
+
+  /* تدرجات الكروت الإحصائية (شفافية 10-15%) */
+  --stat-teal: linear-gradient(135deg, rgba(25, 211, 197, 0.14) 0%, rgba(16, 26, 51, 0.92) 70%);
+  --stat-blue: linear-gradient(135deg, rgba(59, 130, 246, 0.14) 0%, rgba(16, 26, 51, 0.92) 70%);
+  --stat-live: linear-gradient(135deg, rgba(255, 77, 94, 0.14) 0%, rgba(16, 26, 51, 0.92) 70%);
+  --stat-gold: linear-gradient(135deg, rgba(245, 185, 59, 0.14) 0%, rgba(16, 26, 51, 0.92) 70%);
+  --stat-green: linear-gradient(135deg, rgba(34, 197, 94, 0.14) 0%, rgba(16, 26, 51, 0.92) 70%);
+  --stat-info: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(16, 26, 51, 0.92) 70%);
+
+  /* الظلال */
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  --shadow-hover: 0 14px 40px rgba(25, 211, 197, 0.15);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.45);
+
+  /* الهياكل الرمادية (Skeleton) */
+  --skeleton-base: rgba(34, 48, 90, 0.45);
+  --skeleton-shine: rgba(242, 246, 255, 0.09);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  /* الألوان — الوضع الفاتح */
+  --bg: #F4F7FC;
+  --surface: #FFFFFF;
+  --surface-2: #EEF3FB;
+  --surface-glass: rgba(255, 255, 255, 0.84);
+  --modal-backdrop: rgba(11, 21, 48, 0.45);
+  --border: #DDE5F3;
+  --border-subtle: rgba(221, 229, 243, 0.85);
+
+  --primary: #0FA89C;       /* Teal أعمق لتباين أفضل WCAG AA */
+  --primary-hover: #0B8B81;
+  --primary-soft: rgba(15, 168, 156, 0.11);
+  --primary-glow: rgba(15, 168, 156, 0.24);
+  --on-primary: #FFFFFF;
+
+  --text: #0B1530;
+  --muted: #5A6A8C;
+  --disabled: #94A3B8;
+
+  --grad-hero:
+    radial-gradient(circle at 20% 0%, rgba(15, 168, 156, 0.14), transparent 50%),
+    radial-gradient(circle at 90% 30%, rgba(59, 130, 246, 0.13), transparent 50%),
+    #F4F7FC;
+
+  --stat-teal: linear-gradient(135deg, rgba(15, 168, 156, 0.12) 0%, #FFFFFF 75%);
+  --stat-blue: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, #FFFFFF 75%);
+  --stat-live: linear-gradient(135deg, rgba(255, 77, 94, 0.11) 0%, #FFFFFF 75%);
+  --stat-gold: linear-gradient(135deg, rgba(245, 185, 59, 0.13) 0%, #FFFFFF 75%);
+  --stat-green: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, #FFFFFF 75%);
+  --stat-info: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, #FFFFFF 75%);
+
+  --shadow: 0 8px 30px rgba(11, 21, 48, 0.06);
+  --shadow-hover: 0 14px 40px rgba(15, 168, 156, 0.16);
+  --shadow-lg: 0 20px 50px rgba(11, 21, 48, 0.14);
+
+  --skeleton-base: rgba(203, 213, 225, 0.55);
+  --skeleton-shine: rgba(255, 255, 255, 0.7);
+
+  color-scheme: light;
+}
+
+/* الثوابت المشتركة بين الوضعين */
+:root {
+  /* الخطوط */
+  --font-sans: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-en: 'Inter', 'Cairo', sans-serif;
+  --font-score: 'Inter', 'Cairo', sans-serif;
+
+  /* مقاسات النص: 12 / 14 / 16 / 18 / 20 / 24 / 32 / 40 / 56 */
+  --fs-xs: 0.75rem;    /* 12px */
+  --fs-sm: 0.875rem;   /* 14px */
+  --fs-md: 1rem;       /* 16px */
+  --fs-lg: 1.125rem;   /* 18px */
+  --fs-xl: 1.25rem;    /* 20px — عنوان القسم */
+  --fs-2xl: 1.5rem;    /* 24px */
+  --fs-3xl: 2rem;      /* 32px — العنوان الرئيسي للصفحة */
+  --fs-4xl: 2.5rem;    /* 40px */
+  --fs-5xl: 3.5rem;    /* 56px */
+
+  /* شبكة المسافات (مضاعفات 4px) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* تدوير الحواف */
+  --radius-field: 8px;   /* 8 للحقول */
+  --radius-sm: 12px;     /* 12 للأزرار */
+  --radius-md: 16px;     /* 16 للكروت */
+  --radius-lg: 24px;     /* 24 للنوافذ المنبثقة */
+  --radius-pill: 999px;  /* 999 للشارات */
+
+  /* الزجاج (Glassmorphism) */
+  --glass-blur: blur(14px);
+
+  /* نظام الحركة */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-base: 300ms;
+  --dur-page: 450ms;
+
+  /* أبعاد التخطيط الثابتة */
+  --sidebar-w: 260px;
+  --sidebar-collapsed-w: 76px;
+  --topbar-h: 68px;
+  --content-max-w: 1440px;
+  --mobile-nav-h: 66px;
+
+  /* طبقات العرض (Z-Index) */
+  --z-sticky: 30;
+  --z-sidebar: 45;
+  --z-topbar: 40;
+  --z-drawer: 70;
+  --z-modal: 80;
+  --z-toast: 95;
+}

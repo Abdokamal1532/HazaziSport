@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول — لوحة تحكم هزازي سبورت</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/pages/login.css">
+</head>
+<body>
+  <main class="login-layout">
+    <!-- الجزء الأول (يمين في RTL): نموذج تسجيل الدخول -->
+    <section class="login-form-pane">
+      <header class="login-top-tools">
+        <a href="../index.html" style="display:inline-flex;align-items:center;gap:10px">
+          <img src="../assets/img/logo-dark.png" alt="هزازي سبورت" class="brand-logo-dark" style="height:36px">
+          <img src="../assets/img/logo-light.png" alt="هزازي سبورت" class="brand-logo-light" style="height:36px">
+        </a>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="topbar-icon-btn" id="login-lang-btn" title="تبديل اللغة">EN / ع</button>
+          <button type="button" class="topbar-icon-btn" id="login-theme-btn" aria-label="تبديل المظهر"></button>
+        </div>
+      </header>
+
+      <!-- خطوة 1: بيانات الدخول -->
+      <div class="login-card-inner" id="step-credentials">
+        <div class="stagger-item" style="--stagger-index:0">
+          <span class="badge badge-teal" style="margin-block-end:10px">بوابة الإدارة المركزية · v1.0</span>
+          <h1 class="page-title" style="font-size:1.85rem">مرحباً بعودتك إلى هزازي سبورت</h1>
+          <p class="page-subtitle">سجّل الدخول لإدارة المباريات المباشرة والأخبار والتحليلات.</p>
+        </div>
+
+        <!-- تنبيه القفل المؤقت بعد 5 محاولات فاشلة -->
+        <div id="lockout-box" class="lockout-banner" style="display:none" role="alert">
+          <div>
+            <div style="font-weight:800;font-size:13px">تم قفل النموذج مؤقتاً لحماية الحساب</div>
+            <div style="font-size:12px;opacity:0.9">تجاوزت 5 محاولات فاشلة متتالية</div>
+          </div>
+          <span class="score-num" id="lockout-countdown" style="font-size:20px">30s</span>
+        </div>
+
+        <form id="login-form" novalidate style="display:flex;flex-direction:column;gap:var(--sp-4)">
+          <div class="stagger-item" style="--stagger-index:1">
+            <div class="floating-group">
+              <input type="text" id="login-email" class="input" placeholder=" " value="admin@hazazisport.com" autocomplete="username">
+              <label for="login-email" class="floating-label">البريد الإلكتروني أو اسم المستخدم</label>
+            </div>
+            <div class="field-error" id="err-email"></div>
+          </div>
+
+          <div class="stagger-item" style="--stagger-index:2">
+            <div class="floating-group">
+              <input type="password" id="login-password" class="input" placeholder=" " value="Hazazi@2026" autocomplete="current-password" style="padding-inline-end:44px">
+              <label for="login-password" class="floating-label">كلمة المرور</label>
+              <button type="button" class="login-pwd-toggle" id="btn-toggle-pwd" aria-label="إظهار أو إخفاء كلمة المرور">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="field-error" id="err-password"></div>
+          </div>
+
+          <div class="stagger-item" style="--stagger-index:3;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:var(--fs-xs);color:var(--muted);font-weight:600">
+              <input type="checkbox" class="checkbox" checked>
+              <span>تذكرني على هذا الجهاز</span>
+            </label>
+            <a href="#forgot" id="btn-forgot-pwd" style="font-size:var(--fs-xs);color:var(--primary);font-weight:700">نسيت كلمة المرور؟</a>
+          </div>
+
+          <div class="stagger-item" style="--stagger-index:4;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:var(--muted);font-weight:600">تفعيل خطوة التحقق بخطوتين (2FA) للتجربة</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="chk-enable-2fa">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="stagger-item" style="--stagger-index:5;display:flex;flex-direction:column;gap:10px;margin-top:4px">
+            <button type="submit" id="btn-login-submit" class="btn btn-primary btn-lg btn-gradient-shift" style="width:100%">
+              تسجيل الدخول إلى اللوحة
+            </button>
+            <div style="display:flex;gap:8px">
+              <button type="button" id="btn-fill-demo" class="btn btn-secondary btn-sm" style="flex:1">تعبئة بيانات المدير</button>
+              <button type="button" id="btn-test-fail" class="btn btn-ghost btn-sm" style="flex:1" title="محاكاة محاولة فاشلة لمعاينة الاهتزاز والقفل">اختبار محاولة خاطئة</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- خطوة 2 (اختيارية): التحقق بخطوتين 2FA من 6 خانات -->
+      <div class="login-card-inner" id="step-2fa" style="display:none;flex-direction:column">
+        <div>
+          <span class="badge badge-gold" style="margin-block-end:10px">حماية الحساب · 2FA</span>
+          <h2 class="page-title" style="font-size:1.65rem">التحقق بخطوتين</h2>
+          <p class="page-subtitle">أدخل الرمز المكوّن من 6 خانات المُرسل إلى تطبيق المصادقة أو تيليجرام.</p>
+        </div>
+
+        <div class="otp-grid">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-input" aria-label="الرقم 1">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-input" aria-label="الرقم 2">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-input" aria-label="الرقم 3">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-input" aria-label="الرقم 4">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-input" aria-label="الرقم 5">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-input" aria-label="الرقم 6">
+        </div>
+        <div class="field-error" id="err-2fa"></div>
+
+        <div style="display:flex;gap:10px">
+          <button type="button" id="btn-back-login" class="btn btn-secondary" style="flex:1">رجوع</button>
+          <button type="button" id="btn-verify-2fa" class="btn btn-primary btn-gradient-shift" style="flex:2">تأكيد ودخول</button>
+        </div>
+      </div>
+
+      <footer style="font-size:12px;color:var(--muted);text-align:center">
+        © 2026 هزازي سبورت — جميع الحقوق محفوظة · بيانات الدخول التجريبية: <code class="num">Hazazi@2026</code>
+      </footer>
+    </section>
+
+    <!-- الجزء الثاني (يسار في RTL): مشهد بصري متحرك بكرات ضوئية وكرة قدم ثلاثية الأبعاد -->
+    <aside class="login-visual-pane" id="login-visual-pane" aria-hidden="true">
+      <div class="login-orb teal parallax-orb"></div>
+      <div class="login-orb blue parallax-orb"></div>
+
+      <div class="ball-3d-stage" id="ball-3d-stage" style="transition:transform 180ms ease-out">
+        <div class="ball-orbit-ring"></div>
+        <div class="ball-orbit-ring second"></div>
+
+        <!-- كرة قدم ثلاثية الأبعاد بتدرجات وإضاءة ديناميكية -->
+        <svg viewBox="0 0 220 220" width="195" height="195" class="empty-float">
+          <defs>
+            <radialGradient id="sphereShade" cx="35%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="#2CF2E3"/>
+              <stop offset="42%" stop-color="#172A4F"/>
+              <stop offset="85%" stop-color="#0A1224"/>
+              <stop offset="100%" stop-color="#050914"/>
+            </radialGradient>
+            <linearGradient id="hexLine" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#19D3C5" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.45"/>
+            </linearGradient>
+          </defs>
+          <circle cx="110" cy="110" r="92" fill="url(#sphereShade)" stroke="url(#hexLine)" stroke-width="2.5"/>
+          <!-- مضلعات هندسية ثلاثية الأبعاد لكرة القدم -->
+          <polygon points="110,64 138,84 127,118 93,118 82,84" fill="rgba(25,211,197,0.18)" stroke="url(#hexLine)" stroke-width="2"/>
+          <path d="M110,64 L110,24 M138,84 L182,68 M127,118 L162,158 M93,118 L58,158 M82,84 L38,68" stroke="url(#hexLine)" stroke-width="1.8" opacity="0.75"/>
+          <polygon points="110,24 148,38 182,68 158,96 138,84" fill="none" stroke="rgba(242,246,255,0.16)" stroke-width="1.4"/>
+          <polygon points="110,24 72,38 38,68 62,96 82,84" fill="none" stroke="rgba(242,246,255,0.16)" stroke-width="1.4"/>
+          <ellipse cx="110" cy="208" rx="58" ry="8" fill="rgba(0,0,0,0.45)"/>
+        </svg>
+
+        <div class="floating-live-pill" style="top:-6px;inset-inline-end:-64px">
+          <span class="live-dot"></span>
+          <span>الهلال <strong class="score-num">2 - 1</strong> النصر</span>
+        </div>
+
+        <div class="floating-live-pill" style="bottom:4px;inset-inline-start:-72px">
+          <span style="color:var(--primary)">⚡</span>
+          <span>مزامنة لحظية · <strong class="num">142ms</strong></span>
+        </div>
+      </div>
+
+      <img src="../assets/img/logo-dark.png" alt="هزازي سبورت" style="height:52px;margin-block-end:var(--sp-4);position:relative;z-index:2">
+      <h2 style="font-size:var(--fs-2xl);font-weight:800;max-width:440px;position:relative;z-index:2;color:#F2F6FF">
+        غرفة عمليات متكاملة لإدارة النتائج المباشرة والمحتوى الرياضي
+      </h2>
+      <p style="color:#9AA8C7;max-width:410px;margin-block-start:10px;font-size:var(--fs-sm);position:relative;z-index:2">
+        تحكّم كامل في الجلب التلقائي من الـ API مع حماية التعديلات اليدوية، ونشر فوري للأخبار والإعلانات بسرعة فائقة.
+      </p>
+    </aside>
+  </main>
+
+  <script type="module" src="../assets/js/pages/login.js"></script>
+</body>
+</html>

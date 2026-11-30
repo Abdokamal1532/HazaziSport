@@ -1,0 +1,138 @@
+{
+  "globalEnabled": true,
+  "cookieConsentEnabled": true,
+  "adsTxt": "google.com, pub-9482716450123456, DIRECT, f08c47fec0942fa0\n# Hazazi Sport Authorized Digital Sellers\nindexexchange.com, 192837, RESELLER, 50b1c356f2c5c8fc",
+  "items": [
+    {
+      "id": "ad-1",
+      "name": "بانر قمة الجولة الرئيسي",
+      "type": "Google AdSense",
+      "placement": "leaderboard",
+      "placementAr": "أعلى الصفحة (Leaderboard)",
+      "devices": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ],
+      "pages": "الكل",
+      "countries": "السعودية، مصر، الخليج",
+      "startDate": "2026-11-01",
+      "endDate": "2026-12-31",
+      "priority": 1,
+      "active": true,
+      "abTest": true,
+      "impressions": 412800,
+      "clicks": 9840,
+      "revenue": 820,
+      "code": "<ins class=\"adsbygoogle\" data-ad-slot=\"112233\"></ins>"
+    },
+    {
+      "id": "ad-2",
+      "name": "إعلان الشريط الجانبي الثابت",
+      "type": "Google Ad Manager",
+      "placement": "sidebar",
+      "placementAr": "الشريط الجانبي (Sidebar)",
+      "devices": [
+        "desktop"
+      ],
+      "pages": "الأخبار، المباريات",
+      "countries": "الكل",
+      "startDate": "2026-11-10",
+      "endDate": "2026-12-20",
+      "priority": 2,
+      "active": true,
+      "abTest": false,
+      "impressions": 265400,
+      "clicks": 4910,
+      "revenue": 410,
+      "code": "/21775744923/hazazi_sidebar_300x250"
+    },
+    {
+      "id": "ad-3",
+      "name": "إعلان داخل الخبر (الفقرة 2)",
+      "type": "بانر مخصص",
+      "placement": "in-article",
+      "placementAr": "داخل الخبر (بعد الفقرة n)",
+      "devices": [
+        "desktop",
+        "mobile"
+      ],
+      "pages": "صفحة الخبر",
+      "countries": "السعودية، الإمارات",
+      "startDate": "2026-11-15",
+      "endDate": "2026-12-15",
+      "priority": 1,
+      "active": true,
+      "abTest": true,
+      "impressions": 198200,
+      "clicks": 6120,
+      "revenue": 310,
+      "code": "https://hazazisport.com/promo-jersey"
+    },
+    {
+      "id": "ad-4",
+      "name": "تضمين فيديو رعاية البطولة",
+      "type": "فيديو / YouTube",
+      "placement": "below-article",
+      "placementAr": "أسفل الخبر",
+      "devices": [
+        "desktop",
+        "tablet"
+      ],
+      "pages": "صفحة الخبر",
+      "countries": "الكل",
+      "startDate": "2026-11-01",
+      "endDate": "2026-12-30",
+      "priority": 3,
+      "active": true,
+      "abTest": false,
+      "impressions": 114000,
+      "clicks": 2840,
+      "revenue": 165,
+      "code": "https://youtube.com/embed/demo"
+    },
+    {
+      "id": "ad-5",
+      "name": "شريط الموبايل السفلي اللاصق",
+      "type": "Alibaba / أفلييت",
+      "placement": "mobile-sticky",
+      "placementAr": "شريط ثابت أسفل الموبايل",
+      "devices": [
+        "mobile"
+      ],
+      "pages": "الكل",
+      "countries": "مصر، المغرب",
+      "startDate": "2026-11-05",
+      "endDate": "2026-12-25",
+      "priority": 2,
+      "active": true,
+      "abTest": false,
+      "impressions": 308500,
+      "clicks": 8210,
+      "revenue": 135,
+      "code": "https://s.click.aliexpress.com/e/demo"
+    },
+    {
+      "id": "ad-6",
+      "name": "فاصل بين المباريات المباشرة",
+      "type": "كود HTML مخصص",
+      "placement": "between-matches",
+      "placementAr": "بين المباريات في القائمة",
+      "devices": [
+        "desktop",
+        "mobile"
+      ],
+      "pages": "المباريات",
+      "countries": "الكل",
+      "startDate": "2026-11-20",
+      "endDate": "2026-12-31",
+      "priority": 2,
+      "active": false,
+      "abTest": false,
+      "impressions": 72100,
+      "clicks": 1320,
+      "revenue": 0,
+      "code": "<div class='sponsor-box'>راعي البث المباشر</div>"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>هزازي سبورت — المنظومة الكاملة (30 صفحة)</title>
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+</head>
+<body style="background:var(--grad-hero);min-height:100vh;padding:32px 20px">
+  <main style="max-width:1160px;margin-inline:auto;display:flex;flex-direction:column;gap:28px" class="anim-page-enter">
+    <section class="card" style="text-align:center;padding:36px 24px">
+      <img src="assets/img/logo-dark.png" alt="هزازي سبورت" style="height:56px;margin:0 auto 14px">
+      <span class="badge badge-success" style="margin-bottom:10px">✔ المنظومة مكتملة بالكامل — 18 صفحة إدارة + 12 صفحة للموقع العام</span>
+      <h1 class="page-title" style="margin-bottom:8px">منظومة هزازي سبورت (UI/UX Spec v1.0)</h1>
+      <p style="color:var(--muted);max-width:650px;margin-inline:auto;margin-bottom:22px">
+        واجهة كاملة بـ HTML + CSS + JavaScript (ES Modules)، دعم الوضع الداكن/الفاتح مع Circle Reveal، العربية RTL والإنجليزية LTR، وطبقة بيانات منفصلة جاهزة للربط الفوري مع الـ API.
+      </p>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+        <a href="site/index.html" class="btn btn-primary btn-lg btn-gradient-shift">⚽ دخول الموقع العام للزوار</a>
+        <a href="admin/index.html" class="btn btn-secondary btn-lg">⚙️ دخول لوحة التحكم (Admin)</a>
+        <a href="admin/login.html" class="btn btn-ghost btn-lg">🔐 صفحة تسجيل الدخول</a>
+      </div>
+    </section>
+
+    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:24px" id="hub-cols">
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">⚙️ صفحات لوحة التحكم (Admin Dashboard)</h2><span class="badge badge-teal">18 صفحة + المحرر</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px">
+          <a href="admin/login.html" class="btn btn-secondary btn-sm">1. تسجيل الدخول</a>
+          <a href="admin/index.html" class="btn btn-secondary btn-sm">2. الرئيسية</a>
+          <a href="admin/matches.html" class="btn btn-secondary btn-sm">3. إدارة المباريات</a>
+          <a href="admin/match-detail.html?id=m-101" class="btn btn-secondary btn-sm">4. تفاصيل المباراة</a>
+          <a href="admin/teams.html" class="btn btn-secondary btn-sm">5. الفرق</a>
+          <a href="admin/leagues.html" class="btn btn-secondary btn-sm">6. الدوريات والترتيب</a>
+          <a href="admin/players.html" class="btn btn-secondary btn-sm">7. اللاعبون</a>
+          <a href="admin/api-center.html" class="btn btn-secondary btn-sm">8. مركز الجلب API</a>
+          <a href="admin/news.html" class="btn btn-secondary btn-sm">9. الأخبار</a>
+          <a href="admin/news-editor.html" class="btn btn-secondary btn-sm">9ب. محرر الأخبار</a>
+          <a href="admin/ads.html" class="btn btn-secondary btn-sm">10. الإعلانات</a>
+          <a href="admin/users.html" class="btn btn-secondary btn-sm">11. المستخدمون</a>
+          <a href="admin/logs.html" class="btn btn-secondary btn-sm">12. سجل العمليات</a>
+          <a href="admin/analytics.html" class="btn btn-secondary btn-sm">13. التحليلات</a>
+          <a href="admin/seo.html" class="btn btn-secondary btn-sm">14. السيو SEO</a>
+          <a href="admin/integrations.html" class="btn btn-secondary btn-sm">15. التكاملات</a>
+          <a href="admin/media.html" class="btn btn-secondary btn-sm">16. مكتبة الوسائط</a>
+          <a href="admin/notifications.html" class="btn btn-secondary btn-sm">17. الإشعارات</a>
+          <a href="admin/settings.html" class="btn btn-secondary btn-sm">18. الإعدادات</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">🌐 صفحات الموقع العام (للزوار)</h2><span class="badge badge-gold">12 صفحة</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
+          <a href="site/index.html" class="btn btn-secondary btn-sm">1. الرئيسية</a>
+          <a href="site/matches.html" class="btn btn-secondary btn-sm">2. المباريات</a>
+          <a href="site/match.html?id=m-101" class="btn btn-secondary btn-sm">3. تفاصيل المباراة</a>
+          <a href="site/league.html?id=saudi-pro" class="btn btn-secondary btn-sm">4. الدوري</a>
+          <a href="site/team.html?id=hilal" class="btn btn-secondary btn-sm">5. الفريق</a>
+          <a href="site/player.html?id=p-01" class="btn btn-secondary btn-sm">6. اللاعب</a>
+          <a href="site/news.html" class="btn btn-secondary btn-sm">7. الأخبار</a>
+          <a href="site/article.html?id=news-1" class="btn btn-secondary btn-sm">8. صفحة الخبر</a>
+          <a href="site/search.html" class="btn btn-secondary btn-sm">9. البحث</a>
+          <a href="site/favorites.html" class="btn btn-secondary btn-sm">10. المفضلة ★</a>
+          <a href="site/pages.html" class="btn btn-secondary btn-sm">11. من نحن / اتصل بنا</a>
+          <a href="site/404.html" class="btn btn-secondary btn-sm">12. صفحة 404</a>
+          <a href="site/maintenance.html" class="btn btn-secondary btn-sm">12ب. صفحة الصيانة</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <style>@media (max-width: 860px) { #hub-cols { grid-template-columns: 1fr !important; } }</style>
+</body>
+</html>

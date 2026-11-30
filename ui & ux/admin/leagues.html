@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدوريات والترتيب — لوحة تحكم هزازي سبورت</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/pages/matches.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <div class="breadcrumb-bar" id="app-breadcrumb"></div>
+      <main class="page-content anim-page-enter">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">الدوريات وجداول الترتيب</h1>
+            <p class="page-subtitle">تفعيل وإخفاء الدوريات، الترتيب الملوّن حسب المقاعد القارية والهبوط، مع التعديل اليدوي المسجّل.</p>
+          </div>
+        </div>
+
+        <!-- كروت الدوريات الأربعة مع مفتاح تفعيل/إخفاء -->
+        <section id="leagues-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--sp-4)"></section>
+
+        <!-- تبويبات الدوري المحدد -->
+        <nav class="tabs-nav" id="league-tabs-nav">
+          <button type="button" class="tab-btn active" data-tab="standings">الترتيب</button>
+          <button type="button" class="tab-btn" data-tab="scorers">الهدافون</button>
+          <button type="button" class="tab-btn" data-tab="assists">صنّاع الأهداف</button>
+          <button type="button" class="tab-btn" data-tab="cards">البطاقات</button>
+          <button type="button" class="tab-btn" data-tab="rounds">الجدول الكامل للجولات</button>
+        </nav>
+
+        <section id="league-tab-panel"></section>
+      </main>
+    </div>
+    <nav class="mobile-bottom-nav" id="app-mobile-nav"></nav>
+  </div>
+  <script type="module" src="../assets/js/pages/leagues.js"></script>
+</body>
+</html>

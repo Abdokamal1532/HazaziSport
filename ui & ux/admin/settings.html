@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإعدادات العامة — لوحة تحكم هزازي سبورت</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <div class="breadcrumb-bar" id="app-breadcrumb"></div>
+      <main class="page-content anim-page-enter">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">الإعدادات العامة للنظام (Settings)</h1>
+            <p class="page-subtitle">الهوية البصرية، ترتيب أقسام الرئيسية بالسحب، وضع الصيانة، النسخ الاحتياطي، والأمان والسياسات القانونية.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-primary btn-gradient-shift" id="btn-save-all-settings">حفظ جميع الإعدادات</button>
+          </div>
+        </div>
+
+        <nav class="tabs-nav" id="settings-tabs-nav">
+          <button type="button" class="tab-btn active" data-tab="general">عام</button>
+          <button type="button" class="tab-btn" data-tab="appearance">المظهر والألوان</button>
+          <button type="button" class="tab-btn" data-tab="homepage">ترتيب الرئيسية</button>
+          <button type="button" class="tab-btn" data-tab="maintenance">الصيانة والكاش</button>
+          <button type="button" class="tab-btn" data-tab="backup">النسخ الاحتياطي</button>
+          <button type="button" class="tab-btn" data-tab="security">الأمان</button>
+          <button type="button" class="tab-btn" data-tab="legal">قانوني</button>
+        </nav>
+
+        <section id="settings-tab-panel"></section>
+      </main>
+    </div>
+    <nav class="mobile-bottom-nav" id="app-mobile-nav"></nav>
+  </div>
+  <script type="module" src="../assets/js/pages/settings.js"></script>
+</body>
+</html>

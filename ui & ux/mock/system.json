@@ -1,0 +1,309 @@
+{
+  "apiCenter": {
+    "provider": "API-Football",
+    "apiKey": "hz_live_9940a8b7c6d5e4f3210987654321",
+    "connected": true,
+    "used": 4120,
+    "limit": 7500,
+    "conflictPolicy": "keep_manual",
+    "toggles": [
+      {
+        "id": "leagues",
+        "label": "الدوريات والبطولات",
+        "enabled": true
+      },
+      {
+        "id": "teams",
+        "label": "الفرق والشعارات",
+        "enabled": true
+      },
+      {
+        "id": "players",
+        "label": "اللاعبون وصورهم",
+        "enabled": true
+      },
+      {
+        "id": "current_matches",
+        "label": "المباريات الحالية والقادمة",
+        "enabled": true
+      },
+      {
+        "id": "past_matches",
+        "label": "المباريات السابقة (حسب الفترة)",
+        "enabled": true
+      },
+      {
+        "id": "standings",
+        "label": "جدول الترتيب",
+        "enabled": true
+      },
+      {
+        "id": "lineups",
+        "label": "التشكيلات الرسمية",
+        "enabled": true
+      },
+      {
+        "id": "lineup_changes",
+        "label": "تغييرات التشكيلة وأوقاتها",
+        "enabled": true
+      },
+      {
+        "id": "events",
+        "label": "الأحداث (أهداف/بطاقات/VAR)",
+        "enabled": true
+      },
+      {
+        "id": "stats",
+        "label": "إحصائيات المباريات",
+        "enabled": true
+      },
+      {
+        "id": "injuries",
+        "label": "الإصابات والإيقافات",
+        "enabled": false
+      },
+      {
+        "id": "transfers",
+        "label": "سوق الانتقالات",
+        "enabled": true
+      },
+      {
+        "id": "predictions",
+        "label": "التوقعات والأرقام",
+        "enabled": true
+      }
+    ],
+    "schedules": [
+      {
+        "id": "live",
+        "type": "المباريات المباشرة",
+        "interval": "كل 30 ثانية أثناء المباراة",
+        "cron": "*/1 * * * *",
+        "nextSec": 28,
+        "active": true
+      },
+      {
+        "id": "today",
+        "type": "مباريات اليوم",
+        "interval": "كل 10 دقائق",
+        "cron": "*/10 * * * *",
+        "nextSec": 340,
+        "active": true
+      },
+      {
+        "id": "standings",
+        "type": "الترتيب",
+        "interval": "كل ساعة أو بعد انتهاء مباراة",
+        "cron": "0 * * * *",
+        "nextSec": 1820,
+        "active": true
+      },
+      {
+        "id": "lineups",
+        "type": "التشكيلات",
+        "interval": "قبل المباراة بساعة ثم كل 5 دقائق",
+        "cron": "*/5 * * * *",
+        "nextSec": 215,
+        "active": true
+      },
+      {
+        "id": "teams_players",
+        "type": "الفرق واللاعبون",
+        "interval": "يومياً الساعة 3 فجراً",
+        "cron": "0 3 * * *",
+        "nextSec": 21400,
+        "active": true
+      },
+      {
+        "id": "transfers",
+        "type": "الانتقالات والإصابات",
+        "interval": "كل 6 ساعات",
+        "cron": "0 */6 * * *",
+        "nextSec": 9600,
+        "active": false
+      }
+    ],
+    "history": [
+      {
+        "time": "2026-11-30 20:44",
+        "type": "المباريات المباشرة",
+        "added": 0,
+        "updated": 4,
+        "failed": 0,
+        "duration": "1.2s",
+        "status": "ok"
+      },
+      {
+        "time": "2026-11-30 20:30",
+        "type": "مباريات اليوم",
+        "added": 2,
+        "updated": 10,
+        "failed": 0,
+        "duration": "2.4s",
+        "status": "ok"
+      },
+      {
+        "time": "2026-11-30 19:00",
+        "type": "التشكيلات",
+        "added": 8,
+        "updated": 0,
+        "failed": 1,
+        "duration": "3.1s",
+        "status": "warn",
+        "error": "تشكيلة مباراة مانشستر يونايتد وتوتنهام غير متوفرة بسبب التأجيل"
+      },
+      {
+        "time": "2026-11-30 03:00",
+        "type": "الفرق واللاعبون",
+        "added": 14,
+        "updated": 60,
+        "failed": 0,
+        "duration": "8.7s",
+        "status": "ok"
+      }
+    ]
+  },
+  "media": [
+    {
+      "id": "med-1",
+      "name": "derby-riyadh-cover.webp",
+      "folder": "مباريات",
+      "tags": [
+        "الهلال",
+        "النصر",
+        "دوري روشن"
+      ],
+      "size": "148 KB",
+      "dims": "1200×675",
+      "uploader": "خالد الدوسري",
+      "usedIn": "خبر: قمة الرياض تشتعل",
+      "gradient": "linear-gradient(135deg,#1D4ED8,#19D3C5)",
+      "image": "../assets/img/photos/news-derby-riyadh.jpg"
+    },
+    {
+      "id": "med-2",
+      "name": "cairo-derby-fans.webp",
+      "folder": "مباريات",
+      "tags": [
+        "الأهلي",
+        "الزمالك"
+      ],
+      "size": "182 KB",
+      "dims": "1200×675",
+      "uploader": "محمود شوقي",
+      "usedIn": "خبر: قمة الكرة المصرية",
+      "gradient": "linear-gradient(135deg,#DC2626,#F5B93B)",
+      "image": "../assets/img/photos/news-cairo-derby.jpg"
+    },
+    {
+      "id": "med-3",
+      "name": "anfield-night-lights.webp",
+      "folder": "ملاعب",
+      "tags": [
+        "ليفربول",
+        "البريميرليغ"
+      ],
+      "size": "210 KB",
+      "dims": "1600×900",
+      "uploader": "سارة المنصور",
+      "usedIn": "خبر: قمة أنفيلد",
+      "gradient": "linear-gradient(135deg,#C8102E,#0A1224)",
+      "image": "../assets/img/photos/stadium-modern.jpg"
+    },
+    {
+      "id": "med-4",
+      "name": "bernabeu-clasico.webp",
+      "folder": "ملاعب",
+      "tags": [
+        "ريال مدريد",
+        "برشلونة"
+      ],
+      "size": "195 KB",
+      "dims": "1600×900",
+      "uploader": "زياد الحربي",
+      "usedIn": "",
+      "gradient": "linear-gradient(135deg,#4F46E5,#A50044)",
+      "image": "../assets/img/photos/news-anfield-clash.jpg"
+    },
+    {
+      "id": "med-5",
+      "name": "banner-ramadan-cup.webp",
+      "folder": "إعلانات",
+      "tags": [
+        "بانر",
+        "رعاية"
+      ],
+      "size": "94 KB",
+      "dims": "728×90",
+      "uploader": "زياد الحربي",
+      "usedIn": "إعلان: بانر قمة الجولة",
+      "gradient": "linear-gradient(135deg,#0FA89C,#3B82F6)",
+      "image": "../assets/img/photos/news-clasico-bernabeu.jpg"
+    },
+    {
+      "id": "med-6",
+      "name": "salah-celebration.webp",
+      "folder": "لاعبون",
+      "tags": [
+        "محمد صلاح",
+        "أرقام"
+      ],
+      "size": "132 KB",
+      "dims": "1080×1080",
+      "uploader": "خالد الدوسري",
+      "usedIn": "خبر: أرقام محمد صلاح القياسية",
+      "gradient": "linear-gradient(135deg,#991B1B,#19D3C5)",
+      "image": "../assets/img/photos/player-portrait.jpg"
+    }
+  ],
+  "seo": {
+    "score": 88,
+    "clicks": 184200,
+    "impressions": 2490000,
+    "avgPosition": 4.2,
+    "ctr": "7.4%",
+    "topKeywords": [
+      {
+        "kw": "مباريات اليوم مباشر",
+        "clicks": 44200,
+        "pos": 2.1,
+        "ctr": "11.2%"
+      },
+      {
+        "kw": "نتيجة مباراة الهلال والنصر",
+        "clicks": 31800,
+        "pos": 1.8,
+        "ctr": "14.5%"
+      },
+      {
+        "kw": "ترتيب دوري روشن السعودي",
+        "clicks": 22400,
+        "pos": 3.4,
+        "ctr": "8.9%"
+      },
+      {
+        "kw": "موعد مباراة الأهلي والزمالك",
+        "clicks": 19700,
+        "pos": 2.7,
+        "ctr": "10.1%"
+      }
+    ],
+    "issues": [
+      {
+        "severity": "warning",
+        "page": "/news/winter-transfers",
+        "issue": "وصف الميتا أطول من 160 حرفاً (178 حرفاً)"
+      },
+      {
+        "severity": "danger",
+        "page": "/teams/qadsiah",
+        "issue": "صورة الملعب بدون نص بديل (Alt Text)"
+      },
+      {
+        "severity": "info",
+        "page": "/matches/m-110",
+        "issue": "يُفضّل إضافة Schema لحالة المباراة المؤجلة"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "saudi-pro",
+    "nameAr": "دوري روشن السعودي",
+    "nameEn": "Saudi Pro League",
+    "countryAr": "السعودية",
+    "countryEn": "Saudi Arabia",
+    "flag": "🇸🇦",
+    "season": "2026/2027",
+    "teamsCount": 18,
+    "active": true,
+    "color": "#19D3C5"
+  },
+  {
+    "id": "egypt-pl",
+    "nameAr": "الدوري المصري الممتاز",
+    "nameEn": "Egyptian Premier League",
+    "countryAr": "مصر",
+    "countryEn": "Egypt",
+    "flag": "🇪🇬",
+    "season": "2026/2027",
+    "teamsCount": 18,
+    "active": true,
+    "color": "#EF4444"
+  },
+  {
+    "id": "epl",
+    "nameAr": "الدوري الإنجليزي الممتاز",
+    "nameEn": "Premier League",
+    "countryAr": "إنجلترا",
+    "countryEn": "England",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "season": "2026/2027",
+    "teamsCount": 20,
+    "active": true,
+    "color": "#3B82F6"
+  },
+  {
+    "id": "laliga",
+    "nameAr": "الدوري الإسباني لا ليغا",
+    "nameEn": "La Liga",
+    "countryAr": "إسبانيا",
+    "countryEn": "Spain",
+    "flag": "🇪🇸",
+    "season": "2026/2027",
+    "teamsCount": 20,
+    "active": true,
+    "color": "#F5B93B"
+  }
+]

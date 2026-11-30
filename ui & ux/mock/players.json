@@ -1,0 +1,2822 @@
+[
+  {
+    "id": "p-01",
+    "nameAr": "سالم الدوسري",
+    "nameEn": "Salem Al-Dawsari",
+    "teamId": "hilal",
+    "teamAr": "الهلال",
+    "teamEn": "Al Hilal",
+    "teamColor": "#1D4ED8",
+    "leagueId": "saudi-pro",
+    "pos": "LW",
+    "number": 29,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 33,
+    "height": "174 سم",
+    "weight": "72 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€4.5M",
+    "isStar": true,
+    "stats": {
+      "apps": 22,
+      "goals": 14,
+      "assists": 9,
+      "yellow": 1,
+      "red": 0,
+      "rating": 8.4
+    },
+    "radar": {
+      "pace": 89,
+      "shooting": 84,
+      "passing": 83,
+      "dribbling": 91,
+      "defending": 48,
+      "physical": 76
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "الهلال",
+        "fee": "€4.5M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-02",
+    "nameAr": "ألكسندر ميتروفيتش",
+    "nameEn": "Aleksandar Mitrovic",
+    "teamId": "hilal",
+    "teamAr": "الهلال",
+    "teamEn": "Al Hilal",
+    "teamColor": "#1D4ED8",
+    "leagueId": "saudi-pro",
+    "pos": "ST",
+    "number": 9,
+    "nationalityAr": "صربيا",
+    "flag": "🇷🇸",
+    "age": 30,
+    "height": "189 سم",
+    "weight": "89 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€28M",
+    "isStar": true,
+    "stats": {
+      "apps": 21,
+      "goals": 21,
+      "assists": 4,
+      "yellow": 1,
+      "red": 0,
+      "rating": 8.6
+    },
+    "radar": {
+      "pace": 74,
+      "shooting": 92,
+      "passing": 72,
+      "dribbling": 75,
+      "defending": 42,
+      "physical": 91
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "الهلال",
+        "fee": "€28M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-03",
+    "nameAr": "كريستيانو رونالدو",
+    "nameEn": "Cristiano Ronaldo",
+    "teamId": "nassr",
+    "teamAr": "النصر",
+    "teamEn": "Al Nassr",
+    "teamColor": "#EAB308",
+    "leagueId": "saudi-pro",
+    "pos": "ST",
+    "number": 7,
+    "nationalityAr": "البرتغال",
+    "flag": "🇵🇹",
+    "age": 40,
+    "height": "187 سم",
+    "weight": "83 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€15M",
+    "isStar": true,
+    "stats": {
+      "apps": 22,
+      "goals": 23,
+      "assists": 5,
+      "yellow": 3,
+      "red": 0,
+      "rating": 8.5
+    },
+    "radar": {
+      "pace": 81,
+      "shooting": 94,
+      "passing": 79,
+      "dribbling": 83,
+      "defending": 35,
+      "physical": 86
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "النصر",
+        "fee": "€15M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-04",
+    "nameAr": "كريم بنزيما",
+    "nameEn": "Karim Benzema",
+    "teamId": "ittihad",
+    "teamAr": "الاتحاد",
+    "teamEn": "Al Ittihad",
+    "teamColor": "#D97706",
+    "leagueId": "saudi-pro",
+    "pos": "ST",
+    "number": 9,
+    "nationalityAr": "فرنسا",
+    "flag": "🇫🇷",
+    "age": 37,
+    "height": "185 سم",
+    "weight": "81 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€10M",
+    "isStar": true,
+    "stats": {
+      "apps": 20,
+      "goals": 17,
+      "assists": 7,
+      "yellow": 2,
+      "red": 0,
+      "rating": 8.2
+    },
+    "radar": {
+      "pace": 77,
+      "shooting": 89,
+      "passing": 84,
+      "dribbling": 85,
+      "defending": 40,
+      "physical": 79
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "الاتحاد",
+        "fee": "€10M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-05",
+    "nameAr": "رياض محرز",
+    "nameEn": "Riyad Mahrez",
+    "teamId": "ahli-sa",
+    "teamAr": "الأهلي السعودي",
+    "teamEn": "Al Ahli",
+    "teamColor": "#059669",
+    "leagueId": "saudi-pro",
+    "pos": "RW",
+    "number": 7,
+    "nationalityAr": "الجزائر",
+    "flag": "🇩🇿",
+    "age": 34,
+    "height": "179 سم",
+    "weight": "67 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€12M",
+    "isStar": true,
+    "stats": {
+      "apps": 22,
+      "goals": 11,
+      "assists": 13,
+      "yellow": 2,
+      "red": 0,
+      "rating": 8.1
+    },
+    "radar": {
+      "pace": 82,
+      "shooting": 83,
+      "passing": 88,
+      "dribbling": 92,
+      "defending": 39,
+      "physical": 66
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "الأهلي السعودي",
+        "fee": "€12M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-06",
+    "nameAr": "إمام عاشور",
+    "nameEn": "Emam Ashour",
+    "teamId": "ahly-eg",
+    "teamAr": "الأهلي المصري",
+    "teamEn": "Al Ahly SC",
+    "teamColor": "#DC2626",
+    "leagueId": "egypt-pl",
+    "pos": "CM",
+    "number": 22,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 27,
+    "height": "180 سم",
+    "weight": "75 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€3.5M",
+    "isStar": true,
+    "stats": {
+      "apps": 21,
+      "goals": 11,
+      "assists": 8,
+      "yellow": 2,
+      "red": 0,
+      "rating": 8.3
+    },
+    "radar": {
+      "pace": 83,
+      "shooting": 82,
+      "passing": 84,
+      "dribbling": 85,
+      "defending": 71,
+      "physical": 82
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "الأهلي المصري",
+        "fee": "€3.5M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-07",
+    "nameAr": "وسام أبو علي",
+    "nameEn": "Wessam Abou Ali",
+    "teamId": "ahly-eg",
+    "teamAr": "الأهلي المصري",
+    "teamEn": "Al Ahly SC",
+    "teamColor": "#DC2626",
+    "leagueId": "egypt-pl",
+    "pos": "ST",
+    "number": 9,
+    "nationalityAr": "فلسطين",
+    "flag": "🇵🇸",
+    "age": 26,
+    "height": "186 سم",
+    "weight": "80 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€4.0M",
+    "isStar": true,
+    "stats": {
+      "apps": 19,
+      "goals": 16,
+      "assists": 4,
+      "yellow": 1,
+      "red": 0,
+      "rating": 8.4
+    },
+    "radar": {
+      "pace": 82,
+      "shooting": 86,
+      "passing": 73,
+      "dribbling": 78,
+      "defending": 41,
+      "physical": 84
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "الأهلي المصري",
+        "fee": "€4.0M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-08",
+    "nameAr": "أحمد سيد زيزو",
+    "nameEn": "Ahmed Sayed Zizo",
+    "teamId": "zamalek",
+    "teamAr": "الزمالك",
+    "teamEn": "Zamalek SC",
+    "teamColor": "#E11D48",
+    "leagueId": "egypt-pl",
+    "pos": "RW",
+    "number": 25,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 29,
+    "height": "177 سم",
+    "weight": "73 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€4.5M",
+    "isStar": true,
+    "stats": {
+      "apps": 22,
+      "goals": 12,
+      "assists": 11,
+      "yellow": 5,
+      "red": 0,
+      "rating": 8.3
+    },
+    "radar": {
+      "pace": 85,
+      "shooting": 84,
+      "passing": 86,
+      "dribbling": 86,
+      "defending": 52,
+      "physical": 79
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "الزمالك",
+        "fee": "€4.5M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-09",
+    "nameAr": "فيستون مايلي",
+    "nameEn": "Fiston Mayele",
+    "teamId": "pyramids",
+    "teamAr": "بيراميدز",
+    "teamEn": "Pyramids FC",
+    "teamColor": "#0284C7",
+    "leagueId": "egypt-pl",
+    "pos": "ST",
+    "number": 9,
+    "nationalityAr": "الكونغو",
+    "flag": "🇨🇩",
+    "age": 30,
+    "height": "182 سم",
+    "weight": "78 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€2.5M",
+    "isStar": false,
+    "stats": {
+      "apps": 21,
+      "goals": 15,
+      "assists": 3,
+      "yellow": 1,
+      "red": 0,
+      "rating": 8.0
+    },
+    "radar": {
+      "pace": 84,
+      "shooting": 83,
+      "passing": 69,
+      "dribbling": 77,
+      "defending": 38,
+      "physical": 83
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "بيراميدز",
+        "fee": "€2.5M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-10",
+    "nameAr": "محمد صلاح",
+    "nameEn": "Mohamed Salah",
+    "teamId": "liverpool",
+    "teamAr": "ليفربول",
+    "teamEn": "Liverpool",
+    "teamColor": "#C8102E",
+    "leagueId": "epl",
+    "pos": "RW",
+    "number": 11,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 33,
+    "height": "175 سم",
+    "weight": "72 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€55M",
+    "isStar": true,
+    "stats": {
+      "apps": 25,
+      "goals": 24,
+      "assists": 15,
+      "yellow": 5,
+      "red": 0,
+      "rating": 8.9
+    },
+    "radar": {
+      "pace": 90,
+      "shooting": 91,
+      "passing": 87,
+      "dribbling": 90,
+      "defending": 46,
+      "physical": 81
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "ليفربول",
+        "fee": "€55M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-11",
+    "nameAr": "إيرلينغ هالاند",
+    "nameEn": "Erling Haaland",
+    "teamId": "mancity",
+    "teamAr": "مانشستر سيتي",
+    "teamEn": "Man City",
+    "teamColor": "#38BDF8",
+    "leagueId": "epl",
+    "pos": "ST",
+    "number": 9,
+    "nationalityAr": "النرويج",
+    "flag": "🇳🇴",
+    "age": 25,
+    "height": "194 سم",
+    "weight": "88 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€180M",
+    "isStar": true,
+    "stats": {
+      "apps": 25,
+      "goals": 26,
+      "assists": 3,
+      "yellow": 4,
+      "red": 0,
+      "rating": 8.7
+    },
+    "radar": {
+      "pace": 89,
+      "shooting": 95,
+      "passing": 68,
+      "dribbling": 79,
+      "defending": 45,
+      "physical": 92
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "مانشستر سيتي",
+        "fee": "€180M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-12",
+    "nameAr": "بوكايو ساكا",
+    "nameEn": "Bukayo Saka",
+    "teamId": "arsenal",
+    "teamAr": "أرسنال",
+    "teamEn": "Arsenal",
+    "teamColor": "#EF0107",
+    "leagueId": "epl",
+    "pos": "RW",
+    "number": 7,
+    "nationalityAr": "إنجلترا",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "age": 24,
+    "height": "178 سم",
+    "weight": "72 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€140M",
+    "isStar": true,
+    "stats": {
+      "apps": 24,
+      "goals": 14,
+      "assists": 12,
+      "yellow": 1,
+      "red": 0,
+      "rating": 8.4
+    },
+    "radar": {
+      "pace": 87,
+      "shooting": 84,
+      "passing": 86,
+      "dribbling": 90,
+      "defending": 61,
+      "physical": 77
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "أرسنال",
+        "fee": "€140M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-13",
+    "nameAr": "كول بالمر",
+    "nameEn": "Cole Palmer",
+    "teamId": "chelsea",
+    "teamAr": "تشيلسي",
+    "teamEn": "Chelsea",
+    "teamColor": "#034694",
+    "leagueId": "epl",
+    "pos": "CAM",
+    "number": 20,
+    "nationalityAr": "إنجلترا",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "age": 23,
+    "height": "185 سم",
+    "weight": "76 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€120M",
+    "isStar": true,
+    "stats": {
+      "apps": 25,
+      "goals": 16,
+      "assists": 10,
+      "yellow": 1,
+      "red": 0,
+      "rating": 8.5
+    },
+    "radar": {
+      "pace": 82,
+      "shooting": 87,
+      "passing": 88,
+      "dribbling": 88,
+      "defending": 49,
+      "physical": 73
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "تشيلسي",
+        "fee": "€120M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-14",
+    "nameAr": "كيليان مبابي",
+    "nameEn": "Kylian Mbappé",
+    "teamId": "realmadrid",
+    "teamAr": "ريال مدريد",
+    "teamEn": "Real Madrid",
+    "teamColor": "#4F46E5",
+    "leagueId": "laliga",
+    "pos": "ST",
+    "number": 9,
+    "nationalityAr": "فرنسا",
+    "flag": "🇫🇷",
+    "age": 27,
+    "height": "178 سم",
+    "weight": "75 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€180M",
+    "isStar": true,
+    "stats": {
+      "apps": 24,
+      "goals": 22,
+      "assists": 6,
+      "yellow": 1,
+      "red": 0,
+      "rating": 8.8
+    },
+    "radar": {
+      "pace": 97,
+      "shooting": 91,
+      "passing": 82,
+      "dribbling": 93,
+      "defending": 37,
+      "physical": 79
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "ريال مدريد",
+        "fee": "€180M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-15",
+    "nameAr": "فينيسيوس جونيور",
+    "nameEn": "Vinícius Júnior",
+    "teamId": "realmadrid",
+    "teamAr": "ريال مدريد",
+    "teamEn": "Real Madrid",
+    "teamColor": "#4F46E5",
+    "leagueId": "laliga",
+    "pos": "LW",
+    "number": 7,
+    "nationalityAr": "البرازيل",
+    "flag": "🇧🇷",
+    "age": 25,
+    "height": "176 سم",
+    "weight": "73 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€190M",
+    "isStar": true,
+    "stats": {
+      "apps": 23,
+      "goals": 15,
+      "assists": 11,
+      "yellow": 2,
+      "red": 0,
+      "rating": 8.7
+    },
+    "radar": {
+      "pace": 95,
+      "shooting": 85,
+      "passing": 83,
+      "dribbling": 95,
+      "defending": 34,
+      "physical": 72
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "ريال مدريد",
+        "fee": "€190M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-16",
+    "nameAr": "لامين يامال",
+    "nameEn": "Lamine Yamal",
+    "teamId": "barcelona",
+    "teamAr": "برشلونة",
+    "teamEn": "FC Barcelona",
+    "teamColor": "#A50044",
+    "leagueId": "laliga",
+    "pos": "RW",
+    "number": 19,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 19,
+    "height": "180 سم",
+    "weight": "72 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€150M",
+    "isStar": true,
+    "stats": {
+      "apps": 24,
+      "goals": 11,
+      "assists": 14,
+      "yellow": 2,
+      "red": 0,
+      "rating": 8.6
+    },
+    "radar": {
+      "pace": 88,
+      "shooting": 81,
+      "passing": 87,
+      "dribbling": 94,
+      "defending": 41,
+      "physical": 65
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "برشلونة",
+        "fee": "€150M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-17",
+    "nameAr": "روبرت ليفاندوفسكي",
+    "nameEn": "Robert Lewandowski",
+    "teamId": "barcelona",
+    "teamAr": "برشلونة",
+    "teamEn": "FC Barcelona",
+    "teamColor": "#A50044",
+    "leagueId": "laliga",
+    "pos": "ST",
+    "number": 9,
+    "nationalityAr": "بولندا",
+    "flag": "🇵🇱",
+    "age": 37,
+    "height": "185 سم",
+    "weight": "81 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€15M",
+    "isStar": true,
+    "stats": {
+      "apps": 24,
+      "goals": 20,
+      "assists": 4,
+      "yellow": 5,
+      "red": 0,
+      "rating": 8.3
+    },
+    "radar": {
+      "pace": 75,
+      "shooting": 91,
+      "passing": 79,
+      "dribbling": 82,
+      "defending": 44,
+      "physical": 83
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "برشلونة",
+        "fee": "€15M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-18",
+    "nameAr": "جوليان ألفاريز",
+    "nameEn": "Julián Álvarez",
+    "teamId": "atletico",
+    "teamAr": "أتلتيكو مدريد",
+    "teamEn": "Atletico Madrid",
+    "teamColor": "#CB3524",
+    "leagueId": "laliga",
+    "pos": "ST",
+    "number": 19,
+    "nationalityAr": "الأرجنتين",
+    "flag": "🇦🇷",
+    "age": 26,
+    "height": "170 سم",
+    "weight": "71 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€80M",
+    "isStar": false,
+    "stats": {
+      "apps": 24,
+      "goals": 14,
+      "assists": 6,
+      "yellow": 5,
+      "red": 0,
+      "rating": 8.1
+    },
+    "radar": {
+      "pace": 86,
+      "shooting": 86,
+      "passing": 80,
+      "dribbling": 86,
+      "defending": 56,
+      "physical": 78
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "أتلتيكو مدريد",
+        "fee": "€80M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-19",
+    "nameAr": "روبن نيفيز",
+    "nameEn": "Ruben Neves",
+    "teamId": "hilal",
+    "teamAr": "الهلال",
+    "teamEn": "Al Hilal",
+    "teamColor": "#1D4ED8",
+    "leagueId": "saudi-pro",
+    "pos": "CDM",
+    "number": 8,
+    "nationalityAr": "البرتغال",
+    "flag": "🇵🇹",
+    "age": 28,
+    "height": "180 سم",
+    "weight": "80 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€32M",
+    "isStar": true,
+    "stats": {
+      "apps": 22,
+      "goals": 5,
+      "assists": 10,
+      "yellow": 1,
+      "red": 0,
+      "rating": 8.2
+    },
+    "radar": {
+      "pace": 71,
+      "shooting": 80,
+      "passing": 90,
+      "dribbling": 79,
+      "defending": 82,
+      "physical": 81
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "الهلال",
+        "fee": "€32M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-20",
+    "nameAr": "ساديو ماني",
+    "nameEn": "Sadio Mané",
+    "teamId": "nassr",
+    "teamAr": "النصر",
+    "teamEn": "Al Nassr",
+    "teamColor": "#EAB308",
+    "leagueId": "saudi-pro",
+    "pos": "LW",
+    "number": 10,
+    "nationalityAr": "السنغال",
+    "flag": "🇸🇳",
+    "age": 33,
+    "height": "174 سم",
+    "weight": "69 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€16M",
+    "isStar": true,
+    "stats": {
+      "apps": 22,
+      "goals": 12,
+      "assists": 8,
+      "yellow": 5,
+      "red": 0,
+      "rating": 8.0
+    },
+    "radar": {
+      "pace": 88,
+      "shooting": 83,
+      "passing": 79,
+      "dribbling": 87,
+      "defending": 45,
+      "physical": 76
+    },
+    "transfers": [
+      {
+        "year": "2024",
+        "from": "النادي السابق",
+        "to": "النصر",
+        "fee": "€16M"
+      },
+      {
+        "year": "2021",
+        "from": "أكاديمية الشباب",
+        "to": "النادي السابق",
+        "fee": "انتقال حر"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-21",
+    "nameAr": "فهد التمبكتي",
+    "nameEn": "Player 21",
+    "teamId": "manutd",
+    "teamAr": "مانشستر يونايتد",
+    "teamEn": "Man United",
+    "teamColor": "#DA291C",
+    "leagueId": "epl",
+    "pos": "CB",
+    "number": 22,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 26,
+    "height": "186 سم",
+    "weight": "84 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€1.2M",
+    "isStar": false,
+    "stats": {
+      "apps": 23,
+      "goals": 1,
+      "assists": 3,
+      "yellow": 3,
+      "red": 0,
+      "rating": 7.0
+    },
+    "radar": {
+      "pace": 70,
+      "shooting": 73,
+      "passing": 68,
+      "dribbling": 62,
+      "defending": 69,
+      "physical": 65
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "مانشستر يونايتد",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-22",
+    "nameAr": "سلمان القحطاني",
+    "nameEn": "Player 22",
+    "teamId": "spurs",
+    "teamAr": "توتنهام",
+    "teamEn": "Tottenham",
+    "teamColor": "#132257",
+    "leagueId": "epl",
+    "pos": "RB",
+    "number": 23,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 27,
+    "height": "173 سم",
+    "weight": "80 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€13.1M",
+    "isStar": false,
+    "stats": {
+      "apps": 20,
+      "goals": 2,
+      "assists": 2,
+      "yellow": 2,
+      "red": 0,
+      "rating": 7.4
+    },
+    "radar": {
+      "pace": 86,
+      "shooting": 56,
+      "passing": 66,
+      "dribbling": 81,
+      "defending": 59,
+      "physical": 86
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "توتنهام",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-23",
+    "nameAr": "طارق فتوح",
+    "nameEn": "Player 23",
+    "teamId": "newcastle",
+    "teamAr": "نيوكاسل",
+    "teamEn": "Newcastle",
+    "teamColor": "#334155",
+    "leagueId": "epl",
+    "pos": "LB",
+    "number": 24,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 26,
+    "height": "175 سم",
+    "weight": "78 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€15.5M",
+    "isStar": false,
+    "stats": {
+      "apps": 14,
+      "goals": 2,
+      "assists": 0,
+      "yellow": 2,
+      "red": 0,
+      "rating": 7.0
+    },
+    "radar": {
+      "pace": 72,
+      "shooting": 56,
+      "passing": 84,
+      "dribbling": 80,
+      "defending": 55,
+      "physical": 79
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "نيوكاسل",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-24",
+    "nameAr": "كريم سلطان",
+    "nameEn": "Player 24",
+    "teamId": "astonvilla",
+    "teamAr": "أستون فيلا",
+    "teamEn": "Aston Villa",
+    "teamColor": "#670E36",
+    "leagueId": "epl",
+    "pos": "CDM",
+    "number": 25,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 33,
+    "height": "184 سم",
+    "weight": "74 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€11.0M",
+    "isStar": false,
+    "stats": {
+      "apps": 15,
+      "goals": 1,
+      "assists": 1,
+      "yellow": 6,
+      "red": 0,
+      "rating": 7.7
+    },
+    "radar": {
+      "pace": 76,
+      "shooting": 69,
+      "passing": 67,
+      "dribbling": 66,
+      "defending": 81,
+      "physical": 84
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "أستون فيلا",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-25",
+    "nameAr": "زياد الدوسري",
+    "nameEn": "Player 25",
+    "teamId": "realmadrid",
+    "teamAr": "ريال مدريد",
+    "teamEn": "Real Madrid",
+    "teamColor": "#4F46E5",
+    "leagueId": "laliga",
+    "pos": "CM",
+    "number": 26,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 34,
+    "height": "184 سم",
+    "weight": "86 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€5.4M",
+    "isStar": false,
+    "stats": {
+      "apps": 14,
+      "goals": 2,
+      "assists": 4,
+      "yellow": 1,
+      "red": 0,
+      "rating": 7.6
+    },
+    "radar": {
+      "pace": 77,
+      "shooting": 77,
+      "passing": 76,
+      "dribbling": 67,
+      "defending": 53,
+      "physical": 78
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "ريال مدريد",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-26",
+    "nameAr": "مصطفى السعيد",
+    "nameEn": "Player 26",
+    "teamId": "barcelona",
+    "teamAr": "برشلونة",
+    "teamEn": "FC Barcelona",
+    "teamColor": "#A50044",
+    "leagueId": "laliga",
+    "pos": "CAM",
+    "number": 27,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 20,
+    "height": "175 سم",
+    "weight": "70 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€14.9M",
+    "isStar": false,
+    "stats": {
+      "apps": 13,
+      "goals": 7,
+      "assists": 2,
+      "yellow": 3,
+      "red": 1,
+      "rating": 7.4
+    },
+    "radar": {
+      "pace": 78,
+      "shooting": 85,
+      "passing": 73,
+      "dribbling": 77,
+      "defending": 45,
+      "physical": 83
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "برشلونة",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-27",
+    "nameAr": "علي العتيبي",
+    "nameEn": "Player 27",
+    "teamId": "atletico",
+    "teamAr": "أتلتيكو مدريد",
+    "teamEn": "Atletico Madrid",
+    "teamColor": "#CB3524",
+    "leagueId": "laliga",
+    "pos": "RW",
+    "number": 28,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 29,
+    "height": "175 سم",
+    "weight": "75 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€6.7M",
+    "isStar": false,
+    "stats": {
+      "apps": 12,
+      "goals": 1,
+      "assists": 5,
+      "yellow": 5,
+      "red": 0,
+      "rating": 7.9
+    },
+    "radar": {
+      "pace": 88,
+      "shooting": 63,
+      "passing": 81,
+      "dribbling": 63,
+      "defending": 85,
+      "physical": 71
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "أتلتيكو مدريد",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-28",
+    "nameAr": "حسين الشنّاوي",
+    "nameEn": "Player 28",
+    "teamId": "athletic",
+    "teamAr": "أتلتيك بلباو",
+    "teamEn": "Athletic Club",
+    "teamColor": "#EE2523",
+    "leagueId": "laliga",
+    "pos": "LW",
+    "number": 29,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 23,
+    "height": "183 سم",
+    "weight": "71 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€11.7M",
+    "isStar": false,
+    "stats": {
+      "apps": 12,
+      "goals": 10,
+      "assists": 4,
+      "yellow": 0,
+      "red": 0,
+      "rating": 7.8
+    },
+    "radar": {
+      "pace": 73,
+      "shooting": 67,
+      "passing": 66,
+      "dribbling": 67,
+      "defending": 81,
+      "physical": 64
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "أتلتيك بلباو",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-29",
+    "nameAr": "إبراهيم عاشور",
+    "nameEn": "Player 29",
+    "teamId": "villarreal",
+    "teamAr": "فياريال",
+    "teamEn": "Villarreal",
+    "teamColor": "#EAB308",
+    "leagueId": "laliga",
+    "pos": "ST",
+    "number": 30,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 21,
+    "height": "189 سم",
+    "weight": "70 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€16.8M",
+    "isStar": false,
+    "stats": {
+      "apps": 14,
+      "goals": 1,
+      "assists": 3,
+      "yellow": 2,
+      "red": 1,
+      "rating": 7.9
+    },
+    "radar": {
+      "pace": 81,
+      "shooting": 64,
+      "passing": 74,
+      "dribbling": 72,
+      "defending": 87,
+      "physical": 82
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "فياريال",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-30",
+    "nameAr": "نواف الحربي",
+    "nameEn": "Player 30",
+    "teamId": "betis",
+    "teamAr": "ريال بيتيس",
+    "teamEn": "Real Betis",
+    "teamColor": "#0BB363",
+    "leagueId": "laliga",
+    "pos": "GK",
+    "number": 31,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 33,
+    "height": "175 سم",
+    "weight": "73 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€3.5M",
+    "isStar": false,
+    "stats": {
+      "apps": 12,
+      "goals": 2,
+      "assists": 3,
+      "yellow": 4,
+      "red": 0,
+      "rating": 7.4
+    },
+    "radar": {
+      "pace": 64,
+      "shooting": 56,
+      "passing": 85,
+      "dribbling": 61,
+      "defending": 59,
+      "physical": 64
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "ريال بيتيس",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-31",
+    "nameAr": "راكان شريف",
+    "nameEn": "Player 31",
+    "teamId": "sociedad",
+    "teamAr": "ريال سوسيداد",
+    "teamEn": "Real Sociedad",
+    "teamColor": "#0067B1",
+    "leagueId": "laliga",
+    "pos": "CB",
+    "number": 32,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 21,
+    "height": "188 سم",
+    "weight": "73 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€16.3M",
+    "isStar": false,
+    "stats": {
+      "apps": 20,
+      "goals": 0,
+      "assists": 2,
+      "yellow": 1,
+      "red": 1,
+      "rating": 7.0
+    },
+    "radar": {
+      "pace": 79,
+      "shooting": 78,
+      "passing": 71,
+      "dribbling": 63,
+      "defending": 51,
+      "physical": 83
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "ريال سوسيداد",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-32",
+    "nameAr": "محمد الشهراني",
+    "nameEn": "Player 32",
+    "teamId": "sevilla",
+    "teamAr": "إشبيلية",
+    "teamEn": "Sevilla FC",
+    "teamColor": "#D91A2A",
+    "leagueId": "laliga",
+    "pos": "RB",
+    "number": 33,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 32,
+    "height": "185 سم",
+    "weight": "80 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€4.0M",
+    "isStar": false,
+    "stats": {
+      "apps": 18,
+      "goals": 3,
+      "assists": 2,
+      "yellow": 5,
+      "red": 0,
+      "rating": 7.7
+    },
+    "radar": {
+      "pace": 67,
+      "shooting": 67,
+      "passing": 71,
+      "dribbling": 66,
+      "defending": 79,
+      "physical": 76
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "إشبيلية",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-33",
+    "nameAr": "أحمد الغامدي",
+    "nameEn": "Player 33",
+    "teamId": "hilal",
+    "teamAr": "الهلال",
+    "teamEn": "Al Hilal",
+    "teamColor": "#1D4ED8",
+    "leagueId": "saudi-pro",
+    "pos": "LB",
+    "number": 34,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 24,
+    "height": "180 سم",
+    "weight": "80 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€3.7M",
+    "isStar": false,
+    "stats": {
+      "apps": 24,
+      "goals": 1,
+      "assists": 3,
+      "yellow": 6,
+      "red": 0,
+      "rating": 6.8
+    },
+    "radar": {
+      "pace": 81,
+      "shooting": 52,
+      "passing": 67,
+      "dribbling": 84,
+      "defending": 60,
+      "physical": 67
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الهلال",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-34",
+    "nameAr": "يوسف مرعي",
+    "nameEn": "Player 34",
+    "teamId": "nassr",
+    "teamAr": "النصر",
+    "teamEn": "Al Nassr",
+    "teamColor": "#EAB308",
+    "leagueId": "saudi-pro",
+    "pos": "CDM",
+    "number": 35,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 34,
+    "height": "178 سم",
+    "weight": "78 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€6.6M",
+    "isStar": false,
+    "stats": {
+      "apps": 12,
+      "goals": 3,
+      "assists": 3,
+      "yellow": 3,
+      "red": 0,
+      "rating": 7.8
+    },
+    "radar": {
+      "pace": 78,
+      "shooting": 70,
+      "passing": 78,
+      "dribbling": 82,
+      "defending": 80,
+      "physical": 83
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "النصر",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-35",
+    "nameAr": "عمر منصور",
+    "nameEn": "Player 35",
+    "teamId": "ittihad",
+    "teamAr": "الاتحاد",
+    "teamEn": "Al Ittihad",
+    "teamColor": "#D97706",
+    "leagueId": "saudi-pro",
+    "pos": "CM",
+    "number": 36,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 25,
+    "height": "181 سم",
+    "weight": "72 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€18.0M",
+    "isStar": false,
+    "stats": {
+      "apps": 23,
+      "goals": 3,
+      "assists": 3,
+      "yellow": 2,
+      "red": 0,
+      "rating": 6.8
+    },
+    "radar": {
+      "pace": 79,
+      "shooting": 84,
+      "passing": 81,
+      "dribbling": 65,
+      "defending": 48,
+      "physical": 78
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الاتحاد",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-36",
+    "nameAr": "خالد صبحي",
+    "nameEn": "Player 36",
+    "teamId": "ahli-sa",
+    "teamAr": "الأهلي السعودي",
+    "teamEn": "Al Ahli",
+    "teamColor": "#059669",
+    "leagueId": "saudi-pro",
+    "pos": "CAM",
+    "number": 37,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 21,
+    "height": "191 سم",
+    "weight": "68 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€13.1M",
+    "isStar": false,
+    "stats": {
+      "apps": 21,
+      "goals": 1,
+      "assists": 3,
+      "yellow": 1,
+      "red": 0,
+      "rating": 7.4
+    },
+    "radar": {
+      "pace": 77,
+      "shooting": 85,
+      "passing": 75,
+      "dribbling": 68,
+      "defending": 58,
+      "physical": 83
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الأهلي السعودي",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-37",
+    "nameAr": "فهد التمبكتي",
+    "nameEn": "Player 37",
+    "teamId": "shabab",
+    "teamAr": "الشباب",
+    "teamEn": "Al Shabab",
+    "teamColor": "#475569",
+    "leagueId": "saudi-pro",
+    "pos": "RW",
+    "number": 38,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 27,
+    "height": "184 سم",
+    "weight": "70 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€15.5M",
+    "isStar": false,
+    "stats": {
+      "apps": 24,
+      "goals": 5,
+      "assists": 4,
+      "yellow": 0,
+      "red": 0,
+      "rating": 7.2
+    },
+    "radar": {
+      "pace": 82,
+      "shooting": 58,
+      "passing": 67,
+      "dribbling": 77,
+      "defending": 58,
+      "physical": 78
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الشباب",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-38",
+    "nameAr": "سلمان القحطاني",
+    "nameEn": "Player 38",
+    "teamId": "ettifaq",
+    "teamAr": "الاتفاق",
+    "teamEn": "Al Ettifaq",
+    "teamColor": "#15803D",
+    "leagueId": "saudi-pro",
+    "pos": "LW",
+    "number": 39,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 30,
+    "height": "174 سم",
+    "weight": "73 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€10.2M",
+    "isStar": false,
+    "stats": {
+      "apps": 19,
+      "goals": 4,
+      "assists": 3,
+      "yellow": 6,
+      "red": 0,
+      "rating": 7.4
+    },
+    "radar": {
+      "pace": 84,
+      "shooting": 85,
+      "passing": 65,
+      "dribbling": 81,
+      "defending": 80,
+      "physical": 71
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الاتفاق",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-39",
+    "nameAr": "طارق فتوح",
+    "nameEn": "Player 39",
+    "teamId": "qadsiah",
+    "teamAr": "القادسية",
+    "teamEn": "Al Qadsiah",
+    "teamColor": "#DC2626",
+    "leagueId": "saudi-pro",
+    "pos": "ST",
+    "number": 40,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 23,
+    "height": "180 سم",
+    "weight": "69 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€18.2M",
+    "isStar": false,
+    "stats": {
+      "apps": 16,
+      "goals": 10,
+      "assists": 0,
+      "yellow": 2,
+      "red": 0,
+      "rating": 7.6
+    },
+    "radar": {
+      "pace": 70,
+      "shooting": 68,
+      "passing": 81,
+      "dribbling": 75,
+      "defending": 61,
+      "physical": 63
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "القادسية",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-40",
+    "nameAr": "كريم سلطان",
+    "nameEn": "Player 40",
+    "teamId": "taawoun",
+    "teamAr": "التعاون",
+    "teamEn": "Al Taawoun",
+    "teamColor": "#CA8A04",
+    "leagueId": "saudi-pro",
+    "pos": "GK",
+    "number": 41,
+    "nationalityAr": "السعودية",
+    "flag": "🇸🇦",
+    "age": 27,
+    "height": "173 سم",
+    "weight": "66 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€5.4M",
+    "isStar": false,
+    "stats": {
+      "apps": 14,
+      "goals": 0,
+      "assists": 3,
+      "yellow": 5,
+      "red": 1,
+      "rating": 7.4
+    },
+    "radar": {
+      "pace": 77,
+      "shooting": 52,
+      "passing": 68,
+      "dribbling": 62,
+      "defending": 54,
+      "physical": 79
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "التعاون",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-41",
+    "nameAr": "زياد الدوسري",
+    "nameEn": "Player 41",
+    "teamId": "ahly-eg",
+    "teamAr": "الأهلي المصري",
+    "teamEn": "Al Ahly SC",
+    "teamColor": "#DC2626",
+    "leagueId": "egypt-pl",
+    "pos": "CB",
+    "number": 42,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 23,
+    "height": "185 سم",
+    "weight": "70 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€10.5M",
+    "isStar": false,
+    "stats": {
+      "apps": 24,
+      "goals": 0,
+      "assists": 2,
+      "yellow": 6,
+      "red": 0,
+      "rating": 7.8
+    },
+    "radar": {
+      "pace": 70,
+      "shooting": 67,
+      "passing": 86,
+      "dribbling": 63,
+      "defending": 67,
+      "physical": 86
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الأهلي المصري",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-42",
+    "nameAr": "مصطفى السعيد",
+    "nameEn": "Player 42",
+    "teamId": "zamalek",
+    "teamAr": "الزمالك",
+    "teamEn": "Zamalek SC",
+    "teamColor": "#E11D48",
+    "leagueId": "egypt-pl",
+    "pos": "RB",
+    "number": 43,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 26,
+    "height": "177 سم",
+    "weight": "71 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€1.2M",
+    "isStar": false,
+    "stats": {
+      "apps": 23,
+      "goals": 3,
+      "assists": 1,
+      "yellow": 2,
+      "red": 1,
+      "rating": 7.7
+    },
+    "radar": {
+      "pace": 87,
+      "shooting": 67,
+      "passing": 73,
+      "dribbling": 65,
+      "defending": 51,
+      "physical": 74
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الزمالك",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-43",
+    "nameAr": "علي العتيبي",
+    "nameEn": "Player 43",
+    "teamId": "pyramids",
+    "teamAr": "بيراميدز",
+    "teamEn": "Pyramids FC",
+    "teamColor": "#0284C7",
+    "leagueId": "egypt-pl",
+    "pos": "LB",
+    "number": 44,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 26,
+    "height": "178 سم",
+    "weight": "80 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€10.3M",
+    "isStar": false,
+    "stats": {
+      "apps": 15,
+      "goals": 0,
+      "assists": 3,
+      "yellow": 0,
+      "red": 0,
+      "rating": 7.2
+    },
+    "radar": {
+      "pace": 72,
+      "shooting": 56,
+      "passing": 73,
+      "dribbling": 71,
+      "defending": 86,
+      "physical": 78
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "بيراميدز",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-44",
+    "nameAr": "حسين الشنّاوي",
+    "nameEn": "Player 44",
+    "teamId": "masry",
+    "teamAr": "المصري البورسعيدي",
+    "teamEn": "Al Masry",
+    "teamColor": "#16A34A",
+    "leagueId": "egypt-pl",
+    "pos": "CDM",
+    "number": 45,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 19,
+    "height": "175 سم",
+    "weight": "74 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€9.0M",
+    "isStar": false,
+    "stats": {
+      "apps": 13,
+      "goals": 3,
+      "assists": 2,
+      "yellow": 4,
+      "red": 1,
+      "rating": 7.1
+    },
+    "radar": {
+      "pace": 74,
+      "shooting": 79,
+      "passing": 84,
+      "dribbling": 76,
+      "defending": 52,
+      "physical": 74
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "المصري البورسعيدي",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-45",
+    "nameAr": "إبراهيم عاشور",
+    "nameEn": "Player 45",
+    "teamId": "ismaily",
+    "teamAr": "الإسماعيلي",
+    "teamEn": "Ismaily SC",
+    "teamColor": "#F59E0B",
+    "leagueId": "egypt-pl",
+    "pos": "CM",
+    "number": 1,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 20,
+    "height": "185 سم",
+    "weight": "66 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€12.6M",
+    "isStar": false,
+    "stats": {
+      "apps": 13,
+      "goals": 1,
+      "assists": 5,
+      "yellow": 5,
+      "red": 0,
+      "rating": 7.4
+    },
+    "radar": {
+      "pace": 85,
+      "shooting": 59,
+      "passing": 74,
+      "dribbling": 76,
+      "defending": 64,
+      "physical": 83
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الإسماعيلي",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-46",
+    "nameAr": "نواف الحربي",
+    "nameEn": "Player 46",
+    "teamId": "ceramica",
+    "teamAr": "سيراميكا كليوباترا",
+    "teamEn": "Ceramica Cleopatra",
+    "teamColor": "#991B1B",
+    "leagueId": "egypt-pl",
+    "pos": "CAM",
+    "number": 2,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 31,
+    "height": "181 سم",
+    "weight": "83 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€7.6M",
+    "isStar": false,
+    "stats": {
+      "apps": 22,
+      "goals": 6,
+      "assists": 6,
+      "yellow": 3,
+      "red": 0,
+      "rating": 7.4
+    },
+    "radar": {
+      "pace": 73,
+      "shooting": 77,
+      "passing": 82,
+      "dribbling": 86,
+      "defending": 45,
+      "physical": 71
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "سيراميكا كليوباترا",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-47",
+    "nameAr": "راكان شريف",
+    "nameEn": "Player 47",
+    "teamId": "ittihad-eg",
+    "teamAr": "الاتحاد السكندري",
+    "teamEn": "Al Ittihad Alex",
+    "teamColor": "#15803D",
+    "leagueId": "egypt-pl",
+    "pos": "RW",
+    "number": 3,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 32,
+    "height": "190 سم",
+    "weight": "85 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€15.7M",
+    "isStar": false,
+    "stats": {
+      "apps": 19,
+      "goals": 4,
+      "assists": 4,
+      "yellow": 5,
+      "red": 0,
+      "rating": 7.3
+    },
+    "radar": {
+      "pace": 87,
+      "shooting": 62,
+      "passing": 86,
+      "dribbling": 62,
+      "defending": 63,
+      "physical": 78
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "الاتحاد السكندري",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-48",
+    "nameAr": "محمد الشهراني",
+    "nameEn": "Player 48",
+    "teamId": "zed",
+    "teamAr": "زد إف سي",
+    "teamEn": "ZED FC",
+    "teamColor": "#0F766E",
+    "leagueId": "egypt-pl",
+    "pos": "LW",
+    "number": 4,
+    "nationalityAr": "مصر",
+    "flag": "🇪🇬",
+    "age": 21,
+    "height": "179 سم",
+    "weight": "75 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€7.2M",
+    "isStar": false,
+    "stats": {
+      "apps": 12,
+      "goals": 10,
+      "assists": 6,
+      "yellow": 0,
+      "red": 0,
+      "rating": 7.9
+    },
+    "radar": {
+      "pace": 83,
+      "shooting": 56,
+      "passing": 79,
+      "dribbling": 73,
+      "defending": 85,
+      "physical": 80
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "زد إف سي",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-49",
+    "nameAr": "أحمد الغامدي",
+    "nameEn": "Player 49",
+    "teamId": "liverpool",
+    "teamAr": "ليفربول",
+    "teamEn": "Liverpool",
+    "teamColor": "#C8102E",
+    "leagueId": "epl",
+    "pos": "ST",
+    "number": 5,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 34,
+    "height": "184 سم",
+    "weight": "73 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€1.1M",
+    "isStar": false,
+    "stats": {
+      "apps": 24,
+      "goals": 3,
+      "assists": 3,
+      "yellow": 3,
+      "red": 0,
+      "rating": 6.9
+    },
+    "radar": {
+      "pace": 86,
+      "shooting": 85,
+      "passing": 79,
+      "dribbling": 61,
+      "defending": 80,
+      "physical": 69
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "ليفربول",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-50",
+    "nameAr": "يوسف مرعي",
+    "nameEn": "Player 50",
+    "teamId": "mancity",
+    "teamAr": "مانشستر سيتي",
+    "teamEn": "Man City",
+    "teamColor": "#38BDF8",
+    "leagueId": "epl",
+    "pos": "GK",
+    "number": 6,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 23,
+    "height": "186 سم",
+    "weight": "82 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€15.9M",
+    "isStar": false,
+    "stats": {
+      "apps": 23,
+      "goals": 0,
+      "assists": 3,
+      "yellow": 4,
+      "red": 1,
+      "rating": 7.7
+    },
+    "radar": {
+      "pace": 81,
+      "shooting": 80,
+      "passing": 70,
+      "dribbling": 83,
+      "defending": 75,
+      "physical": 76
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "مانشستر سيتي",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-51",
+    "nameAr": "عمر منصور",
+    "nameEn": "Player 51",
+    "teamId": "arsenal",
+    "teamAr": "أرسنال",
+    "teamEn": "Arsenal",
+    "teamColor": "#EF0107",
+    "leagueId": "epl",
+    "pos": "CB",
+    "number": 7,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 27,
+    "height": "188 سم",
+    "weight": "81 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€9.7M",
+    "isStar": false,
+    "stats": {
+      "apps": 13,
+      "goals": 2,
+      "assists": 1,
+      "yellow": 5,
+      "red": 0,
+      "rating": 7.0
+    },
+    "radar": {
+      "pace": 74,
+      "shooting": 72,
+      "passing": 82,
+      "dribbling": 62,
+      "defending": 53,
+      "physical": 66
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "أرسنال",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-52",
+    "nameAr": "خالد صبحي",
+    "nameEn": "Player 52",
+    "teamId": "chelsea",
+    "teamAr": "تشيلسي",
+    "teamEn": "Chelsea",
+    "teamColor": "#034694",
+    "leagueId": "epl",
+    "pos": "RB",
+    "number": 8,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 23,
+    "height": "178 سم",
+    "weight": "68 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€14.5M",
+    "isStar": false,
+    "stats": {
+      "apps": 20,
+      "goals": 1,
+      "assists": 3,
+      "yellow": 3,
+      "red": 1,
+      "rating": 6.8
+    },
+    "radar": {
+      "pace": 77,
+      "shooting": 76,
+      "passing": 83,
+      "dribbling": 82,
+      "defending": 46,
+      "physical": 86
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "تشيلسي",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-53",
+    "nameAr": "فهد التمبكتي",
+    "nameEn": "Player 53",
+    "teamId": "manutd",
+    "teamAr": "مانشستر يونايتد",
+    "teamEn": "Man United",
+    "teamColor": "#DA291C",
+    "leagueId": "epl",
+    "pos": "LB",
+    "number": 9,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 19,
+    "height": "183 سم",
+    "weight": "75 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€14.8M",
+    "isStar": false,
+    "stats": {
+      "apps": 23,
+      "goals": 3,
+      "assists": 3,
+      "yellow": 5,
+      "red": 0,
+      "rating": 7.3
+    },
+    "radar": {
+      "pace": 72,
+      "shooting": 79,
+      "passing": 80,
+      "dribbling": 60,
+      "defending": 69,
+      "physical": 72
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "مانشستر يونايتد",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-54",
+    "nameAr": "سلمان القحطاني",
+    "nameEn": "Player 54",
+    "teamId": "spurs",
+    "teamAr": "توتنهام",
+    "teamEn": "Tottenham",
+    "teamColor": "#132257",
+    "leagueId": "epl",
+    "pos": "CDM",
+    "number": 10,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 33,
+    "height": "176 سم",
+    "weight": "85 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€13.9M",
+    "isStar": false,
+    "stats": {
+      "apps": 21,
+      "goals": 3,
+      "assists": 1,
+      "yellow": 5,
+      "red": 0,
+      "rating": 6.8
+    },
+    "radar": {
+      "pace": 77,
+      "shooting": 60,
+      "passing": 79,
+      "dribbling": 65,
+      "defending": 48,
+      "physical": 70
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "توتنهام",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-55",
+    "nameAr": "طارق فتوح",
+    "nameEn": "Player 55",
+    "teamId": "newcastle",
+    "teamAr": "نيوكاسل",
+    "teamEn": "Newcastle",
+    "teamColor": "#334155",
+    "leagueId": "epl",
+    "pos": "CM",
+    "number": 11,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 25,
+    "height": "186 سم",
+    "weight": "76 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€13.4M",
+    "isStar": false,
+    "stats": {
+      "apps": 24,
+      "goals": 3,
+      "assists": 6,
+      "yellow": 6,
+      "red": 1,
+      "rating": 7.0
+    },
+    "radar": {
+      "pace": 66,
+      "shooting": 82,
+      "passing": 65,
+      "dribbling": 83,
+      "defending": 79,
+      "physical": 63
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "نيوكاسل",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-56",
+    "nameAr": "كريم سلطان",
+    "nameEn": "Player 56",
+    "teamId": "astonvilla",
+    "teamAr": "أستون فيلا",
+    "teamEn": "Aston Villa",
+    "teamColor": "#670E36",
+    "leagueId": "epl",
+    "pos": "CAM",
+    "number": 12,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 21,
+    "height": "192 سم",
+    "weight": "67 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€8.3M",
+    "isStar": false,
+    "stats": {
+      "apps": 12,
+      "goals": 5,
+      "assists": 4,
+      "yellow": 4,
+      "red": 0,
+      "rating": 7.0
+    },
+    "radar": {
+      "pace": 79,
+      "shooting": 59,
+      "passing": 83,
+      "dribbling": 66,
+      "defending": 74,
+      "physical": 84
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "أستون فيلا",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-57",
+    "nameAr": "زياد الدوسري",
+    "nameEn": "Player 57",
+    "teamId": "realmadrid",
+    "teamAr": "ريال مدريد",
+    "teamEn": "Real Madrid",
+    "teamColor": "#4F46E5",
+    "leagueId": "laliga",
+    "pos": "RW",
+    "number": 13,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 24,
+    "height": "191 سم",
+    "weight": "85 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€6.4M",
+    "isStar": false,
+    "stats": {
+      "apps": 13,
+      "goals": 4,
+      "assists": 6,
+      "yellow": 4,
+      "red": 0,
+      "rating": 7.8
+    },
+    "radar": {
+      "pace": 82,
+      "shooting": 76,
+      "passing": 77,
+      "dribbling": 82,
+      "defending": 57,
+      "physical": 64
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "ريال مدريد",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-58",
+    "nameAr": "مصطفى السعيد",
+    "nameEn": "Player 58",
+    "teamId": "barcelona",
+    "teamAr": "برشلونة",
+    "teamEn": "FC Barcelona",
+    "teamColor": "#A50044",
+    "leagueId": "laliga",
+    "pos": "LW",
+    "number": 14,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 22,
+    "height": "181 سم",
+    "weight": "85 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€2.5M",
+    "isStar": false,
+    "stats": {
+      "apps": 20,
+      "goals": 9,
+      "assists": 4,
+      "yellow": 3,
+      "red": 0,
+      "rating": 6.8
+    },
+    "radar": {
+      "pace": 84,
+      "shooting": 73,
+      "passing": 65,
+      "dribbling": 73,
+      "defending": 76,
+      "physical": 65
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "برشلونة",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-59",
+    "nameAr": "علي العتيبي",
+    "nameEn": "Player 59",
+    "teamId": "atletico",
+    "teamAr": "أتلتيكو مدريد",
+    "teamEn": "Atletico Madrid",
+    "teamColor": "#CB3524",
+    "leagueId": "laliga",
+    "pos": "ST",
+    "number": 15,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 33,
+    "height": "176 سم",
+    "weight": "79 كجم",
+    "foot": "اليمنى",
+    "marketValue": "€17.4M",
+    "isStar": false,
+    "stats": {
+      "apps": 21,
+      "goals": 6,
+      "assists": 2,
+      "yellow": 6,
+      "red": 1,
+      "rating": 7.3
+    },
+    "radar": {
+      "pace": 87,
+      "shooting": 69,
+      "passing": 75,
+      "dribbling": 67,
+      "defending": 50,
+      "physical": 70
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "أتلتيكو مدريد",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  },
+  {
+    "id": "p-60",
+    "nameAr": "حسين الشنّاوي",
+    "nameEn": "Player 60",
+    "teamId": "athletic",
+    "teamAr": "أتلتيك بلباو",
+    "teamEn": "Athletic Club",
+    "teamColor": "#EE2523",
+    "leagueId": "laliga",
+    "pos": "GK",
+    "number": 16,
+    "nationalityAr": "إسبانيا",
+    "flag": "🇪🇸",
+    "age": 33,
+    "height": "190 سم",
+    "weight": "85 كجم",
+    "foot": "اليسرى",
+    "marketValue": "€11.0M",
+    "isStar": false,
+    "stats": {
+      "apps": 19,
+      "goals": 3,
+      "assists": 1,
+      "yellow": 6,
+      "red": 0,
+      "rating": 6.9
+    },
+    "radar": {
+      "pace": 70,
+      "shooting": 74,
+      "passing": 73,
+      "dribbling": 70,
+      "defending": 62,
+      "physical": 81
+    },
+    "transfers": [
+      {
+        "year": "2025",
+        "from": "فريق محلي",
+        "to": "أتلتيك بلباو",
+        "fee": "€2.5M"
+      }
+    ],
+    "photo": "../assets/img/photos/player-portrait.jpg"
+  }
+]

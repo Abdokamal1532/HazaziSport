@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الفرق — لوحة تحكم هزازي سبورت</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <div class="breadcrumb-bar" id="app-breadcrumb"></div>
+      <main class="page-content anim-page-enter">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">إدارة الفرق والأندية</h1>
+            <p class="page-subtitle">استعراض ملفات الأندية، تعديل الأسماء والشعارات، تثبيت الفرق المفضلة، ودمج الفرق المكررة.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="btn-merge-teams">دمج فريقين مكررين</button>
+          </div>
+        </div>
+
+        <section class="card" style="padding:var(--sp-4)">
+          <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:var(--sp-3)" id="teams-filters">
+            <input type="search" id="team-search" class="input" placeholder="ابحث باسم الفريق، الملعب، أو المدرب...">
+            <select id="team-league-flt" class="select"></select>
+            <select id="team-country-flt" class="select">
+              <option value="all">كل الدول</option>
+              <option value="saudi-pro">🇸🇦 السعودية</option>
+              <option value="egypt-pl">🇪🇬 مصر</option>
+              <option value="epl">🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا</option>
+              <option value="laliga">🇪🇸 إسبانيا</option>
+            </select>
+          </div>
+        </section>
+
+        <section id="teams-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:var(--sp-4)"></section>
+      </main>
+    </div>
+    <nav class="mobile-bottom-nav" id="app-mobile-nav"></nav>
+  </div>
+  <script type="module" src="../assets/js/pages/teams.js"></script>
+</body>
+</html>

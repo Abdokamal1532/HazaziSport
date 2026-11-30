@@ -1,0 +1,212 @@
+/* ==========================================================================
+   هزازي سبورت — أنماط الموقع العام للزوار (Public Website — 12 صفحة)
+   ========================================================================== */
+
+.site-navbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-block-end: 1px solid var(--border);
+}
+
+.site-nav-inner {
+  max-width: var(--content-max-w);
+  margin-inline: auto;
+  padding: 0 var(--sp-6);
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-nav-link {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+  transition: all var(--dur-fast) var(--ease);
+}
+
+.site-nav-link:hover,
+.site-nav-link.active {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* شريط الأخبار العاجلة المتحرك (Breaking Ticker) */
+.breaking-ticker {
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+
+.ticker-label {
+  background: var(--grad-live);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0 14px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  white-space: nowrap;
+  padding-inline: 24px;
+  animation: tickerScroll 28s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes tickerScroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(50%); }
+}
+html[dir="ltr"] .ticker-track {
+  animation-name: tickerScrollLtr;
+}
+@keyframes tickerScrollLtr {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.site-container {
+  max-width: var(--content-max-w);
+  margin-inline: auto;
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+
+/* الهيرو الرئيسي للموقع العام */
+.site-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--grad-hero);
+  border: 1px solid var(--border);
+  padding: clamp(24px, 4vw, 48px);
+  box-shadow: var(--shadow);
+}
+
+/* شبكة الأخبار (خبر كبير + أخبار أصغر) */
+.bento-news-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: var(--sp-4);
+}
+
+.bento-news-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+
+/* المساحة الإعلانية المتوافقة مع الهوية */
+.ad-slot-banner {
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
+  background: linear-gradient(135deg, rgba(25, 211, 197, 0.08), rgba(59, 130, 246, 0.08));
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* شريط تقدم القراءة أعلى صفحة الخبر */
+.reading-progress-bar {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  height: 4px;
+  width: 0%;
+  background: var(--grad-brand);
+  z-index: 99;
+  transition: width 80ms linear;
+}
+
+/* التذييل العام */
+.site-footer {
+  margin-top: var(--sp-12);
+  background: var(--surface);
+  border-block-start: 1px solid var(--border);
+  padding: var(--sp-8) var(--sp-6);
+}
+
+.site-footer-inner {
+  max-width: var(--content-max-w);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+
+/* لافتة الكوكيز */
+.cookie-banner {
+  position: fixed;
+  bottom: 18px;
+  inset-inline: 18px;
+  max-width: 680px;
+  margin-inline: auto;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--primary);
+  box-shadow: var(--shadow-lg);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* حركة كرة القدم المتدحرجة لصفحتي 404 والصيانة */
+@keyframes ballRoll {
+  0%   { transform: translateX(-70px) rotate(0deg); }
+  50%  { transform: translateX(70px) rotate(360deg); }
+  100% { transform: translateX(-70px) rotate(0deg); }
+}
+.rolling-football {
+  display: inline-block;
+  font-size: 62px;
+  animation: ballRoll 4.2s ease-in-out infinite;
+}
+
+@media (max-width: 960px) {
+  .bento-news-grid { grid-template-columns: 1fr; }
+  .site-nav-links { display: none; }
+}
+@media (max-width: 600px) {
+  .bento-news-side { grid-template-columns: 1fr; }
+  .site-container { padding: var(--sp-4); }
+  .site-nav-inner { padding-inline: var(--sp-4); }
+}

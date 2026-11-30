@@ -1,0 +1,394 @@
+/* ==========================================================================
+   هزازي سبورت — نظام الحركة الكامل (28 حركة من القسم 3.1)
+   المنحنى الأساسي: cubic-bezier(.22, 1, .36, 1)
+   مع احترام إعداد المستخدم prefers-reduced-motion
+   ========================================================================== */
+
+/* 1. Page Fade-Slide — تلاشي مع انزلاق 16px للأعلى، 450ms */
+@keyframes pageFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-page-enter {
+  animation: pageFadeSlide 450ms var(--ease) both;
+}
+
+/* 2. Stagger Reveal — الكروت والصفوف تظهر تباعاً بفارق 60ms */
+.stagger-item {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: pageFadeSlide 420ms var(--ease) forwards;
+  animation-delay: calc(var(--stagger-index, 0) * 60ms);
+}
+
+/* ظهورات التمرير عبر IntersectionObserver */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+}
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 4. Card Hover Lift — ارتفاع 6px مع زيادة الظل وإضاءة الحد بالتركواز */
+.card-hover {
+  transition: transform 280ms var(--ease), box-shadow 280ms var(--ease), border-color 280ms var(--ease);
+}
+.card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(25, 211, 197, 0.55);
+}
+
+/* 5. Button Ripple — موجة دائرية تنتشر من نقطة الضغط، 500ms */
+@keyframes btnRippleExpand {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(3.6);
+    opacity: 0;
+  }
+}
+
+.ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  width: 80px;
+  height: 80px;
+  animation: btnRippleExpand 500ms var(--ease) forwards;
+}
+
+/* 6. Button Gradient Shift — تحرّك التدرج عند المرور بالماوس */
+.btn-gradient-shift {
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  transition: background-position 380ms var(--ease), transform 220ms var(--ease), box-shadow 260ms var(--ease);
+}
+.btn-gradient-shift:hover {
+  background-position: 100% 50%;
+}
+
+/* 7. Live Pulse — نبض دائرة حمراء بتكرار لا نهائي كل 1.4 ثانية */
+@keyframes livePulseRing {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.75);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 9px rgba(255, 77, 94, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(255, 77, 94, 0);
+  }
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--live);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: livePulseRing 1.4s infinite var(--ease);
+}
+
+/* نبض الحد الأحمر لصف المباراة المباشرة */
+@keyframes liveRowGlow {
+  0%, 100% {
+    box-shadow: inset 3px 0 0 var(--live), 0 0 0 rgba(255, 77, 94, 0);
+  }
+  50% {
+    box-shadow: inset 3px 0 0 var(--live), 0 0 18px rgba(255, 77, 94, 0.16);
+  }
+}
+html[dir="rtl"] .row-live {
+  animation: liveRowGlowRtl 2s infinite ease-in-out;
+}
+@keyframes liveRowGlowRtl {
+  0%, 100% {
+    box-shadow: inset -3px 0 0 var(--live);
+  }
+  50% {
+    box-shadow: inset -4px 0 0 var(--live), inset 0 0 22px rgba(255, 77, 94, 0.08);
+  }
+}
+
+/* 8. Skeleton Shimmer — لمعان يمر على الهياكل الرمادية */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  border-radius: var(--radius-field);
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s infinite linear;
+}
+
+/* 11. Modal Scale-In — تكبير من 0.94 إلى 1 مع تلاشي الخلفية المعتمة، 250ms */
+@keyframes modalBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* 12. Drawer Slide — انزلاق من الحافة، 350ms */
+@keyframes drawerSlideRtl {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes drawerSlideLtr {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* 13. Toast Slide + Progress — تنزلق من أعلى الشاشة مع شريط تقدم يختفي بعد 4 ثوانٍ */
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes toastProgressShrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* 14. Chart Draw-In — الخطوط ترسم نفسها، والأعمدة تنمو من الصفر، 900ms */
+@keyframes chartLineDraw {
+  from { stroke-dashoffset: var(--dash-len, 1200); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes chartBarGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.chart-draw-line {
+  stroke-dasharray: var(--dash-len, 1200);
+  stroke-dashoffset: var(--dash-len, 1200);
+  animation: chartLineDraw 900ms var(--ease) forwards;
+}
+
+.chart-grow-bar {
+  transform-origin: bottom;
+  animation: chartBarGrow 900ms var(--ease) forwards;
+}
+
+/* 15. Score Flip — الرقم ينقلب مثل لوحة النتائج، ويومض الكارت بالأخضر */
+@keyframes scoreFlipAnim {
+  0% {
+    transform: perspective(300px) rotateX(0deg);
+  }
+  45% {
+    transform: perspective(300px) rotateX(-85deg);
+    opacity: 0.35;
+  }
+  55% {
+    transform: perspective(300px) rotateX(85deg);
+    opacity: 0.35;
+  }
+  100% {
+    transform: perspective(300px) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes cardGoalFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+    border-color: var(--success);
+  }
+  50% {
+    box-shadow: 0 0 28px 4px rgba(34, 197, 94, 0.32);
+    background-color: rgba(34, 197, 94, 0.12);
+  }
+  100% {
+    box-shadow: var(--shadow);
+  }
+}
+
+.score-flip {
+  display: inline-block;
+  animation: scoreFlipAnim 520ms var(--ease);
+}
+
+.goal-flash {
+  animation: cardGoalFlash 1.2s var(--ease);
+}
+
+/* 16. Row Highlight — الصف الجديد يضيء بالتركواز ثم يعود تدريجياً، 1.5 ثانية */
+@keyframes rowHighlightGlow {
+  0% {
+    background-color: rgba(25, 211, 197, 0.28);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.row-highlight {
+  animation: rowHighlightGlow 1.5s var(--ease);
+}
+
+/* 17. Delete Collapse — يتلاشى ويطوي ارتفاعه إلى صفر، 300ms */
+.delete-collapse {
+  opacity: 0 !important;
+  transform: scale(0.96) translateX(18px) !important;
+  max-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  transition: all 300ms var(--ease) !important;
+}
+
+/* 22. Sync Spin — دوران الأيقونة أثناء الجلب */
+@keyframes syncSpin {
+  to { transform: rotate(360deg); }
+}
+.is-spinning svg,
+svg.is-spinning {
+  animation: syncSpin 800ms linear infinite;
+}
+
+/* 23. Notification Bell Shake — اهتزاز خفيف عند وصول إشعار جديد */
+@keyframes bellShake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(15deg); }
+  40% { transform: rotate(-13deg); }
+  60% { transform: rotate(9deg); }
+  80% { transform: rotate(-6deg); }
+}
+.bell-shake svg {
+  transform-origin: top center;
+  animation: bellShake 650ms var(--ease);
+}
+
+/* اهتزاز خطأ التحقق في النماذج (Form Shake) */
+@keyframes fieldErrorShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+.shake-error {
+  animation: fieldErrorShake 380ms var(--ease);
+}
+
+/* 24. Parallax Background — كرات ضوئية ضبابية تتحرك ببطء خلف المحتوى */
+@keyframes orbFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -22px, 0) scale(1.08);
+  }
+}
+.parallax-orb {
+  animation: orbFloatSlow 11s ease-in-out infinite;
+}
+
+/* 26. Empty State Float — رسم توضيحي يطفو للأعلى والأسفل بلطف */
+@keyframes emptyFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.empty-float {
+  animation: emptyFloat 3.2s ease-in-out infinite;
+}
+
+/* 27. Theme Switch Circle Reveal — دائرة تتوسع من زر التبديل وتغطي الشاشة */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-reveal-circle {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 550ms var(--ease), opacity 350ms var(--ease);
+}
+
+/* 28. Drag & Drop Lift — العنصر المسحوب يكبر قليلاً ويظهر له ظل، والمكان المستهدف يضيء */
+.is-dragging {
+  opacity: 0.92;
+  transform: scale(1.025) rotate(-0.5deg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  border-color: var(--primary) !important;
+  z-index: 25;
+  cursor: grabbing !important;
+}
+
+.drag-over-target {
+  border: 2px dashed var(--primary) !important;
+  background: var(--primary-soft) !important;
+  box-shadow: 0 0 24px rgba(25, 211, 197, 0.18) !important;
+}
+
+/* احترام إعداد تقليل الحركة (prefers-reduced-motion أو إعداد النظام) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card-hover:hover {
+    transform: none !important;
+  }
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 100ms !important;
+}
+html[data-reduced-motion="true"] .card-hover:hover {
+  transform: none !important;
+}

@@ -1,0 +1,125 @@
+{
+  "users": [
+    {
+      "id": "u-1",
+      "nameAr": "أحمد هزازي",
+      "email": "admin@hazazisport.com",
+      "role": "Super Admin",
+      "roleAr": "مدير عام",
+      "status": "active",
+      "twoFA": true,
+      "lastLogin": "2026-11-30 20:15",
+      "createdAt": "2025-01-10",
+      "initials": "أه",
+      "device": "Chrome · Windows 11 · الرياض"
+    },
+    {
+      "id": "u-2",
+      "nameAr": "خالد الدوسري",
+      "email": "khaled@hazazisport.com",
+      "role": "News Editor",
+      "roleAr": "محرر أخبار",
+      "status": "active",
+      "twoFA": true,
+      "lastLogin": "2026-11-30 19:40",
+      "createdAt": "2025-03-14",
+      "initials": "خد",
+      "device": "Safari · macOS · جدة"
+    },
+    {
+      "id": "u-3",
+      "nameAr": "سارة المنصور",
+      "email": "sara@hazazisport.com",
+      "role": "Moderator",
+      "roleAr": "مراقب محتوى",
+      "status": "active",
+      "twoFA": false,
+      "lastLogin": "2026-11-30 18:10",
+      "createdAt": "2025-06-22",
+      "initials": "سم",
+      "device": "Chrome · Android · الدمام"
+    },
+    {
+      "id": "u-4",
+      "nameAr": "زياد الحربي",
+      "email": "ziad@hazazisport.com",
+      "role": "Ads Manager",
+      "roleAr": "مسؤول إعلانات",
+      "status": "active",
+      "twoFA": true,
+      "lastLogin": "2026-11-30 16:05",
+      "createdAt": "2025-08-01",
+      "initials": "زح",
+      "device": "Edge · Windows · القاهرة"
+    },
+    {
+      "id": "u-5",
+      "nameAr": "محمود شوقي",
+      "email": "mahmoud@hazazisport.com",
+      "role": "Viewer",
+      "roleAr": "مشاهد فقط",
+      "status": "suspended",
+      "twoFA": false,
+      "lastLogin": "2026-11-24 11:30",
+      "createdAt": "2026-02-11",
+      "initials": "مش",
+      "device": "Firefox · Windows · الإسكندرية"
+    }
+  ],
+  "matrix": [
+    {
+      "section": "المباريات",
+      "view": true,
+      "add": true,
+      "edit": true,
+      "delete": true,
+      "publish": true,
+      "export": true
+    },
+    {
+      "section": "الأخبار والمحرر",
+      "view": true,
+      "add": true,
+      "edit": true,
+      "delete": false,
+      "publish": true,
+      "export": true
+    },
+    {
+      "section": "الفرق واللاعبون",
+      "view": true,
+      "add": true,
+      "edit": true,
+      "delete": false,
+      "publish": true,
+      "export": true
+    },
+    {
+      "section": "الإعلانات",
+      "view": true,
+      "add": true,
+      "edit": true,
+      "delete": true,
+      "publish": true,
+      "export": false
+    },
+    {
+      "section": "مركز الـ API",
+      "view": true,
+      "add": false,
+      "edit": true,
+      "delete": false,
+      "publish": false,
+      "export": true
+    },
+    {
+      "section": "المستخدمون والصلاحيات",
+      "view": true,
+      "add": true,
+      "edit": true,
+      "delete": true,
+      "publish": false,
+      "export": true
+    }
+  ]
+}

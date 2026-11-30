@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>محرر الأخبار الغني — لوحة تحكم هزازي سبورت</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <div class="breadcrumb-bar" id="app-breadcrumb"></div>
+      <main class="page-content anim-page-enter">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">محرر الأخبار الغني</h1>
+            <p class="page-subtitle" id="autosave-status">حفظ تلقائي كل 30 ثانية · آخر حفظ: الآن ✔</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="btn-news-revisions">سجل النسخ (Revisions)</button>
+            <button type="button" class="btn btn-secondary" id="btn-news-preview">معاينة كزائر</button>
+            <button type="button" class="btn btn-primary btn-gradient-shift" id="btn-news-publish">نشر الخبر الآن</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.65fr 1fr;gap:var(--sp-6)" id="editor-two-col">
+          <!-- العمود الرئيسي -->
+          <div style="display:flex;flex-direction:column;gap:var(--sp-6)">
+            <section class="card" style="display:flex;flex-direction:column;gap:var(--sp-4)">
+              <div class="form-group">
+                <label class="form-label">العنوان الرئيسي</label>
+                <input type="text" id="ed-title" class="input" style="font-size:18px;font-weight:800" placeholder="اكتب عنواناً جذاباً للخبر...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">العنوان الفرعي</label>
+                <input type="text" id="ed-subtitle" class="input" placeholder="تفاصيل إضافية مختصرة تحت العنوان">
+              </div>
+              <div class="form-group">
+                <label class="form-label">الرابط المختصر (Slug — يتولد تلقائياً ويمكن تعديله)</label>
+                <input type="text" id="ed-slug" class="input num" dir="ltr" placeholder="hilal-vs-nassr-derby">
+              </div>
+              <div class="form-group">
+                <label class="form-label">المقدمة المختصرة</label>
+                <textarea id="ed-excerpt" class="textarea" style="min-height:70px" placeholder="ملخص يظهر في بطاقة الخبر ومشاركات السوشيال..."></textarea>
+              </div>
+
+              <!-- شريط أدوات المحرر الغني -->
+              <div class="form-group">
+                <label class="form-label">محتوى الخبر (Rich Text Editor)</label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-radius:10px 10px 0 0;background:var(--surface-2);border:1px solid var(--border);border-bottom:none">
+                  <button type="button" class="btn btn-ghost btn-sm" data-fmt="h2">H2</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-fmt="bold"><strong>B</strong></button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-fmt="quote">❝ اقتباس</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-fmt="list">• قائمة</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-fmt="yt">▶ تضمين يوتيوب</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-fmt="x">𝕏 تضمين تغريدة</button>
+                </div>
+                <textarea id="ed-body" class="textarea" style="min-height:220px;border-radius:0 0 10px 10px" placeholder="ابدأ كتابة فقرات الخبر هنا..."></textarea>
+              </div>
+            </section>
+
+            <!-- معرض الصور -->
+            <section class="card">
+              <div class="card-header"><h3 class="card-title">معرض الصور ووصف (Alt) وحقوق النشر</h3></div>
+              <div style="border:2px dashed var(--border);border-radius:14px;padding:24px;text-align:center;color:var(--muted);margin-bottom:14px">
+                اسحب وأفلت عدة صور هنا أو اختر من جهازك (يُسمح بترتيب الصور واختيار الصورة الرئيسية)
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="form-group"><label class="form-label">وصف الصورة البديل (Alt Text)</label><input class="input" id="ed-alt" value="لقطة من قمة الهلال والنصر في دوري روشن"></div>
+                <div class="form-group"><label class="form-label">حقوق النشر والتصوير</label><input class="input" value="عدسة هزازي سبورت"></div>
+              </div>
+            </section>
+
+            <!-- تبويب SEO ومعاينة جوجل والسوشيال -->
+            <section class="card">
+              <div class="card-header">
+                <h3 class="card-title">تحسين محركات البحث (SEO) ومعاينة المشاركة</h3>
+                <span class="badge badge-success" id="seo-score-badge">جودة SEO: 92 / 100 (ممتاز)</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+                <div class="form-group"><label class="form-label">الكلمة المفتاحية الرئيسية</label><input class="input" id="seo-kw" value="مباراة الهلال والنصر"></div>
+                <div class="form-group"><label class="form-label">عنوان الميتا (Meta Title)</label><input class="input" id="seo-title"></div>
+              </div>
+              <div style="padding:16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:6px">معاينة نتيجة البحث في Google:</div>
+                <div style="font-size:12px;color:var(--success)" class="num" dir="ltr">https://hazazisport.com/news/<span id="prev-slug">derby</span></div>
+                <div id="prev-google-title" style="font-size:17px;font-weight:700;color:#60A5FA;margin-block:3px">عنوان الخبر في نتائج جوجل</div>
+                <div id="prev-google-desc" style="font-size:12px;color:var(--muted)">ملخص الخبر الذي سيظهر أسفل النتيجة في محركات البحث وواتساب وفيسبوك.</div>
+              </div>
+            </section>
+          </div>
+
+          <!-- العمود الجانبي -->
+          <aside style="display:flex;flex-direction:column;gap:var(--sp-4)">
+            <section class="card" style="display:flex;flex-direction:column;gap:14px">
+              <h3 class="card-title">إعدادات النشر والتصنيف</h3>
+              <div class="form-group">
+                <label class="form-label">التصنيف الرئيسي</label>
+                <select class="select" id="ed-cat">
+                  <option>دوري روشن</option>
+                  <option>الدوري المصري</option>
+                  <option>الدوري الإنجليزي</option>
+                  <option>الدوري الإسباني</option>
+                  <option>تحليلات فنية</option>
+                  <option>انتقالات</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">حالة النشر</label>
+                <select class="select" id="ed-status">
+                  <option value="published">منشور فوراً</option>
+                  <option value="scheduled">مجدول بتاريخ ووقت</option>
+                  <option value="draft">مسودة</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">جدولة النشر (تاريخ ووقت)</label>
+                <input type="datetime-local" class="input num" id="ed-schedule">
+              </div>
+              <div class="form-group">
+                <label class="form-label">الوسوم (Tags مفصولة بفاصلة)</label>
+                <input class="input" id="ed-tags" value="الهلال, النصر, ديربي الرياض, دوري روشن">
+              </div>
+              <div class="form-group">
+                <label class="form-label">ربط بدوري / مباراة</label>
+                <select class="select" id="ed-link-match">
+                  <option value="m-101">الهلال × النصر (مباشر)</option>
+                  <option value="m-102">الأهلي × الزمالك (مباشر)</option>
+                  <option value="m-104">ريال مدريد × برشلونة</option>
+                </select>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:10px;padding-top:8px;border-block-start:1px solid var(--border)">
+                <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700">
+                  <span>🔴 خبر عاجل (شريط الأخبار المتحرك)</span>
+                  <span class="toggle-switch"><input type="checkbox" id="ed-breaking" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></span>
+                </label>
+                <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700">
+                  <span>★ تثبيت في الصفحة الرئيسية</span>
+                  <span class="toggle-switch"><input type="checkbox" id="ed-pin" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></span>
+                </label>
+                <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700">
+                  <span>✈️ إرسال تلقائي إلى تيليجرام وفيسبوك</span>
+                  <span class="toggle-switch"><input type="checkbox" id="ed-social" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></span>
+                </label>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-bottom-nav" id="app-mobile-nav"></nav>
+  </div>
+  <style>@media (max-width: 980px) { #editor-two-col { grid-template-columns: 1fr !important; } }</style>
+  <script type="module" src="../assets/js/pages/news-editor.js"></script>
+</body>
+</html>

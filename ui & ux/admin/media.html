@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مكتبة الوسائط — لوحة تحكم هزازي سبورت</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <div class="breadcrumb-bar" id="app-breadcrumb"></div>
+      <main class="page-content anim-page-enter">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">مكتبة الوسائط والصور</h1>
+            <p class="page-subtitle">رفع متعدد بالسحب والإفلات، تحويل تلقائي إلى WebP، تفاصيل الاستخدام، وتحذير قبل حذف الصور المستخدمة.</p>
+          </div>
+          <div class="page-header-actions">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700">
+              <span>ضغط وتحويل تلقائي إلى WebP</span>
+              <span class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"><span class="toggle-thumb"></span></span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- منطقة الرفع بالسحب والإفلات -->
+        <section class="card" id="media-dropzone" style="border:2px dashed var(--primary);text-align:center;cursor:pointer;background:var(--primary-soft)">
+          <input type="file" id="media-file-input" multiple accept="image/*" style="display:none">
+          <div style="font-size:28px;margin-bottom:6px">📤</div>
+          <h3 style="font-size:16px;font-weight:800">اسحب وأفلت الصور هنا أو اضغط للرفع المتعدد</h3>
+          <p style="font-size:12px;color:var(--muted)">يدعم PNG و JPG مع ضغط تلقائي إلى WebP وشريط تقدم لكل ملف</p>
+          <div id="upload-progress-box" style="max-width:360px;margin:12px auto 0;display:none">
+            <div class="progress-bar-track"><div class="progress-bar-fill" id="upload-bar" style="width:0%"></div></div>
+          </div>
+        </section>
+
+        <section class="card" style="padding:var(--sp-4);display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <input type="search" id="med-search" class="input" style="flex:1;min-width:220px" placeholder="ابحث باسم الملف أو الوسم...">
+          <select id="med-folder" class="select" style="width:auto;min-width:160px">
+            <option value="all">كل المجلدات</option>
+            <option value="مباريات">مجلد: مباريات</option>
+            <option value="ملاعب">مجلد: ملاعب</option>
+            <option value="إعلانات">مجلد: إعلانات</option>
+            <option value="لاعبون">مجلد: لاعبون</option>
+          </select>
+        </section>
+
+        <section id="media-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--sp-4)"></section>
+      </main>
+    </div>
+    <nav class="mobile-bottom-nav" id="app-mobile-nav"></nav>
+  </div>
+  <script type="module" src="../assets/js/pages/media.js"></script>
+</body>
+</html>

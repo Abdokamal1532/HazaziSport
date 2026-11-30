@@ -1,0 +1,1056 @@
+/* ==========================================================================
+   هزازي سبورت — مكتبة المكوّنات المشتركة (Component Library — القسم 4.3)
+   ========================================================================== */
+
+/* 1. الأزرار (Buttons: رئيسي، ثانوي، شبحي، خطر، أيقونة فقط، حالة تحميل) */
+.btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: 42px;
+  padding-inline: var(--sp-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.85;
+  flex-shrink: 0;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  height: 34px;
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-xs);
+  border-radius: 10px;
+}
+
+.btn-lg {
+  height: 48px;
+  padding-inline: var(--sp-6);
+  font-size: var(--fs-md);
+}
+
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+
+.btn-primary {
+  background-image: var(--grad-brand);
+  color: #061320;
+  box-shadow: 0 6px 20px rgba(25, 211, 197, 0.25);
+}
+[data-theme="light"] .btn-primary {
+  color: #FFFFFF;
+}
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 10px 26px rgba(25, 211, 197, 0.36);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn.is-loading {
+  pointer-events: none;
+  color: transparent !important;
+}
+.btn.is-loading::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-color: var(--text) transparent var(--text) transparent;
+  animation: syncSpin 700ms linear infinite;
+}
+.btn-primary.is-loading::after {
+  border-color: #061320 transparent #061320 transparent;
+}
+
+/* 2. الحقول وعناصر الإدخال (Inputs, Floating Label, Toggle Switch Spring) */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px var(--sp-3);
+  border-radius: var(--radius-field);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--disabled);
+}
+
+/* #20 Input Focus Glow — هالة تركواز عند التركيز */
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  background: var(--surface);
+}
+
+.input.has-error,
+.select.has-error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.field-error {
+  font-size: var(--fs-xs);
+  color: var(--danger);
+  font-weight: 600;
+  min-height: 18px;
+}
+
+/* Floating Label (#20) */
+.floating-group {
+  position: relative;
+}
+.floating-group .input {
+  height: 52px;
+  padding-top: 20px;
+  padding-bottom: 6px;
+  padding-inline: var(--sp-4);
+}
+.floating-group .floating-label {
+  position: absolute;
+  inset-inline-start: var(--sp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+  transition: all 200ms var(--ease);
+}
+.floating-group .input:focus ~ .floating-label,
+.floating-group .input:not(:placeholder-shown) ~ .floating-label {
+  top: 13px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* مفاتيح التفعيل (#19 Toggle Switch Spring) */
+.toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  transition: background-color 240ms var(--ease), border-color 240ms var(--ease);
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 220ms var(--ease);
+}
+
+.toggle-switch input:checked + .toggle-track {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+html[dir="rtl"] .toggle-switch input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(-20px);
+  background: var(--primary);
+}
+html[dir="ltr"] .toggle-switch input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(20px);
+  background: var(--primary);
+}
+
+/* مربعات الاختيار (Custom Checkbox) */
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+/* 3. الكروت (Cards: عادي، إحصائي، مباراة، خبر) */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: var(--sp-6);
+  position: relative;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-block-end: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.card-title svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+.card-subtitle {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* الكروت الإحصائية في لوحة التحكم */
+.stat-card {
+  padding: var(--sp-4) var(--sp-6);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  overflow: hidden;
+  position: relative;
+}
+
+.stat-card[data-tint="teal"]  { background: var(--stat-teal); }
+.stat-card[data-tint="blue"]  { background: var(--stat-blue); }
+.stat-card[data-tint="live"]  { background: var(--stat-live); }
+.stat-card[data-tint="gold"]  { background: var(--stat-gold); }
+.stat-card[data-tint="green"] { background: var(--stat-green); }
+.stat-card[data-tint="info"]  { background: var(--stat-info); }
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--primary);
+}
+[data-theme="light"] .stat-icon {
+  background: var(--surface-2);
+}
+
+.stat-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-score);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+.stat-trend.up {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.stat-trend.down {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.stat-value {
+  font-family: var(--font-score);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.stat-sparkline {
+  height: 34px;
+  width: 100%;
+  margin-block-start: 2px;
+}
+
+/* 4. الشارات (Badges — تدوير 999) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.badge-live {
+  background: var(--live-soft);
+  color: var(--live);
+  border-color: rgba(255, 77, 94, 0.35);
+}
+
+.badge-upcoming {
+  background: var(--info-soft);
+  color: var(--info);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.badge-finished {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.badge-postponed {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+.badge-cancelled {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.32);
+}
+
+.badge-gold {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border-color: rgba(245, 185, 59, 0.35);
+}
+
+.badge-teal {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: rgba(25, 211, 197, 0.32);
+}
+
+.badge-success {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: rgba(34, 197, 94, 0.32);
+}
+
+/* شعارات الفرق المصغّرة (Team Crest Avatar) */
+.team-crest {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 12px;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 220ms var(--ease);
+}
+
+.team-crest.lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  font-size: 20px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--grad-brand);
+  color: #061320;
+  font-weight: 800;
+  font-size: var(--fs-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 5. التبويبات مع الخط السفلي المنزلق (#18 Tab Underline Slide) */
+.tabs-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  border-block-end: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-btn {
+  position: relative;
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.tab-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+}
+
+.tab-btn.active {
+  color: var(--primary);
+}
+
+.tab-underline {
+  position: absolute;
+  bottom: -1px;
+  inset-inline-start: 0;
+  height: 3px;
+  background: var(--primary);
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 -2px 12px var(--primary-glow);
+  transition: transform var(--dur-base) var(--ease), width var(--dur-base) var(--ease);
+  pointer-events: none;
+}
+
+/* مفاتيح التبديل المدمجة (Segmented Switch: مثل 7 / 30 / 90 يوم أو جدول / كروت / تقويم) */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.seg-btn {
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--dur-fast) var(--ease);
+}
+
+.seg-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* 6. جداول البيانات المتقدمة (Data Table) */
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-block-end: var(--sp-4);
+}
+
+.table-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.bulk-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  margin-block-end: var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  animation: pageFadeSlide 240ms var(--ease);
+  flex-wrap: wrap;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.data-table th {
+  padding: 13px var(--sp-4);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  border-block-end: 1px solid var(--border);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.data-table th.sortable {
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+.data-table th.sortable:hover {
+  color: var(--primary);
+}
+
+.data-table td {
+  padding: 13px var(--sp-4);
+  border-block-end: 1px solid var(--border-subtle);
+  font-size: var(--fs-sm);
+  vertical-align: middle;
+}
+
+.data-table tbody tr {
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.data-table tbody tr:hover {
+  background: rgba(25, 211, 197, 0.04);
+}
+.data-table tbody tr:last-child td {
+  border-block-end: none;
+}
+
+.table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-block-start: var(--sp-4);
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.pagination-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-btn {
+  min-width: 34px;
+  height: 34px;
+  padding-inline: 8px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-score);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  transition: all var(--dur-fast) var(--ease);
+}
+.page-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--text);
+}
+.page-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* تحويل الجدول لكروت تلقائياً على الموبايل (<640px) */
+@media (max-width: 639px) {
+  .data-table.responsive-cards thead {
+    display: none;
+  }
+  .data-table.responsive-cards,
+  .data-table.responsive-cards tbody,
+  .data-table.responsive-cards tr,
+  .data-table.responsive-cards td {
+    display: block;
+    width: 100%;
+  }
+  .data-table.responsive-cards tr {
+    padding: var(--sp-3);
+    border-block-end: 1px solid var(--border);
+  }
+  .data-table.responsive-cards td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: 7px var(--sp-2);
+    border-block-end: none;
+  }
+  .data-table.responsive-cards td::before {
+    content: attr(data-label);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--muted);
+  }
+}
+
+/* 7. النوافذ المنبثقة واللوحات الجانبية (Modal & Drawer) */
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--modal-backdrop);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  animation: modalBackdropFade 220ms var(--ease);
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-6);
+  animation: modalScaleIn 250ms var(--ease);
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(8px);
+  z-index: var(--z-drawer);
+  display: flex;
+  justify-content: flex-end;
+  animation: modalBackdropFade 220ms var(--ease);
+}
+
+.drawer-panel {
+  width: min(500px, 100vw);
+  height: 100%;
+  background: var(--surface);
+  border-inline-start: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  animation: drawerSlideRtl 350ms var(--ease);
+}
+html[dir="ltr"] .drawer-panel {
+  animation: drawerSlideLtr 350ms var(--ease);
+}
+
+.drawer-header {
+  padding: var(--sp-4) var(--sp-6);
+  border-block-end: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.drawer-footer {
+  padding: var(--sp-4) var(--sp-6);
+  border-block-start: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+}
+
+/* القوائم المنسدلة (Dropdown Menu) */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  min-width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  z-index: 60;
+  display: none;
+  animation: modalScaleIn 180ms var(--ease);
+}
+
+.dropdown.open .dropdown-menu {
+  display: block;
+}
+
+.dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  text-align: start;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.dropdown-item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.dropdown-item:hover {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+.dropdown-item:hover svg {
+  color: var(--primary);
+}
+.dropdown-item.danger {
+  color: var(--danger);
+}
+.dropdown-item.danger svg {
+  color: var(--danger);
+}
+
+/* 8. رسائل النجاح والخطأ (#13 Toast Slide + Progress) */
+.toast-stack {
+  position: fixed;
+  top: 20px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+html[dir="rtl"] .toast-stack {
+  inset-inline-start: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.toast {
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: toastSlideDown 320ms var(--ease);
+}
+
+.toast-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.toast.success .toast-icon { background: var(--success-soft); color: var(--success); }
+.toast.error   .toast-icon { background: var(--danger-soft);  color: var(--danger); }
+.toast.warning .toast-icon { background: var(--warning-soft); color: var(--warning); }
+.toast.info    .toast-icon { background: var(--info-soft);    color: var(--info); }
+
+.toast-content {
+  flex: 1;
+  min-width: 0;
+}
+.toast-title {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+.toast-desc {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--primary);
+  transform-origin: inline-start;
+  animation: toastProgressShrink 4s linear forwards;
+}
+.toast.success .toast-progress { background: var(--success); }
+.toast.error   .toast-progress { background: var(--danger); }
+.toast.warning .toast-progress { background: var(--warning); }
+
+/* 9. حلقة التقدم الدائرية (#21 Progress Ring) وشريط التقدم */
+.progress-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--grad-brand);
+  transition: width 500ms var(--ease);
+}
+.progress-bar-fill.warn {
+  background: var(--warning);
+}
+.progress-bar-fill.danger {
+  background: var(--danger);
+}
+
+.progress-ring-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.progress-ring-label {
+  position: absolute;
+  font-family: var(--font-score);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+/* 10. الحالة الفارغة (#26 Empty State Float) */
+.empty-state {
+  padding: var(--sp-12) var(--sp-6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.empty-state-art {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: var(--primary-soft);
+  border: 1px solid rgba(25, 211, 197, 0.25);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.empty-state-art svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* 11. شريط الأوامر السريع (Ctrl+K Command Palette) */
+.cmd-palette {
+  width: 100%;
+  max-width: 600px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: modalScaleIn 200ms var(--ease);
+}
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-block-end: 1px solid var(--border);
+}
+.cmd-input-row input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  font-size: var(--fs-md);
+  color: var(--text);
+  outline: none;
+}
+.cmd-results {
+  max-height: 340px;
+  overflow-y: auto;
+  padding: var(--sp-2);
+}
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-align: start;
+  transition: background-color 140ms var(--ease);
+}
+.cmd-item:hover,
+.cmd-item.selected {
+  background: var(--primary-soft);
+  color: var(--primary);
+}

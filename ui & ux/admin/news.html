@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الأخبار — لوحة تحكم هزازي سبورت</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <div class="breadcrumb-bar" id="app-breadcrumb"></div>
+      <main class="page-content anim-page-enter">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">إدارة الأخبار والمقالات</h1>
+            <p class="page-subtitle">تحرير وجدولة ونشر الأخبار العاجلة، مع البحث والفلترة والتحديد المتعدد والتصدير.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="btn-export-news">تصدير CSV</button>
+            <a href="news-editor.html" class="btn btn-primary btn-gradient-shift">+ كتابة خبر جديد</a>
+          </div>
+        </div>
+
+        <section class="card" style="padding:var(--sp-4)">
+          <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:var(--sp-3)">
+            <input type="search" id="nw-search" class="input" placeholder="ابحث في العنوان أو الكاتب...">
+            <select id="nw-cat" class="select">
+              <option value="all">كل التصنيفات</option>
+              <option value="دوري روشن">دوري روشن</option>
+              <option value="الدوري المصري">الدوري المصري</option>
+              <option value="الدوري الإنجليزي">الدوري الإنجليزي</option>
+              <option value="الدوري الإسباني">الدوري الإسباني</option>
+              <option value="تحليلات فنية">تحليلات فنية</option>
+              <option value="انتقالات">انتقالات</option>
+            </select>
+            <select id="nw-status" class="select">
+              <option value="all">كل الحالات</option>
+              <option value="published">منشور</option>
+              <option value="scheduled">مجدول</option>
+              <option value="draft">مسودة</option>
+              <option value="archived">مؤرشف</option>
+            </select>
+          </div>
+        </section>
+
+        <section id="news-table-box"></section>
+      </main>
+    </div>
+    <nav class="mobile-bottom-nav" id="app-mobile-nav"></nav>
+  </div>
+  <script type="module" src="../assets/js/pages/news.js"></script>
+</body>
+</html>

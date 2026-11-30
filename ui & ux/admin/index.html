@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الرئيسية — لوحة تحكم هزازي سبورت</title>
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
+  <link rel="stylesheet" href="../assets/css/pages/dashboard.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <div class="breadcrumb-bar" id="app-breadcrumb"></div>
+
+      <main class="page-content anim-page-enter">
+        <!-- ترويسة الصفحة -->
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">نظرة عامة على المنظومة</h1>
+            <p class="page-subtitle">متابعة فورية للزيارات، المباريات الجارية الآن، حالة الجلب من الـ API وآخر الأخبار.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="btn-sim-live-goal" title="معاينة حركة Score Flip عند تسجيل هدف">
+              <span class="live-dot"></span>
+              <span>محاكاة هدف مباشر</span>
+            </button>
+            <a href="matches.html" class="btn btn-primary btn-gradient-shift">
+              <span>إدارة المباريات</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- الصف الأول: 6 كروت إحصائية (Count-Up + Sparkline لآخر 7 أيام) -->
+        <section class="kpi-grid" id="kpi-grid" aria-label="الإحصائيات الرئيسية"></section>
+
+        <!-- الصف الثاني: رسم الزيارات الكبير (7 / 30 / 90 يوم) + مصادر الزيارات -->
+        <section class="charts-row">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">الزيارات خلال <span id="visits-range-label">30 يوماً</span></h2>
+                <p class="card-subtitle">مرّر الماوس فوق المنحنى لعرض تفاصيل الزوار والمشاهدات اليومية</p>
+              </div>
+              <div class="segmented" role="tablist" aria-label="نطاق الأيام">
+                <button type="button" class="seg-btn" data-range-days="7">7 أيام</button>
+                <button type="button" class="seg-btn active" data-range-days="30">30 يوماً</button>
+                <button type="button" class="seg-btn" data-range-days="90">90 يوماً</button>
+              </div>
+            </div>
+            <div id="visits-chart-box"></div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">مصادر الزيارات</h2>
+                <p class="card-subtitle">توزيع القنوات المحيلة للزوار</p>
+              </div>
+            </div>
+            <div id="sources-chart-box" style="margin-block:auto"></div>
+          </div>
+        </section>
+
+        <!-- الصف الثالث: مباريات اليوم القابلة للتمرير + آخر الأخبار -->
+        <section class="mid-row">
+          <div class="card" style="min-width:0">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">مباريات اليوم</h2>
+                <p class="card-subtitle">اضغط على أي بطاقة لفتح صفحة تفاصيل المباراة الكاملة</p>
+              </div>
+              <a href="matches.html" style="font-size:var(--fs-xs);color:var(--primary);font-weight:700">عرض الجدول الكامل ←</a>
+            </div>
+            <div class="today-matches-strip" id="today-matches-strip"></div>
+          </div>
+
+          <div class="card" style="min-width:0">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">آخر الأخبار</h2>
+                <p class="card-subtitle">أحدث التغطيات وحالات النشر</p>
+              </div>
+              <span class="badge badge-teal">12 خبراً</span>
+            </div>
+            <div class="recent-news-list" id="recent-news-list"></div>
+          </div>
+        </section>
+
+        <!-- الصف الرابع: الودجت القابلة للسحب وإعادة الترتيب -->
+        <section>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-block-end:var(--sp-3);flex-wrap:wrap;gap:8px">
+            <span style="font-size:var(--fs-xs);color:var(--muted);font-weight:700">💡 يمكنك سحب البطاقات التالية وإفلاتها لإعادة ترتيب لوحتك المفضلة</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-widgets">استعادة الترتيب الافتراضي</button>
+          </div>
+          <div class="widgets-grid" id="widgets-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-bottom-nav" id="app-mobile-nav" aria-label="التنقل السفلي"></nav>
+  </div>
+
+  <script type="module" src="../assets/js/pages/dashboard.js"></script>
+</body>
+</html>
