@@ -25,13 +25,17 @@ CSRF_TRUSTED_ORIGINS = [
     *env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[]),
 ]
 
-# On Vercel Serverless (/var/task is read-only), copy bundled db.sqlite3 to writable /tmp
-if os.environ.get("VERCEL") and not os.environ.get("DATABASE_URL"):
+# On Vercel Serverless (/var/task is read-only), copy bundled db.sqlite3 to writable /tmp with 0666 mode
+if os.environ.get("VERCEL") and DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
     src_db = BASE_DIR / "db.sqlite3"
     tmp_db = Path("/tmp/db.sqlite3")
     if src_db.exists() and not tmp_db.exists():
-        shutil.copy2(src_db, tmp_db)
+        shutil.copyfile(src_db, tmp_db)
+    if tmp_db.exists():
+        os.chmod(tmp_db, 0o666)
     DATABASES["default"]["NAME"] = str(tmp_db)
+    # Keep login sessions valid across Vercel serverless containers without DB session writes
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
 # Serve /static/ cleanly in production (including Vercel Serverless) via WhiteNoise
 if importlib.util.find_spec("whitenoise") is not None:
