@@ -1,0 +1,35 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n %}
+
+{% block title %}{% if object %}{% trans "تعديل لاعب" %}{% else %}{% trans "إضافة لاعب" %}{% endif %} — {% trans "هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'players:list' %}">{% trans "اللاعبون" %}</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% if object %}{{ object }}{% else %}{% trans "إضافة لاعب" %}{% endif %}</span>
+{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width:920px">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title">{% if object %}{% trans "تعديل بيانات اللاعب" %}{% else %}{% trans "إضافة لاعب جديد" %}{% endif %}</h1>
+      <p class="card-subtitle">{% trans "يشمل جميع الحقول الأساسية والتفصيلية وروابط الصور والنبذة التعريفية." %}</p>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:var(--sp-4)">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-4)">
+      {% for field in form %}
+        <div class="form-group" {% if field.name == 'bio' %}style="grid-column:1 / -1"{% endif %}>
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <a href="{% if object %}{% url 'players:detail' object.pk %}{% else %}{% url 'players:list' %}{% endif %}" class="btn btn-secondary">{% trans "إلغاء" %}</a>
+      <button type="submit" class="btn btn-primary btn-gradient-shift">{% trans "حفظ البيانات" %}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

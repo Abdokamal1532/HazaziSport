@@ -1,0 +1,175 @@
+{% extends "layouts/dashboard.html" %}
+{% load static i18n ui_tags %}
+
+{% block title %}{{ player }} — {% trans "ملف اللاعب | هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'players:list' %}">{% trans "اللاعبون" %}</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ player }}</span>
+{% endblock %}
+
+{% block content %}
+<!-- ترويسة ملف اللاعب مع الصورة المفرّغة/الشخصية وشعار النادي -->
+<section class="card" style="position:relative;overflow:hidden;background:{% if player.banner_url %}linear-gradient(135deg, rgba(15,23,42,0.88), rgba(15,23,42,0.72)), url('{{ player.banner_url }}') center/cover{% else %}linear-gradient(135deg, {{ player.team.primary_color|default:'#19D3C5' }}44, var(--surface) 72%){% endif %};padding:30px">
+  <span class="score-num" style="position:absolute;bottom:-22px;inset-inline-end:24px;font-size:150px;opacity:0.08;line-height:1">{{ player.shirt_number|default:"" }}</span>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;position:relative;z-index:2">
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <img
+        src="{% if player.photo %}{{ player.photo.url }}{% elif player.cutout_url %}{{ player.cutout_url }}{% elif player.thumb %}{{ player.thumb }}{% else %}{% static 'img/photos/player-portrait.jpg' %}{% endif %}"
+        alt="{{ player }}"
+        style="width:116px;height:116px;border-radius:22px;object-fit:cover;background:var(--surface-2);border:2.5px solid var(--primary);box-shadow:var(--shadow-lg)"
+      >
+      <div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="badge badge-gold">{{ player.position_detail|default:player.get_position_display }} · #{{ player.shirt_number|default:"-" }}</span>
+          {% if player.status %}<span class="badge badge-success">{{ player.status }}</span>{% endif %}
+          <span class="badge badge-teal">{{ player.get_source_display }}</span>
+        </div>
+        <h1 class="page-title" style="{% if player.banner_url %}color:#fff{% endif %}">{{ player }}</h1>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap">
+          {% if player.team %}
+            <a href="{% url 'teams:detail' player.team.pk %}" style="display:inline-flex;align-items:center;gap:6px;font-weight:700;{% if player.banner_url %}color:#e2e8f0{% endif %}">
+              {% include "components/team_crest.html" with team=player.team %}
+              <span>{{ player.team }}</span>
+            </a>
+          {% endif %}
+          <span style="font-size:13px;color:{% if player.banner_url %}#cbd5e1{% else %}var(--muted){% endif %}">
+            {{ player.name }}{% if player.nationality %} · 🌍 {{ player.nationality }}{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <form method="post" action="{% url 'players:enrich' player.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-sm">🖼️ {% trans "جلب الصورة والبيانات الكاملة من TheSportsDB" %}</button>
+      </form>
+      <a href="{% url 'players:edit' player.pk %}" class="btn btn-primary btn-sm">{% ui_icon "edit-3" 15 %} {% trans "تعديل اللاعب" %}</a>
+    </div>
+  </div>
+</section>
+
+<!-- بطاقات البيانات الأساسية والتفصيلية الكاملة -->
+<section class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--sp-3)">
+  <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+    <div style="font-size:11px;color:var(--muted)">{% trans "المركز التفصيلي" %}</div>
+    <div style="font-size:15px;font-weight:800;margin-top:4px">{{ player.position_detail|default:player.get_position_display }}</div>
+  </div>
+  <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+    <div style="font-size:11px;color:var(--muted)">{% trans "تاريخ الميلاد / العمر" %}</div>
+    <div class="num" style="font-size:15px;font-weight:800;margin-top:4px">
+      {{ player.birth_date|date:"Y-m-d"|default:"—" }}{% if player.age %} ({{ player.age }} {% trans "سنة" %}){% endif %}
+    </div>
+  </div>
+  <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+    <div style="font-size:11px;color:var(--muted)">{% trans "الجنسية" %}</div>
+    <div class="num" style="font-size:15px;font-weight:800;margin-top:4px">{{ player.nationality|default:"—" }}</div>
+  </div>
+  <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+    <div style="font-size:11px;color:var(--muted)">{% trans "مكان الميلاد" %}</div>
+    <div style="font-size:14px;font-weight:700;margin-top:4px">{{ player.birth_location|default:"—" }}</div>
+  </div>
+  <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+    <div style="font-size:11px;color:var(--muted)">{% trans "القدم المفضّلة" %}</div>
+    <div style="font-size:15px;font-weight:800;margin-top:4px">{{ player.preferred_foot|default:"—" }}</div>
+  </div>
+  <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+    <div style="font-size:11px;color:var(--muted)">{% trans "الطول / الوزن" %}</div>
+    <div class="num" style="font-size:15px;font-weight:800;margin-top:4px">{{ player.height|default:"—" }} / {{ player.weight|default:"—" }}</div>
+  </div>
+  {% if player.signing_fee %}
+    <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+      <div style="font-size:11px;color:var(--muted)">{% trans "قيمة الصفقة" %}</div>
+      <div class="num" style="font-size:14px;font-weight:800;margin-top:4px">{{ player.signing_fee }}</div>
+    </div>
+  {% endif %}
+  {% if player.wage %}
+    <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+      <div style="font-size:11px;color:var(--muted)">{% trans "الراتب" %}</div>
+      <div class="num" style="font-size:14px;font-weight:800;margin-top:4px">{{ player.wage }}</div>
+    </div>
+  {% endif %}
+  {% if player.agent %}
+    <div style="padding:14px;border-radius:12px;background:var(--surface-2)">
+      <div style="font-size:11px;color:var(--muted)">{% trans "وكيل الأعمال" %}</div>
+      <div style="font-size:14px;font-weight:700;margin-top:4px">{{ player.agent }}</div>
+    </div>
+  {% endif %}
+</section>
+
+<!-- النبذة التعريفية وروابط التواصل -->
+{% if player.bio or player.social_links %}
+  <section class="card" style="display:flex;flex-direction:column;gap:12px">
+    <h2 class="card-title">📝 {% trans "النبذة التعريفية (من الـ API)" %}</h2>
+    {% if player.bio %}
+      <p style="font-size:13px;line-height:1.8;color:var(--text-2);white-space:pre-line">{{ player.bio }}</p>
+    {% endif %}
+    {% if player.social_links %}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        {% for platform, link in player.social_links.items %}
+          <a href="{% if 'http' in link %}{{ link }}{% else %}https://{{ link }}{% endif %}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">🔗 {{ platform|title }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+
+<!-- معرض صور اللاعب من الـ API (إن وُجدت) -->
+{% if player.cutout_url or player.thumb %}
+  <section class="card">
+    <h2 class="card-title" style="margin-bottom:12px">🖼️ {% trans "صور اللاعب من الـ API" %}</h2>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      {% if player.cutout_url %}
+        <div style="text-align:center">
+          <img src="{{ player.cutout_url }}" alt="Cutout" loading="lazy" style="height:130px;object-fit:contain;background:var(--surface-2);border-radius:12px;padding:6px">
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Cutout PNG</div>
+        </div>
+      {% endif %}
+      {% if player.thumb %}
+        <div style="text-align:center">
+          <img src="{{ player.thumb }}" alt="Thumb" loading="lazy" style="height:130px;object-fit:cover;border-radius:12px">
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Portrait Thumb</div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endif %}
+
+<!-- جدول جميع بيانات الـ API الخام بالنص (كل الحقول بدون استثناء) -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">📡 {% trans "جميع بيانات الـ API الكاملة للاعب (بالنص)" %}</h2>
+      <p class="card-subtitle">{% trans "كل حقل وقيمة جاءت من المزوّد الخارجي لهذا اللاعب محفوظة ومعروضة بالكامل بدون حذف أي حقل." %}</p>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      {% if player.football_data_id %}<span class="badge badge-teal num">FD: {{ player.football_data_id }}</span>{% endif %}
+      {% if player.thesportsdb_id %}<span class="badge badge-gold num">TSDB: {{ player.thesportsdb_id }}</span>{% endif %}
+      {% if player.api_football_id %}<span class="badge badge-upcoming num">AF: {{ player.api_football_id }}</span>{% endif %}
+      {% if player.sportmonks_id %}<span class="badge badge-success num">SM: {{ player.sportmonks_id }}</span>{% endif %}
+    </div>
+  </div>
+
+  {% if player.raw_api_data %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:220px">{% trans "اسم الحقل (API Field)" %}</th>
+            <th>{% trans "القيمة الكاملة (Value)" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for key, val in player.raw_api_data.items %}
+            <tr>
+              <td><code class="num" style="font-size:12px;color:var(--primary)">{{ key }}</code></td>
+              <td style="font-size:13px;word-break:break-word">{{ val }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="font-size:13px;color:var(--muted)">{% trans "قم بتشغيل المزامنة من مركز الجلب API لملء كامل حقول الـ API الخام لهذا اللاعب." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

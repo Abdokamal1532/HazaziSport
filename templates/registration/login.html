@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "تسجيل الدخول — هزازي سبورت" %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/login.css' %}">{% endblock %}
+
+{% block body %}
+<main class="login-layout">
+  <section class="login-form-pane">
+    <header class="login-top-tools">
+      <img src="{% static 'img/logo-dark.png' %}" alt="هزازي سبورت" class="brand-logo-dark" style="height:36px">
+      <img src="{% static 'img/logo-light.png' %}" alt="هزازي سبورت" class="brand-logo-light" style="height:36px">
+      <button type="button" class="topbar-icon-btn" id="btn-theme-toggle" aria-label="{% trans 'تبديل المظهر' %}">◐</button>
+    </header>
+
+    <div class="login-card-inner">
+      <div>
+        <span class="badge badge-teal" style="margin-block-end:10px">{% trans "بوابة الإدارة · Django MVT" %}</span>
+        <h1 class="page-title" style="font-size:1.8rem">{% trans "تسجيل الدخول" %}</h1>
+        <p class="page-subtitle">{% trans "أدخل بيانات حسابك لإدارة قسم المحتوى الرياضي." %}</p>
+      </div>
+
+      {% if form.errors %}
+        <div class="lockout-banner" role="alert">
+          <span>{% trans "اسم المستخدم أو كلمة المرور غير صحيحة." %}</span>
+        </div>
+      {% endif %}
+
+      <form method="post" style="display:flex;flex-direction:column;gap:var(--sp-4)">
+        {% csrf_token %}
+        <div class="floating-group">
+          <input type="text" name="username" id="id_username" class="input" placeholder=" " required autofocus value="{{ form.username.value|default:'' }}">
+          <label for="id_username" class="floating-label">{% trans "اسم المستخدم" %}</label>
+        </div>
+        <div class="floating-group">
+          <input type="password" name="password" id="id_password" class="input" placeholder=" " required>
+          <label for="id_password" class="floating-label">{% trans "كلمة المرور" %}</label>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary btn-lg btn-gradient-shift" style="width:100%">
+          {% trans "تسجيل الدخول إلى اللوحة" %}
+        </button>
+      </form>
+    </div>
+
+    <footer style="font-size:12px;color:var(--muted);text-align:center">
+      © 2026 {% trans "هزازي سبورت — جميع الحقوق محفوظة" %}
+    </footer>
+  </section>
+
+  <aside class="login-visual-pane" aria-hidden="true">
+    <div class="login-orb teal parallax-orb"></div>
+    <div class="login-orb blue parallax-orb"></div>
+    <img src="{% static 'img/logo-dark.png' %}" alt="هزازي سبورت" style="height:54px;margin-block-end:var(--sp-4);position:relative;z-index:2">
+    <h2 style="font-size:var(--fs-2xl);font-weight:800;max-width:420px;color:#F2F6FF;position:relative;z-index:2">
+      {% trans "غرفة عمليات المحتوى الرياضي والمزامنة متعددة المصادر" %}
+    </h2>
+  </aside>
+</main>
+{% endblock %}

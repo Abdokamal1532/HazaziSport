@@ -1,0 +1,82 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n ui_tags %}
+
+{% block title %}{{ team }} — {% trans "ملف الفريق | هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'teams:list' %}">{% trans "الفرق" %}</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ team }}</span>
+{% endblock %}
+
+{% block content %}
+<section class="card" style="background:linear-gradient(135deg, {{ team.primary_color }}33, var(--surface));display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    {% include "components/team_crest.html" with team=team size="lg" %}
+    <div>
+      <h1 class="page-title">{{ team.name_ar|default:team.name }}</h1>
+      <p class="page-subtitle">{{ team.name }} · {{ team.country|default:"—" }} · {% trans "المدرب:" %} {{ team.coach_name|default:"—" }}</p>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <span class="badge badge-teal">{{ team.get_source_display }}</span>
+        <span class="badge badge-upcoming num">👥 {{ players|length }} {% trans "لاعب" %}</span>
+        {% if team.is_manual %}<span class="badge badge-gold">🔒 {% trans "معدّل يدوياً" %}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="{% url 'teams:enrich' team.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-sm">⚡ {% trans "تحديث سريع للبيانات والصور (2–4 ثوانٍ)" %}</button>
+    </form>
+    <form method="post" action="{% url 'teams:enrich' team.pk %}" onsubmit="return confirm('سيتم جلب صور اللاعبين الناقصين فقط من TheSportsDB (~2 ثانية لكل لاعب ناقص، حوالي دقيقة واحدة). هل تريد المتابعة؟');">
+      {% csrf_token %}
+      <input type="hidden" name="force_tsdb_players" value="1">
+      <button type="submit" class="btn btn-ghost btn-sm" style="border:1px solid var(--border-subtle)">🖼️ {% trans "جلب الصور الناقصة من TheSportsDB (~1 دقيقة)" %}</button>
+    </form>
+    <a href="{% url 'teams:edit' team.pk %}" class="btn btn-primary btn-sm">{% ui_icon "edit-3" 15 %} {% trans "تعديل الفريق" %}</a>
+  </div>
+</section>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6)">
+  <section class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div class="card-header"><h3 class="card-title">{% trans "الملعب والمعلومات والقميص" %}</h3></div>
+    <p style="font-size:14px">🏟️ <strong>{{ team.venue.name|default:"—" }}</strong> ({% trans "السعة:" %} <span class="num">{{ team.venue.capacity|default:"—" }}</span>)</p>
+    <p style="font-size:13px;color:var(--muted)">{% trans "سنة التأسيس:" %} <strong class="num">{{ team.founded|default:"—" }}</strong>{% if team.club_colors %} · {% trans "الألوان:" %} <strong>{{ team.club_colors }}</strong>{% endif %}</p>
+    {% if team.website %}<p style="font-size:13px">🌐 <a href="{{ team.website }}" target="_blank" rel="noopener">{{ team.website }}</a></p>{% endif %}
+    {% if team.jersey_url or team.venue.thumb_url %}
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">
+        {% if team.jersey_url %}
+          <img src="{{ team.jersey_url|tsdb_img:'small' }}" alt="Jersey" loading="lazy" style="height:105px;object-fit:contain;background:var(--surface-2);border-radius:12px;padding:6px">
+        {% endif %}
+        {% if team.venue.thumb_url %}
+          <img src="{{ team.venue.thumb_url|tsdb_img:'small' }}" alt="{{ team.venue.name }}" loading="lazy" style="height:105px;object-fit:cover;border-radius:12px">
+        {% endif %}
+      </div>
+    {% endif %}
+    {% if team.description %}
+      <p style="font-size:12px;line-height:1.7;color:var(--text-2)">{{ team.description|truncatewords:60 }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">{% trans "قائمة اللاعبين" %} ({{ players|length }})</h3>
+    </div>
+    {% if players %}
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:480px;overflow-y:auto">
+        {% for p in players %}
+          <a href="{% url 'players:detail' p.pk %}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:var(--surface-2);text-decoration:none;color:inherit">
+            <span style="display:inline-flex;align-items:center;gap:10px">
+              {% if p.avatar_url %}
+                <img src="{{ p.avatar_url|tsdb_img:'tiny' }}" alt="{{ p }}" loading="lazy" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid var(--primary)">
+              {% endif %}
+              <span><strong class="num" style="color:var(--primary)">#{{ p.shirt_number|default:"-" }}</strong> {{ p }}</span>
+            </span>
+            <span class="badge badge-finished num">{{ p.position_detail|default:p.position }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--muted);font-size:13px">{% trans "لا يوجد لاعبون مسجلون لهذا الفريق بعد — اضغط «جلب الشعار واللاعبين من TheSportsDB» بالأعلى." %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

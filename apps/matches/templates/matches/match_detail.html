@@ -1,0 +1,211 @@
+{% extends "layouts/dashboard.html" %}
+{% load static i18n ui_tags %}
+
+{% block title %}{{ match }} — {% trans "تفاصيل المباراة | هزازي سبورت" %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/matches.css' %}">{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'matches:detail_select' %}">{% trans "تفاصيل المباراة" %}</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ match }}</span>
+{% endblock %}
+
+{% block content %}
+<section class="match-hero-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="{% url 'leagues:standings' match.league.pk %}" class="badge badge-teal">{{ match.league }} · {{ match.round|default:"—" }}</a>
+      <span class="badge badge-finished">{{ match.get_source_display }}</span>
+      {% if match.is_manual %}
+        <form method="post" action="{% url 'matches:unlock' match.pk %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="badge badge-gold" title="{% trans 'اضغط لجعل الـ API هو المرجع' %}">🔒 {% trans "حقول مقفلة يدوياً (فك القفل)" %}</button>
+        </form>
+      {% endif %}
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="{% url 'matches:edit' match.pk %}" class="btn btn-secondary btn-sm">{% ui_icon "edit-3" 15 %} {% trans "تعديل" %}</a>
+    </div>
+  </div>
+
+  <div class="match-hero-scoreboard">
+    <a href="{% url 'teams:detail' match.home_team.pk %}" class="hero-team-block" style="text-decoration:none;color:inherit">
+      {% include "components/team_crest.html" with team=match.home_team size="lg" %}
+      <h2 style="font-size:1.3rem;font-weight:800">{{ match.home_team }}</h2>
+    </a>
+    <div class="hero-score-center">
+      <div class="hero-score-digits score-flip">
+        {% if match.home_score is not None %}{{ match.home_score }} : {{ match.away_score }}{% else %}VS{% endif %}
+      </div>
+      <span class="badge {% if match.is_live_now %}badge-live{% else %}badge-upcoming{% endif %}">
+        {% if match.is_live_now %}<span class="live-dot"></span> {{ match.minute|default:45 }}' {% endif %}{{ match.get_status_display }}
+      </span>
+    </div>
+    <a href="{% url 'teams:detail' match.away_team.pk %}" class="hero-team-block" style="text-decoration:none;color:inherit">
+      {% include "components/team_crest.html" with team=match.away_team size="lg" %}
+      <h2 style="font-size:1.3rem;font-weight:800">{{ match.away_team }}</h2>
+    </a>
+  </div>
+
+  <div class="match-meta-strip">
+    <span>📅 <strong class="num">{{ match.kickoff_at|date:"Y-m-d H:i" }} UTC</strong></span>
+    <span>🏟️ <strong>{{ match.venue|default:"—" }}</strong></span>
+    <span>⚖️ <strong>{{ match.referee|default:"—" }}</strong></span>
+  </div>
+</section>
+
+<!-- التبويبات الخمسة المطلوبة -->
+<nav class="tabs-nav">
+  <a href="?tab=overview" class="tab-btn {% if tab == 'overview' %}active{% endif %}">{% trans "1. نظرة عامة" %}</a>
+  <a href="?tab=lineups" class="tab-btn {% if tab == 'lineups' %}active{% endif %}">{% trans "2. التشكيلة والملعب" %}</a>
+  <a href="?tab=changes" class="tab-btn {% if tab == 'changes' %}active{% endif %}">{% trans "3. تغييرات التشكيلة" %}</a>
+  <a href="?tab=events" class="tab-btn {% if tab == 'events' %}active{% endif %}">{% trans "4. الأحداث" %}</a>
+  <a href="?tab=stats" class="tab-btn {% if tab == 'stats' %}active{% endif %}">{% trans "5. الإحصائيات" %}</a>
+</nav>
+
+{% if tab == 'overview' %}
+  <section class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-4)">
+    <div style="padding:14px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">{% trans "الدوري" %}</div><strong>{{ match.league }}</strong></div>
+    <div style="padding:14px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">{% trans "الجولة" %}</div><strong>{{ match.round|default:"—" }}</strong></div>
+    <div style="padding:14px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">{% trans "الملعب" %}</div><strong>{{ match.venue|default:"—" }}</strong></div>
+    <div style="padding:14px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">{% trans "الحكم" %}</div><strong>{{ match.referee|default:"—" }}</strong></div>
+  </section>
+
+{% elif tab == 'lineups' %}
+  {% with current_lineup=lineups.home %}
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:var(--sp-6)">
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">{% trans "رسم التشكيلة على الملعب" %}</h3>
+        <div class="segmented">
+          <a href="?tab=lineups&side=home" class="seg-btn {% if lineup_side == 'home' %}active{% endif %}">{{ match.home_team }}</a>
+          <a href="?tab=lineups&side=away" class="seg-btn {% if lineup_side == 'away' %}active{% endif %}">{{ match.away_team }}</a>
+        </div>
+      </div>
+      {% if lineup_side == 'away' and lineups.away %}
+        {% with lu=lineups.away team_color=match.away_team.primary_color %}
+          <div class="football-pitch">
+            <div class="pitch-lines"><div class="pitch-box-top"></div><div class="pitch-midline"></div><div class="pitch-center-circle"></div><div class="pitch-box-bottom"></div></div>
+            {% for lp in lu.players.all %}
+              {% if lp.role == 'starter' %}
+                <a href="{% url 'players:detail' lp.player.pk %}" class="pitch-player-node" style="{% pitch_grid_vars lp.grid_row lp.grid_col %}top:var(--row);left:var(--col);text-decoration:none;color:inherit">
+                  <div style="position:relative;width:44px;height:44px;margin:0 auto">
+                    {% if lp.player.avatar_url %}
+                      <img src="{{ lp.player.avatar_url|tsdb_img:'tiny' }}" alt="{{ lp.player }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface-2);border:2.5px solid {{ team_color|default:'#19D3C5' }};box-shadow:0 3px 10px rgba(0,0,0,0.45)">
+                      <div class="pitch-player-shirt" style="display:none;background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
+                    {% else %}
+                      <div class="pitch-player-shirt" style="background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
+                    {% endif %}
+                    <span class="num" style="position:absolute;bottom:-4px;inset-inline-end:-4px;background:{{ team_color|default:'#0f172a' }};color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff">{{ lp.shirt_number|default:"-" }}</span>
+                    {% if lp.subbed_out_minute %}<span class="num" title="{% trans 'خرج بالتبديل' %}" style="position:absolute;top:-5px;inset-inline-start:-6px;background:var(--danger);color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:99px">🔻{{ lp.subbed_out_minute }}'</span>{% endif %}
+                  </div>
+                  <span class="pitch-player-label">{{ lp.player }}</span>
+                </a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endwith %}
+      {% elif lineups.home %}
+        {% with lu=lineups.home team_color=match.home_team.primary_color %}
+          <div class="football-pitch">
+            <div class="pitch-lines"><div class="pitch-box-top"></div><div class="pitch-midline"></div><div class="pitch-center-circle"></div><div class="pitch-box-bottom"></div></div>
+            {% for lp in lu.players.all %}
+              {% if lp.role == 'starter' %}
+                <a href="{% url 'players:detail' lp.player.pk %}" class="pitch-player-node" style="{% pitch_grid_vars lp.grid_row lp.grid_col %}top:var(--row);left:var(--col);text-decoration:none;color:inherit">
+                  <div style="position:relative;width:44px;height:44px;margin:0 auto">
+                    {% if lp.player.avatar_url %}
+                      <img src="{{ lp.player.avatar_url|tsdb_img:'tiny' }}" alt="{{ lp.player }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface-2);border:2.5px solid {{ team_color|default:'#19D3C5' }};box-shadow:0 3px 10px rgba(0,0,0,0.45)">
+                      <div class="pitch-player-shirt" style="display:none;background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
+                    {% else %}
+                      <div class="pitch-player-shirt" style="background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
+                    {% endif %}
+                    <span class="num" style="position:absolute;bottom:-4px;inset-inline-end:-4px;background:{{ team_color|default:'#0f172a' }};color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff">{{ lp.shirt_number|default:"-" }}</span>
+                    {% if lp.subbed_out_minute %}<span class="num" title="{% trans 'خرج بالتبديل' %}" style="position:absolute;top:-5px;inset-inline-start:-6px;background:var(--danger);color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:99px">🔻{{ lp.subbed_out_minute }}'</span>{% endif %}
+                  </div>
+                  <span class="pitch-player-label">{{ lp.player }}</span>
+                </a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endwith %}
+      {% else %}
+        {% include "components/empty_state.html" with icon_name="users" title="لم تُعلن التشكيلة الرسمية بعد" %}
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h3 class="card-title">{% trans "مقاعد البدلاء والمدرب" %}</h3></div>
+      {% if lineup_side == 'away' and lineups.away %}
+        <p style="margin-bottom:12px;font-size:13px">{% trans "المدرب:" %} <strong>{{ lineups.away.coach_name|default:"—" }}</strong> · <span class="badge badge-teal num">{{ lineups.away.formation|default:"—" }}</span></p>
+        {% for lp in lineups.away.players.all %}{% if lp.role == 'bench' %}<a href="{% url 'players:detail' lp.player.pk %}" style="padding:8px 12px;border-radius:10px;background:var(--surface-2);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit"><span style="display:inline-flex;align-items:center;gap:8px">{% if lp.player.avatar_url %}<img src="{{ lp.player.avatar_url|tsdb_img:'tiny' }}" alt="" loading="lazy" style="width:26px;height:26px;border-radius:50%;object-fit:cover">{% endif %}<strong class="num">#{{ lp.shirt_number|default:"-" }}</strong> {{ lp.player }}{% if lp.subbed_in_minute %} <span class="badge badge-success num">🔺 {{ lp.subbed_in_minute }}'</span>{% endif %}</span><span class="badge badge-finished">{{ lp.position }}</span></a>{% endif %}{% endfor %}
+      {% elif lineups.home %}
+        <p style="margin-bottom:12px;font-size:13px">{% trans "المدرب:" %} <strong>{{ lineups.home.coach_name|default:"—" }}</strong> · <span class="badge badge-teal num">{{ lineups.home.formation|default:"—" }}</span></p>
+        {% for lp in lineups.home.players.all %}{% if lp.role == 'bench' %}<a href="{% url 'players:detail' lp.player.pk %}" style="padding:8px 12px;border-radius:10px;background:var(--surface-2);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:inherit"><span style="display:inline-flex;align-items:center;gap:8px">{% if lp.player.avatar_url %}<img src="{{ lp.player.avatar_url|tsdb_img:'tiny' }}" alt="" loading="lazy" style="width:26px;height:26px;border-radius:50%;object-fit:cover">{% endif %}<strong class="num">#{{ lp.shirt_number|default:"-" }}</strong> {{ lp.player }}{% if lp.subbed_in_minute %} <span class="badge badge-success num">🔺 {{ lp.subbed_in_minute }}'</span>{% endif %}</span><span class="badge badge-finished">{{ lp.position }}</span></a>{% endif %}{% endfor %}
+      {% endif %}
+    </section>
+  </div>
+  {% endwith %}
+
+{% elif tab == 'changes' %}
+  <section class="card">
+    <div class="card-header"><h3 class="card-title">{% trans "الخط الزمني لتغييرات التشكيلة والخطة" %}</h3></div>
+    {% if changes %}
+      <div style="display:flex;flex-direction:column;gap:10px">
+        {% for ch in changes %}
+          <div style="padding:12px 16px;border-radius:12px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div>
+              <span class="badge badge-teal num">{% if ch.minute %}{{ ch.minute }}'{% else %}{{ ch.detected_at|date:"H:i" }}{% endif %}</span>
+              <strong>{{ ch.team }}</strong> — {{ ch.get_field_display }}:
+              <span style="color:var(--danger)">{{ ch.old_value }}</span> ← <span style="color:var(--success)">{{ ch.new_value }}</span>
+            </div>
+            <span class="num" style="font-size:11px;color:var(--muted)">{{ ch.detected_at|date:"H:i" }} UTC</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "components/empty_state.html" with icon_name="refresh-cw" title="لم تُسجّل تغييرات في التشكيلة بعد" %}
+    {% endif %}
+  </section>
+
+{% elif tab == 'events' %}
+  <section class="card">
+    <div class="card-header"><h3 class="card-title">{% trans "أحداث المباراة" %}</h3></div>
+    {% if events %}
+      <div style="display:flex;flex-direction:column;gap:10px">
+        {% for ev in events %}
+          <div style="padding:12px 16px;border-radius:12px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong class="score-num" style="color:var(--primary)">{{ ev.minute }}'{% if ev.extra_minute %}+{{ ev.extra_minute }}{% endif %}</strong>
+              <span class="badge badge-teal" style="margin-inline:8px">{{ ev.get_type_display }}</span>
+              {% if ev.player %}<a href="{% url 'players:detail' ev.player.pk %}" style="font-weight:800">{{ ev.player }}</a>{% else %}<strong>—</strong>{% endif %}
+              {% if ev.related_player %}<a href="{% url 'players:detail' ev.related_player.pk %}" style="font-size:12px;color:var(--muted)"> ({{ ev.related_player }})</a>{% endif %}
+              {% if ev.detail %}<span style="font-size:12px;color:var(--muted)"> · {{ ev.detail }}</span>{% endif %}
+            </div>
+            <span style="font-size:12px;color:var(--muted)">{{ ev.team }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "components/empty_state.html" with icon_name="trophy" title="لا توجد أحداث مسجّلة لهذه المباراة" %}
+    {% endif %}
+  </section>
+
+{% else %}
+  <section class="card">
+    <div class="card-header"><h3 class="card-title">{% trans "إحصائيات المباراة" %}</h3></div>
+    {% if match.stats %}
+      <div style="display:flex;flex-direction:column;gap:12px">
+        {% for st in match.stats %}
+          <div class="stat-compare-row">
+            <div style="display:flex;justify-content:space-between;font-size:14px">
+              <strong class="score-num" style="color:var(--primary)">{{ st.home }}</strong>
+              <span>{{ st.label }}</span>
+              <strong class="score-num" style="color:var(--accent)">{{ st.away }}</strong>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "components/empty_state.html" with icon_name="trophy" title="لا توجد إحصائيات مسجّلة بعد" %}
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

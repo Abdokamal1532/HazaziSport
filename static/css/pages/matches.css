@@ -1,0 +1,339 @@
+/* ==========================================================================
+   هزازي سبورت — أنماط إدارة المباريات وتفاصيل المباراة (Matches & Match Detail)
+   ========================================================================== */
+
+.date-pills-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.date-pill {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  transition: all var(--dur-fast) var(--ease);
+}
+
+.date-pill:hover {
+  color: var(--text);
+  border-color: var(--primary);
+}
+
+.date-pill.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.match-teams-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 240px;
+}
+
+.match-score-pill {
+  min-width: 62px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--font-score);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.manual-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid rgba(245, 185, 59, 0.35);
+}
+
+.row-hidden-site {
+  opacity: 0.52;
+}
+
+/* عرض الكروت للمباريات */
+.matches-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--sp-4);
+}
+
+/* عرض التقويم للمباريات */
+.calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-4);
+}
+
+.calendar-day-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* ==========================================================================
+   صفحة تفاصيل المباراة (Match Detail — 9 تبويبات + ملعب التشكيلة)
+   ========================================================================== */
+
+.match-hero-card {
+  background: var(--grad-hero);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(20px, 4vw, 36px);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.match-hero-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--sp-6);
+  margin-block: var(--sp-6);
+}
+
+.hero-team-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  text-align: center;
+}
+
+.hero-score-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hero-score-digits {
+  font-family: var(--font-score);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  padding: 12px 26px;
+  border-radius: var(--radius-md);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+}
+
+.match-meta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-6);
+  flex-wrap: wrap;
+  padding-block-start: var(--sp-4);
+  border-block-start: 1px solid var(--border-subtle);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* رسم ملعب كرة القدم التفاعلي (Interactive Pitch SVG/DOM) */
+.football-pitch {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  aspect-ratio: 3 / 4;
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(22, 163, 74, 0.22) 0px,
+      rgba(22, 163, 74, 0.22) 44px,
+      rgba(15, 118, 56, 0.26) 44px,
+      rgba(15, 118, 56, 0.26) 88px
+    ),
+    #0B2E1E;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.45);
+}
+
+.pitch-lines {
+  position: absolute;
+  inset: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  pointer-events: none;
+}
+
+.pitch-midline {
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.pitch-center-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110px;
+  height: 110px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+}
+
+.pitch-box-top,
+.pitch-box-bottom {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 54%;
+  height: 16%;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+}
+.pitch-box-top { top: 0; border-top: none; }
+.pitch-box-bottom { bottom: 0; border-bottom: none; }
+
+.pitch-player-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  z-index: 3;
+  transition: transform 220ms var(--ease);
+}
+
+.pitch-player-node:hover {
+  transform: translate(-50%, -56%) scale(1.1);
+}
+
+.pitch-player-shirt {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-score);
+  font-weight: 800;
+  font-size: 14px;
+  color: #fff;
+  border: 2.5px solid #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+
+.pitch-player-label {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 18, 36, 0.85);
+  color: #F2F6FF;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* الخط الزمني الأفقي للأحداث */
+.horiz-events-track {
+  position: relative;
+  padding: var(--sp-8) var(--sp-4);
+  margin-block-end: var(--sp-6);
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.horiz-bar-line {
+  position: relative;
+  min-width: 560px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  margin-block: 24px;
+}
+
+.horiz-event-pin {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 180ms var(--ease);
+}
+.horiz-event-pin:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+/* أشرطة المقارنة المتقابلة للإحصائيات */
+.stat-compare-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block: 8px;
+}
+
+.stat-dual-bar {
+  display: flex;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--surface-2);
+  gap: 3px;
+}
+
+/* دوائر المواجهات وآخر 5 مباريات (✔ ✖ –) */
+.form-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 12px;
+  color: #fff;
+}
+.form-circle.W { background: var(--success); }
+.form-circle.L { background: var(--danger); }
+.form-circle.D { background: var(--warning); color: #061320; }
+
+@media (max-width: 640px) {
+  .match-hero-scoreboard {
+    gap: var(--sp-3);
+  }
+  .hero-score-digits {
+    padding: 8px 14px;
+    font-size: 1.75rem;
+  }
+}

@@ -1,0 +1,6 @@
+{% load i18n ui_tags %}
+<div class="card empty-state">
+  <div class="empty-state-art empty-float">{% ui_icon icon_name|default:"trophy" 34 %}</div>
+  <h3 style="font-size:18px;font-weight:800">{{ title|default:_("لا توجد بيانات لعرضها حالياً") }}</h3>
+  {% if subtitle %}<p style="color:var(--muted);font-size:13px">{{ subtitle }}</p>{% endif %}
+</div>

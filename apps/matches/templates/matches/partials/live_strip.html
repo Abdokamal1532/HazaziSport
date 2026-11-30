@@ -1,0 +1,18 @@
+{% load i18n %}
+{% if live_matches %}
+  <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:4px">
+    {% for m in live_matches %}
+      <a href="{% url 'matches:detail' m.pk %}" class="card card-hover" style="min-width:240px;padding:12px 14px;border-color:rgba(255,77,94,0.45);display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px">
+          <span style="color:var(--muted)">{{ m.league }}</span>
+          <span class="badge badge-live"><span class="live-dot"></span> {{ m.minute|default:45 }}'</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px">
+          <span>{{ m.home_team }}</span>
+          <span class="score-num" style="color:var(--live)">{{ m.home_score|default:0 }} - {{ m.away_score|default:0 }}</span>
+          <span>{{ m.away_team }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}

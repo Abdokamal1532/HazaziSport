@@ -1,0 +1,28 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n %}
+
+{% block title %}{% if object %}{% trans "تعديل فريق" %}{% else %}{% trans "إضافة فريق" %}{% endif %} — {% trans "هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'teams:list' %}">{% trans "الفرق" %}</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% if object %}{{ object }}{% else %}{% trans "إضافة فريق" %}{% endif %}</span>
+{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width:720px">
+  <div class="card-header"><h1 class="card-title">{% if object %}{% trans "تعديل بيانات الفريق" %}{% else %}{% trans "إضافة فريق جديد" %}{% endif %}</h1></div>
+  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:var(--sp-4)">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <a href="{% url 'teams:list' %}" class="btn btn-secondary">{% trans "إلغاء" %}</a>
+      <button type="submit" class="btn btn-primary btn-gradient-shift">{% trans "حفظ" %}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

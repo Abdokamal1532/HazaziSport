@@ -1,0 +1,129 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n ui_tags %}
+
+{% block title %}{% trans "الفرق — هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% trans "الفرق" %}</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "إدارة الفرق والأندية" %}</h1>
+    <p class="page-subtitle">{% trans "استعراض الأندية، تعديل الشعارات والأسماء العربية، تثبيت الفرق المفضلة، ودمج المكررين." %}</p>
+  </div>
+  <div class="page-header-actions">
+    <div class="segmented">
+      <a href="?{% query_transform view='cards' %}" class="seg-btn {% if view_mode != 'table' %}active{% endif %}">{% trans "كروت" %}</a>
+      <a href="?{% query_transform view='table' %}" class="seg-btn {% if view_mode == 'table' %}active{% endif %}">{% trans "جدول" %}</a>
+    </div>
+    <button type="button" class="btn btn-secondary" data-open-drawer="merge-teams-drawer">{% trans "دمج فريقين" %}</button>
+    <a href="{% url 'teams:create' %}" class="btn btn-primary btn-gradient-shift">+ {% trans "إضافة فريق" %}</a>
+  </div>
+</div>
+
+<section class="card" style="padding:var(--sp-4)">
+  <form method="get" style="display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:var(--sp-3);align-items:center">
+    <input type="hidden" name="view" value="{{ view_mode }}">
+    <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم الفريق أو المدرب...' %}">
+    <select name="country" class="select">
+      <option value="">{% trans "كل الدول" %}</option>
+      {% for c in countries %}
+        <option value="{{ c }}" {% if request.GET.country == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select name="source" class="select">
+      <option value="">{% trans "كل المصادر" %}</option>
+      <option value="thesportsdb" {% if request.GET.source == 'thesportsdb' %}selected{% endif %}>TheSportsDB</option>
+      <option value="sportmonks" {% if request.GET.source == 'sportmonks' %}selected{% endif %}>Sportmonks</option>
+      <option value="api_football" {% if request.GET.source == 'api_football' %}selected{% endif %}>API-Football</option>
+      <option value="manual" {% if request.GET.source == 'manual' %}selected{% endif %}>{% trans "يدوي" %}</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">{% trans "تصفية" %}</button>
+  </form>
+</section>
+
+{% if teams %}
+  {% if view_mode == 'table' %}
+    <div class="table-wrap">
+      <table class="data-table responsive-cards">
+        <thead><tr><th>{% trans "الفريق" %}</th><th>{% trans "الدولة" %}</th><th>{% trans "الملعب" %}</th><th>{% trans "المصدر" %}</th><th>{% trans "الإجراءات" %}</th></tr></thead>
+        <tbody>
+          {% for team in teams %}
+            <tr>
+              <td data-label="{% trans 'الفريق' %}">
+                <a href="{% url 'teams:detail' team.pk %}" style="display:flex;align-items:center;gap:10px;font-weight:700">
+                  {% include "components/team_crest.html" with team=team %}
+                  <span>{{ team.name_ar|default:team.name }}</span>
+                </a>
+              </td>
+              <td data-label="{% trans 'الدولة' %}" class="num">{{ team.country|default:"—" }}</td>
+              <td data-label="{% trans 'الملعب' %}">{{ team.venue.name|default:"—" }}</td>
+              <td data-label="{% trans 'المصدر' %}">
+                <span class="badge badge-teal">{{ team.get_source_display }}</span>
+                {% if team.is_manual %}<span class="badge badge-gold" title="{% trans 'حقول معدّلة يدوياً' %}">🔒</span>{% endif %}
+              </td>
+              <td data-label="{% trans 'الإجراءات' %}">
+                <div style="display:flex;gap:4px">
+                  <a href="{% url 'teams:detail' team.pk %}" class="btn btn-ghost btn-icon">{% ui_icon "eye" 16 %}</a>
+                  <a href="{% url 'teams:edit' team.pk %}" class="btn btn-ghost btn-icon">{% ui_icon "edit-3" 16 %}</a>
+                  <button type="button" class="btn btn-ghost btn-icon" style="color:var(--danger)" data-confirm-delete="{% url 'teams:delete' team.pk %}" data-confirm-text="{% trans 'حذف الفريق:' %} {{ team }}">{% ui_icon "trash-2" 16 %}</button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <section style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:var(--sp-4)">
+      {% for team in teams %}
+        <article class="card card-hover stagger-item" style="padding:var(--sp-4);display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="badge badge-teal">{{ team.get_source_display }}{% if team.is_manual %} 🔒{% endif %}</span>
+            <form method="post" action="{% url 'teams:toggle_featured' team.pk %}">
+              {% csrf_token %}
+              <button type="submit" style="color:{% if team.is_featured %}var(--gold){% else %}var(--disabled){% endif %}" title="{% trans 'تثبيت كمفضّل' %}">{% ui_icon "star" 17 %}</button>
+            </form>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            {% include "components/team_crest.html" with team=team size="lg" %}
+            <div>
+              <h3 style="font-size:16px;font-weight:800">{{ team.name_ar|default:team.name }}</h3>
+              <div style="font-size:12px;color:var(--muted)">{{ team.country }} · {% if team.founded %}<span class="num">{{ team.founded }}</span>{% endif %}</div>
+              <div style="font-size:11px;color:var(--muted)">🏟️ {{ team.venue.name|default:"—" }}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;padding-top:10px;border-block-start:1px solid var(--border-subtle)">
+            <a href="{% url 'teams:detail' team.pk %}" class="btn btn-secondary btn-sm" style="flex:1">{% trans "ملف الفريق" %}</a>
+            <a href="{% url 'teams:edit' team.pk %}" class="btn btn-ghost btn-sm">{% ui_icon "edit-3" 15 %}</a>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% include "components/pagination.html" %}
+{% else %}
+  {% include "components/empty_state.html" with icon_name="shield" title="لا توجد فرق مطابقة للبحث" %}
+{% endif %}
+
+<!-- Drawer دمج فريقين مكررين -->
+<div class="drawer-backdrop" id="merge-teams-drawer" style="display:none">
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <h3 class="card-title">{% trans "دمج فريقين مكررين" %}</h3>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-overlay>{% ui_icon "x" 18 %}</button>
+    </div>
+    <form method="post" action="{% url 'teams:merge' %}" style="display:flex;flex-direction:column;flex:1">
+      {% csrf_token %}
+      <div class="drawer-body">
+        <p style="font-size:12px;color:var(--muted)">{% trans "ينقل الدمج جميع اللاعبين والمباريات والترتيب والمعرّفات الخارجية إلى الفريق الأساسي بأمان." %}</p>
+        <div class="form-group"><label class="form-label">{{ merge_form.target_team.label }}</label>{{ merge_form.target_team }}</div>
+        <div class="form-group"><label class="form-label">{{ merge_form.source_team.label }}</label>{{ merge_form.source_team }}</div>
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-secondary" data-close-overlay>{% trans "إلغاء" %}</button>
+        <button type="submit" class="btn btn-danger">{% trans "تنفيذ الدمج" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load ui_tags %}
+{% if team.crest_url %}
+  <img src="{% if size == 'lg' %}{{ team.crest_url|tsdb_img:'small' }}{% else %}{{ team.crest_url|tsdb_img:'tiny' }}{% endif %}" alt="{{ team.name_ar|default:team.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'" class="team-crest {% if size == 'lg' %}lg{% endif %}" style="object-fit:contain;background:var(--surface-2);padding:3px">
+  <span class="team-crest {% if size == 'lg' %}lg{% endif %}" style="display:none;background:{{ team.primary_color|default:'#1D4ED8' }}">{{ team.short_name|default:team.name|slice:":3"|upper }}</span>
+{% else %}
+  <span class="team-crest {% if size == 'lg' %}lg{% endif %}" style="background:{{ team.primary_color|default:'#1D4ED8' }}">{{ team.short_name|default:team.name|slice:":3"|upper }}</span>
+{% endif %}

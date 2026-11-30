@@ -1,0 +1,31 @@
+{% load i18n ui_tags %}
+{% if is_paginated %}
+  <div class="table-pagination">
+    <div>
+      {% trans "صفحة" %} <strong class="num">{{ page_obj.number }}</strong>
+      {% trans "من" %} <strong class="num">{{ page_obj.paginator.num_pages }}</strong>
+      (<span class="num">{{ page_obj.paginator.count }}</span> {% trans "سجل" %})
+    </div>
+    <div class="pagination-pages">
+      {% if page_obj.has_previous %}
+        <a href="?{% query_transform page=page_obj.previous_page_number %}" class="page-btn">{% trans "السابق" %}</a>
+      {% else %}
+        <button type="button" class="page-btn" disabled>{% trans "السابق" %}</button>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if num == page_obj.number %}
+          <span class="page-btn active">{{ num }}</span>
+        {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+          <a href="?{% query_transform page=num %}" class="page-btn">{{ num }}</a>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <a href="?{% query_transform page=page_obj.next_page_number %}" class="page-btn">{% trans "التالي" %}</a>
+      {% else %}
+        <button type="button" class="page-btn" disabled>{% trans "التالي" %}</button>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

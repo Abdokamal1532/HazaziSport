@@ -1,0 +1,44 @@
+{% extends "layouts/dashboard.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "اختر مباراة — تفاصيل المباراة | هزازي سبورت" %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/matches.css' %}">{% endblock %}
+{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% trans "تفاصيل المباراة" %}</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "اختر مباراة لعرض تفاصيلها" %}</h1>
+    <p class="page-subtitle">{% trans "ابحث أو اختر من المباريات المباشرة والقادمة لفتح التشكيلة والملعب والأحداث وتغييرات الخطة." %}</p>
+  </div>
+</div>
+
+<section class="card" style="padding:var(--sp-4)">
+  <form method="get" style="display:flex;gap:10px">
+    <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم الفريق أو الدوري...' %}">
+    <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+  </form>
+</section>
+
+<section class="matches-cards-grid">
+  {% for m in matches %}
+    <a href="{% url 'matches:detail' m.pk %}" class="card card-hover" style="padding:var(--sp-4);display:flex;flex-direction:column;gap:12px;{% if m.is_live_now %}border-color:rgba(255,77,94,0.5){% endif %}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:var(--muted)">{{ m.league }}</span>
+        <span class="badge {% if m.is_live_now %}badge-live{% else %}badge-upcoming{% endif %}">
+          {% if m.is_live_now %}<span class="live-dot"></span> {{ m.minute|default:45 }}' {% endif %}{{ m.get_status_display }}
+        </span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800">
+        <span>{{ m.home_team }}</span>
+        <span class="score-num" style="font-size:20px;color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }} : {{ m.away_score }}{% else %}VS{% endif %}</span>
+        <span>{{ m.away_team }}</span>
+      </div>
+      <div class="num" style="font-size:11px;color:var(--muted)">{{ m.kickoff_at|date:"Y-m-d H:i" }} UTC · 🏟️ {{ m.venue|default:"—" }}</div>
+    </a>
+  {% empty %}
+    {% include "components/empty_state.html" with icon_name="trophy" title="لا توجد مباريات متاحة حالياً" %}
+  {% endfor %}
+</section>
+{% include "components/pagination.html" %}
+{% endblock %}

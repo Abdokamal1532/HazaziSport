@@ -1,0 +1,177 @@
+/* ==========================================================================
+   هزازي سبورت — أنماط صفحة تسجيل الدخول (Login Split Screen)
+   ========================================================================== */
+
+.login-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  background: var(--bg);
+}
+
+/* يمين الشاشة (في RTL): نموذج الدخول */
+.login-form-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--sp-8) clamp(24px, 6vw, 72px);
+  background: var(--surface);
+  border-inline-end: 1px solid var(--border);
+  position: relative;
+  z-index: 2;
+}
+
+.login-top-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.login-card-inner {
+  width: 100%;
+  max-width: 430px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.login-pwd-toggle {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  padding: 6px;
+  border-radius: 8px;
+}
+.login-pwd-toggle:hover {
+  color: var(--primary);
+}
+
+/* خانات التحقق بخطوتين (2FA — 6 خانات) */
+.otp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  direction: ltr;
+}
+
+.otp-input {
+  height: 54px;
+  text-align: center;
+  font-family: var(--font-score);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  transition: all var(--dur-fast) var(--ease);
+}
+
+.otp-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  transform: translateY(-2px);
+}
+
+.lockout-banner {
+  padding: var(--sp-4);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+/* يسار الشاشة (في RTL): المشهد المتحرك ثلاثي الأبعاد */
+.login-visual-pane {
+  position: relative;
+  overflow: hidden;
+  background: var(--grad-hero);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-12);
+  text-align: center;
+}
+
+.login-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.login-orb.teal {
+  width: 340px;
+  height: 340px;
+  background: rgba(25, 211, 197, 0.24);
+  top: 8%;
+  inset-inline-start: 10%;
+}
+
+.login-orb.blue {
+  width: 380px;
+  height: 380px;
+  background: rgba(59, 130, 246, 0.22);
+  bottom: 6%;
+  inset-inline-end: 8%;
+  animation-delay: -5s;
+}
+
+.ball-3d-stage {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin-block-end: var(--sp-8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ball-orbit-ring {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  border: 1px dashed rgba(25, 211, 197, 0.35);
+  animation: syncSpin 26s linear infinite;
+}
+
+.ball-orbit-ring.second {
+  inset: -38px;
+  border-color: rgba(59, 130, 246, 0.24);
+  animation-direction: reverse;
+  animation-duration: 38s;
+}
+
+.floating-live-pill {
+  position: absolute;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .login-layout {
+    grid-template-columns: 1fr;
+  }
+  .login-visual-pane {
+    display: none;
+  }
+}

@@ -1,0 +1,215 @@
+/* ==========================================================================
+   هزازي سبورت — أنماط الصفحة الرئيسية للوحة التحكم (Dashboard Overview)
+   ========================================================================== */
+
+/* الصف الأول: 6 كروت إحصائية */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+@media (max-width: 1380px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* الصف الثاني: الرسوم البيانية */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: var(--sp-6);
+}
+
+@media (max-width: 1080px) {
+  .charts-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* الصف الثالث: مباريات اليوم + آخر الأخبار */
+.mid-row {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: var(--sp-6);
+}
+
+@media (max-width: 1080px) {
+  .mid-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.today-matches-strip {
+  display: flex;
+  gap: var(--sp-4);
+  overflow-x: auto;
+  padding-block-end: var(--sp-2);
+  scroll-snap-type: x proximity;
+}
+
+.mini-match-card {
+  min-width: 248px;
+  scroll-snap-align: start;
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  flex-shrink: 0;
+  transition: all 240ms var(--ease);
+}
+
+.mini-match-card.is-live {
+  border-color: rgba(255, 77, 94, 0.45);
+  background: linear-gradient(160deg, rgba(255, 77, 94, 0.09), var(--surface-2) 65%);
+}
+
+.mini-match-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.mini-team-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 78px;
+  text-align: center;
+}
+
+.mini-team-name {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mini-score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+/* قائمة آخر الأخبار المصغرة */
+.recent-news-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.recent-news-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.recent-news-item:hover {
+  border-color: var(--primary);
+  transform: translateX(-3px);
+}
+html[dir="ltr"] .recent-news-item:hover {
+  transform: translateX(3px);
+}
+
+.news-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 11px;
+}
+
+/* الصف الرابع: الودجت القابلة للسحب وإعادة الترتيب */
+.widgets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6);
+}
+
+@media (max-width: 1024px) {
+  .widgets-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.draggable-widget {
+  transition: transform 240ms var(--ease), box-shadow 240ms var(--ease), border-color 240ms var(--ease);
+}
+
+.widget-drag-handle {
+  cursor: grab;
+  color: var(--disabled);
+  padding: 4px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+}
+.widget-drag-handle:hover {
+  color: var(--primary);
+  background: var(--surface-2);
+}
+
+/* الخط الزمني العمودي للنشاطات (Activity Feed) */
+.activity-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-inline-start: 22px;
+}
+
+.activity-timeline::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  inset-inline-start: 6px;
+  width: 2px;
+  background: var(--border);
+}
+
+.activity-item {
+  position: relative;
+}
+
+.activity-dot {
+  position: absolute;
+  top: 5px;
+  inset-inline-start: -21px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2.5px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}

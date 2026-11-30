@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static i18n ui_tags %}
+
+{% block body %}
+<div class="admin-shell">
+  <!-- القائمة الجانبية (Sidebar) -->
+  <aside class="sidebar" aria-label="{% trans 'القائمة الرئيسية' %}">
+    <div class="sidebar-header">
+      <a href="{% url 'core:dashboard' %}" class="sidebar-brand" aria-label="هزازي سبورت">
+        <img src="{% static 'img/logo-dark.png' %}" alt="هزازي سبورت" class="brand-logo-dark">
+        <img src="{% static 'img/logo-light.png' %}" alt="هزازي سبورت" class="brand-logo-light">
+        <span class="sidebar-brand-badge">{% trans "لوحة التحكم" %}</span>
+      </a>
+      <button type="button" class="sidebar-collapse-btn" id="btn-sidebar-collapse" aria-label="{% trans 'تقليص القائمة' %}">
+        {% ui_icon "panel-right-close" 18 %}
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <span class="nav-active-indicator" id="nav-active-indicator"></span>
+
+      <div class="nav-group">
+        <div class="nav-group-label">{% trans "الرئيسية" %}</div>
+        <a href="{% url 'core:dashboard' %}" class="nav-item {% if active_view_name == 'core:dashboard' %}active{% endif %}">
+          {% ui_icon "layout-dashboard" 20 %}
+          <span class="nav-item-text">{% trans "نظرة عامة" %}</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">{% trans "المحتوى الرياضي" %}</div>
+        {% for item in sports_nav %}
+          <a href="{{ item.url }}" class="nav-item {% if item.is_active %}active{% endif %}" {% if item.url == '#' %}aria-disabled="true" style="opacity:0.65"{% endif %}>
+            {% ui_icon item.icon 20 %}
+            <span class="nav-item-text">{{ item.label }}</span>
+            {% if item.live_count %}
+              <span class="nav-item-badge live">{{ item.live_count }} LIVE</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user-card">
+        <div class="avatar">{{ request.user.username|slice:":2"|upper }}</div>
+        <div class="sidebar-user-meta">
+          <div class="sidebar-user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+          <div class="sidebar-user-role">{% if request.user.is_superuser %}{% trans "مدير عام" %}{% else %}{% trans "محرر رياضي" %}{% endif %}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- منطقة المحتوى -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-start">
+        <a href="{% url 'core:dashboard' %}" class="mobile-brand-only">
+          <img src="{% static 'img/logo-dark.png' %}" alt="هزازي سبورت" class="brand-logo-dark">
+          <img src="{% static 'img/logo-light.png' %}" alt="هزازي سبورت" class="brand-logo-light">
+        </a>
+        {% block topbar_search %}
+          <div style="font-size:var(--fs-sm);color:var(--muted);font-weight:700">
+            {% trans "منظومة المحتوى الرياضي · Django MVT" %}
+          </div>
+        {% endblock %}
+      </div>
+
+      <div class="topbar-actions">
+        <!-- تبديل اللغة عبر Django i18n -->
+        <form action="{% url 'set_language' %}" method="post" style="display:inline">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <input type="hidden" name="language" value="{% if LANGUAGE_CODE == 'ar' %}en{% else %}ar{% endif %}">
+          <button type="submit" class="topbar-icon-btn" title="{% trans 'تبديل اللغة' %}">
+            {% ui_icon "globe" 17 %}
+            <span>{% if LANGUAGE_CODE == 'ar' %}EN{% else %}عربي{% endif %}</span>
+          </button>
+        </form>
+
+        <button type="button" class="topbar-icon-btn" id="btn-theme-toggle" aria-label="{% trans 'تبديل الوضع الداكن/الفاتح' %}">
+          {% ui_icon "sun" 18 %}
+        </button>
+
+        <div class="dropdown">
+          <button type="button" class="topbar-icon-btn" data-dropdown-toggle style="padding-inline:8px">
+            <span class="avatar" style="width:28px;height:28px;font-size:11px">{{ request.user.username|slice:":2"|upper }}</span>
+          </button>
+          <div class="dropdown-menu" style="width:220px">
+            <div style="padding:10px 12px;border-block-end:1px solid var(--border);margin-block-end:4px">
+              <div style="font-weight:700;font-size:13px">{{ request.user.username }}</div>
+              <div style="font-size:11px;color:var(--muted)">{{ request.user.email|default:"admin@hazazisport.com" }}</div>
+            </div>
+            <form action="{% url 'logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item danger">
+                {% ui_icon "log-out" 16 %}
+                <span>{% trans "تسجيل الخروج" %}</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="breadcrumb-bar">
+      <nav aria-label="{% trans 'مسار التنقل' %}">
+        <div class="breadcrumb-list">
+          <a href="{% url 'core:dashboard' %}">{% trans "هزازي سبورت" %}</a>
+          {% block breadcrumbs %}{% endblock %}
+        </div>
+      </nav>
+    </div>
+
+    {% include "components/toast_messages.html" %}
+
+    <main class="page-content anim-page-enter">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- شريط سفلي للموبايل -->
+  <nav class="mobile-bottom-nav" aria-label="{% trans 'التنقل السفلي' %}">
+    <a href="{% url 'core:dashboard' %}" class="mobile-nav-btn {% if active_view_name == 'core:dashboard' %}active{% endif %}">
+      {% ui_icon "layout-dashboard" 20 %}<span>{% trans "الرئيسية" %}</span>
+    </a>
+    {% for item in sports_nav|slice:":3" %}
+      <a href="{{ item.url }}" class="mobile-nav-btn {% if item.is_active %}active{% endif %}">
+        {% ui_icon item.icon 20 %}<span>{{ item.label }}</span>
+      </a>
+    {% endfor %}
+    <a href="#" class="mobile-nav-btn" id="btn-mobile-more">
+      {% ui_icon "panel-right-close" 20 %}<span>{% trans "المزيد" %}</span>
+    </a>
+  </nav>
+</div>
+
+{% include "components/confirm_modal.html" %}
+{% endblock %}

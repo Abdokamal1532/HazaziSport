@@ -1,0 +1,35 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n ui_tags %}
+
+{% block title %}{% trans "نظرة عامة — المحتوى الرياضي | هزازي سبورت" %}{% endblock %}
+
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span>
+  <span class="breadcrumb-current">{% trans "نظرة عامة" %}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "قسم المحتوى الرياضي" %}</h1>
+    <p class="page-subtitle">{% trans "المرحلة 1 جاهزة: القالب الأساسي، نظام الألوان والحركات، الوضع الداكن/الفاتح، ودعم RTL/LTR." %}</p>
+  </div>
+</div>
+
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-4)">
+  {% for item in sports_nav %}
+    <a href="{{ item.url }}" class="card card-hover" style="display:flex;align-items:center;justify-content:space-between;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="stat-icon">{% ui_icon item.icon 20 %}</span>
+        <div>
+          <div style="font-weight:800;font-size:15px">{{ item.label }}</div>
+          <div style="font-size:12px;color:var(--muted)">{% if item.url == '#' %}{% trans "قيد البناء في المراحل القادمة" %}{% else %}{% trans "جاهز للاستعراض" %}{% endif %}</div>
+        </div>
+      </div>
+      {% if item.live_count %}
+        <span class="badge badge-live"><span class="live-dot"></span> {{ item.live_count }}</span>
+      {% endif %}
+    </a>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% load ui_tags %}
+{% if messages %}
+  <div class="toast-stack" role="region" aria-live="polite">
+    {% for message in messages %}
+      <div class="toast {% if 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% elif 'info' in message.tags %}info{% else %}success{% endif %}" data-autodismiss>
+        <div class="toast-icon">
+          {% if 'error' in message.tags %}{% ui_icon "x" 18 %}{% else %}{% ui_icon "check" 18 %}{% endif %}
+        </div>
+        <div class="toast-content">
+          <div class="toast-title">{{ message }}</div>
+        </div>
+        <button type="button" class="btn-ghost" data-toast-close aria-label="إغلاق">{% ui_icon "x" 15 %}</button>
+        <div class="toast-progress"></div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,19 @@
+{% load i18n ui_tags %}
+<div class="overlay-backdrop" id="confirm-delete-modal" style="display:none" role="dialog" aria-modal="true">
+  <div class="modal-panel" style="max-width:440px">
+    <div class="card-header">
+      <h3 class="card-title">{% trans "تأكيد الحذف" %}</h3>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-overlay aria-label="{% trans 'إغلاق' %}">{% ui_icon "x" 18 %}</button>
+    </div>
+    <p data-confirm-message style="color:var(--muted);font-size:var(--fs-sm);margin-block-end:var(--sp-6)">
+      {% trans "هل أنت متأكد من حذف هذا السجل؟ لا يمكن التراجع عن هذه العملية." %}
+    </p>
+    <form method="post" action="">
+      {% csrf_token %}
+      <div style="display:flex;justify-content:flex-end;gap:var(--sp-3)">
+        <button type="button" class="btn btn-secondary" data-close-overlay>{% trans "إلغاء" %}</button>
+        <button type="submit" class="btn btn-danger">{% trans "تأكيد الحذف" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

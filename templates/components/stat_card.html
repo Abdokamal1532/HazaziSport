@@ -1,0 +1,11 @@
+{% load ui_tags %}
+<article class="stat-card card-hover" data-tint="{{ tint|default:'teal' }}">
+  <div class="stat-top">
+    <span class="stat-icon">{% ui_icon icon_name|default:"trophy" 20 %}</span>
+    {% if badge_text %}<span class="badge badge-teal">{{ badge_text }}</span>{% endif %}
+  </div>
+  <div>
+    <div class="stat-value num">{{ value }}</div>
+    <div class="stat-label">{{ label }}</div>
+  </div>
+</article>
