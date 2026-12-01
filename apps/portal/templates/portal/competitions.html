@@ -77,11 +77,18 @@
           <span class="hm-tab-num">{{ sec.leagues|length }} بطولة</span>
         </div>
         {% if sec.leagues %}
-          <div class="cp-grid">
+          <div class="cp-grid" data-load-more-wrap data-page-size="12">
             {% for lg in sec.leagues %}
-              <div class="cp-card">
+              <div class="cp-card {% if forloop.counter > 12 %}hm-extra-hidden{% endif %}" data-load-more-item>
                 <div class="cp-card-top">
-                  <a href="{% url 'portal:league_detail' lg.slug %}" class="cp-mono">{{ lg.name|slice:":2"|upper }}</a>
+                  <a href="{% url 'portal:league_detail' lg.slug %}" class="cp-mono">
+                    {% if lg.logo_url %}
+                      <img src="{{ lg.logo_url }}" alt="{{ lg.name }}" class="hm-team-logo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+                      <span style="display:none">{{ lg.name|slice:":2"|upper }}</span>
+                    {% else %}
+                      {{ lg.name|slice:":2"|upper }}
+                    {% endif %}
+                  </a>
                   <a href="{% url 'portal:league_detail' lg.slug %}" style="min-width:0;flex:1">
                     <div class="cp-name">{{ lg.name_ar|default:lg.name }}</div>
                     <div class="cp-sub">{{ lg.country|default:"دولي" }} · {{ lg.name }}</div>
@@ -95,6 +102,13 @@
               </div>
             {% endfor %}
           </div>
+          {% if sec.leagues|length > 12 %}
+            <div class="hm-load-more-bar">
+              <button type="button" class="hm-load-more-btn" data-load-more-btn>
+                ＋ عرض المزيد (<span data-remaining-count>{{ sec.leagues|length|add:"-12" }}</span>)
+              </button>
+            </div>
+          {% endif %}
         {% else %}
           <div class="hm-empty"><span>🏆</span><div>لا توجد بطولات مطابقة في هذا القسم حالياً.</div></div>
         {% endif %}

@@ -1,15 +1,15 @@
 """Root URL configuration for Hazazi Sport."""
 
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from apps.core.storage import StoredMediaServeView
 from apps.editorial.views.api import PublicAdsTxtView
 
 urlpatterns = [
     path("ads.txt", PublicAdsTxtView.as_view(), name="ads_txt"),
+    path("media/<path:path>", StoredMediaServeView.as_view(), name="stored_media"),
     path("django-admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
     path(
@@ -27,6 +27,3 @@ urlpatterns = [
     path("", include("apps.core.urls")),
     path("", include("apps.portal.urls")),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

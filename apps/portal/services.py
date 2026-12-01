@@ -13,6 +13,13 @@ from apps.leagues.models import Standing
 from apps.matches.models import Match
 from apps.portal.news_service import live_articles_q
 
+_MAJOR_KEYWORDS = (
+    "champions league", "premier league", "la liga", "laliga", "serie a", "bundesliga",
+    "ligue 1", "saudi", "roshn", "egypt", "europa", "world cup", "afcon", "euro ",
+    "أبطال", "الإنجليزي", "الإسباني", "الإيطالي", "الألماني", "الفرنسي", "روشن", "السعودي", "المصري", "كأس العالم",
+)
+_CAT_ORDER = {"continental": 1, "first_tier": 2, "national": 2, "cup": 3, "second_tier": 4, "women": 5, "youth": 6}
+
 
 def _group_matches_by_league(matches: list[Match]) -> list[dict[str, Any]]:
     grouped: OrderedDict[int, dict[str, Any]] = OrderedDict()
@@ -23,12 +30,22 @@ def _group_matches_by_league(matches: list[Match]) -> list[dict[str, Any]]:
                 "league_id": lg.pk,
                 "league_name": lg.name_ar or lg.name,
                 "league_slug": lg.slug,
+                "league_logo": lg.logo_url,
                 "country": lg.country,
                 "category": lg.category,
+                "has_live": False,
                 "matches": [],
             }
+        if m.is_live_now:
+            grouped[lg.pk]["has_live"] = True
         grouped[lg.pk]["matches"].append(m)
-    return list(grouped.values())
+
+    def _sort_key(g: dict[str, Any]) -> tuple[int, int, int, str]:
+        name_low = g["league_name"].lower()
+        is_major = 0 if any(k in name_low for k in _MAJOR_KEYWORDS) else 1
+        return (0 if g["has_live"] else 1, is_major, _CAT_ORDER.get(g["category"], 5), g["league_name"])
+
+    return sorted(grouped.values(), key=_sort_key)
 
 
 def _fetch_matches_window(start_dt, end_dt, limit: int = 40) -> list[Match]:
@@ -38,7 +55,7 @@ def _fetch_matches_window(start_dt, end_dt, limit: int = 40) -> list[Match]:
         .only(
             "id", "status", "kickoff_at", "minute", "clock_display",
             "home_score", "away_score", "has_lineups",
-            "league__id", "league__name", "league__name_ar", "league__slug", "league__country", "league__category",
+            "league__id", "league__name", "league__name_ar", "league__slug", "league__country", "league__category", "league__logo_url",
             "home_team__id", "home_team__name", "home_team__name_ar", "home_team__logo_url",
             "away_team__id", "away_team__name", "away_team__name_ar", "away_team__logo_url",
         )
@@ -67,7 +84,7 @@ def get_homepage_data() -> dict[str, Any]:
         .only(
             "id", "status", "kickoff_at", "minute", "clock_display",
             "home_score", "away_score", "has_lineups",
-            "league__id", "league__name", "league__name_ar", "league__slug", "league__country", "league__category",
+            "league__id", "league__name", "league__name_ar", "league__slug", "league__country", "league__category", "league__logo_url",
             "home_team__id", "home_team__name", "home_team__name_ar", "home_team__logo_url",
             "away_team__id", "away_team__name", "away_team__name_ar", "away_team__logo_url",
         )
@@ -164,7 +181,7 @@ def get_matches_page_data(
         .only(
             "id", "status", "kickoff_at", "minute", "clock_display",
             "home_score", "away_score", "has_lineups",
-            "league__id", "league__name", "league__name_ar", "league__slug", "league__country", "league__category",
+            "league__id", "league__name", "league__name_ar", "league__slug", "league__country", "league__category", "league__logo_url",
             "home_team__id", "home_team__name", "home_team__name_ar", "home_team__logo_url",
             "away_team__id", "away_team__name", "away_team__name_ar", "away_team__logo_url",
         )

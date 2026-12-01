@@ -93,3 +93,20 @@ class SyncTrackedMixin(models.Model):
 
     class Meta:
         abstract = True
+
+
+class StoredMediaFile(TimeStampedModel):
+    """Stores all uploaded media blobs (news, ads, players, media library) directly in Neon PostgreSQL."""
+
+    name = models.CharField(_("File Path"), max_length=320, unique=True, db_index=True)
+    content_type = models.CharField(_("Content Type"), max_length=120, default="application/octet-stream")
+    data = models.BinaryField(_("Binary Data"))
+    size = models.PositiveIntegerField(_("Size (bytes)"), default=0)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("Stored Media File")
+        verbose_name_plural = _("Stored Media Files")
+
+    def __str__(self) -> str:
+        return self.name

@@ -42,7 +42,14 @@
 {% block portal_content %}
 <section class="tm-hero">
   <div class="tm-left">
-    <div class="tm-crest">{{ team.name|slice:":2"|upper }}</div>
+    <div class="tm-crest">
+      {% if team.logo_url %}
+        <img src="{{ team.logo_url }}" alt="{{ team.name }}" class="hm-hero-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+        <span style="display:none">{{ team.name|slice:":2"|upper }}</span>
+      {% else %}
+        {{ team.name|slice:":2"|upper }}
+      {% endif %}
+    </div>
     <div>
       <h1 class="tm-title">{{ team.name_ar|default:team.name }}</h1>
       <div class="tm-meta">

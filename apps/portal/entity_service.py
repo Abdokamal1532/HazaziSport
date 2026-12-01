@@ -44,9 +44,9 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
         .only(
             "id", "status", "kickoff_at", "minute", "clock_display",
             "home_score", "away_score", "has_lineups",
-            "league__id", "league__name", "league__name_ar", "league__slug",
-            "home_team__id", "home_team__name", "home_team__name_ar",
-            "away_team__id", "away_team__name", "away_team__name_ar",
+            "league__id", "league__name", "league__name_ar", "league__slug", "league__logo_url",
+            "home_team__id", "home_team__name", "home_team__name_ar", "home_team__logo_url",
+            "away_team__id", "away_team__name", "away_team__name_ar", "away_team__logo_url",
         )
     )
     upcoming = list(
@@ -165,12 +165,12 @@ def get_search_results(q: str) -> dict[str, Any]:
 
     leagues = list(
         League.objects.filter(Q(name__icontains=term) | Q(name_ar__icontains=term) | Q(country__icontains=term))
-        .only("id", "name", "name_ar", "slug", "country", "category")
+        .only("id", "name", "name_ar", "slug", "country", "category", "logo_url")
         .order_by("name")[:10]
     )
     teams = list(
         Team.objects.filter(Q(name__icontains=term) | Q(name_ar__icontains=term) | Q(country__icontains=term))
-        .only("id", "name", "name_ar", "country")
+        .only("id", "name", "name_ar", "country", "logo_url")
         .order_by("name")[:10]
     )
     players = list(

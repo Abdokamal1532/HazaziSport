@@ -1,55 +1,82 @@
 {% if groups %}
-  {% for grp in groups %}
-    <div class="hm-league-block">
-      <div class="hm-league-head">
-        <a href="{% url 'portal:league_detail' grp.league_slug %}" class="hm-league-title">
-          <span class="hm-league-dot"></span>
-          <strong>{{ grp.league_name }}</strong>
-          {% if grp.country %}<span class="hm-league-country">{{ grp.country }}</span>{% endif %}
-        </a>
-        <span class="hm-league-count">{{ grp.matches|length }} مباراة</span>
-      </div>
-      <div class="hm-matches-list">
-        {% for m in grp.matches %}
-          <div class="hm-match-row {% if m.is_live_now %}is-live{% endif %}" data-match-id="{{ m.pk }}">
-            <button type="button" class="hm-fav-btn" data-fav-match="{{ m.pk }}" title="إضافة للمفضلة" aria-label="إضافة للمفضلة">☆</button>
-
-            <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-home">
-              <span class="hm-team-name">{{ m.home_team.name_ar|default:m.home_team.name }}</span>
-              <span class="hm-team-mono">{{ m.home_team.name|slice:":2"|upper }}</span>
-            </a>
-
-            <a href="{% url 'portal:match_detail' m.pk %}" class="hm-center">
-              {% if m.status == 'scheduled' %}
-                <span class="hm-kickoff" data-utc-time="{{ m.kickoff_at|date:'c' }}">{{ m.kickoff_at|date:"H:i" }}</span>
-                <span class="hm-status-sub">قادمة</span>
-              {% else %}
-                <div class="hm-score-box">
-                  <span class="hm-score-num" data-home-score>{{ m.home_score|default:0 }}</span>
-                  <span class="hm-score-sep">-</span>
-                  <span class="hm-score-num" data-away-score>{{ m.away_score|default:0 }}</span>
-                </div>
-                <span class="hm-clock-pill {% if m.is_live_now %}live{% endif %}" data-clock-badge>
-                  {% if m.is_live_now %}<span class="pt-live-dot"></span>{% endif %}
-                  {{ m.clock_badge_text }}
-                </span>
-                {% if m.penalty_summary %}<span class="hm-pen-pill" data-pen-badge>{{ m.penalty_summary }}</span>{% endif %}
-              {% endif %}
-            </a>
-
-            <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-away">
-              <span class="hm-team-mono">{{ m.away_team.name|slice:":2"|upper }}</span>
-              <span class="hm-team-name">{{ m.away_team.name_ar|default:m.away_team.name }}</span>
-            </a>
-
-            <div class="hm-match-meta">
-              {% if m.has_lineups %}<span class="hm-lineup-tag" title="التشكيلة متوفرة">📋</span>{% endif %}
-            </div>
+  <div class="hm-groups-wrap" data-load-more-wrap data-page-size="6">
+    {% for grp in groups %}
+      <div class="hm-league-block {% if forloop.counter > 6 %}hm-extra-hidden{% endif %}" data-load-more-item>
+        <div class="hm-league-head">
+          <a href="{% url 'portal:league_detail' grp.league_slug %}" class="hm-league-title">
+            {% if grp.league_logo %}
+              <img src="{{ grp.league_logo }}" alt="{{ grp.league_name }}" class="hm-lg-logo" loading="lazy" onerror="this.style.display='none'">
+            {% else %}
+              <span class="hm-league-dot"></span>
+            {% endif %}
+            <strong>{{ grp.league_name }}</strong>
+            {% if grp.country %}<span class="hm-league-country">{{ grp.country }}</span>{% endif %}
+          </a>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="hm-league-count">{{ grp.matches|length }} مباراة</span>
+            <button type="button" class="hm-acc-btn" data-toggle-league title="طي / فتح" aria-label="طي أو فتح البطولة">▾</button>
           </div>
-        {% endfor %}
+        </div>
+        <div class="hm-matches-list">
+          {% for m in grp.matches %}
+            <div class="hm-match-row {% if m.is_live_now %}is-live{% endif %}" data-match-id="{{ m.pk }}">
+              <button type="button" class="hm-fav-btn" data-fav-match="{{ m.pk }}" title="إضافة للمفضلة" aria-label="إضافة للمفضلة">☆</button>
+
+              <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-home">
+                <span class="hm-team-name">{{ m.home_team.name_ar|default:m.home_team.name }}</span>
+                {% if m.home_team.logo_url %}
+                  <img src="{{ m.home_team.logo_url }}" alt="{{ m.home_team.name }}" class="hm-team-logo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                  <span class="hm-team-mono" style="display:none">{{ m.home_team.name|slice:":2"|upper }}</span>
+                {% else %}
+                  <span class="hm-team-mono">{{ m.home_team.name|slice:":2"|upper }}</span>
+                {% endif %}
+              </a>
+
+              <a href="{% url 'portal:match_detail' m.pk %}" class="hm-center">
+                {% if m.status == 'scheduled' %}
+                  <span class="hm-kickoff" data-utc-time="{{ m.kickoff_at|date:'c' }}">{{ m.kickoff_at|date:"H:i" }}</span>
+                  <span class="hm-status-sub">قادمة</span>
+                {% else %}
+                  <div class="hm-score-box">
+                    <span class="hm-score-num" data-home-score>{{ m.home_score|default:0 }}</span>
+                    <span class="hm-score-sep">-</span>
+                    <span class="hm-score-num" data-away-score>{{ m.away_score|default:0 }}</span>
+                  </div>
+                  <span class="hm-clock-pill {% if m.is_live_now %}live{% endif %}" data-clock-badge>
+                    {% if m.is_live_now %}<span class="pt-live-dot"></span>{% endif %}
+                    {{ m.clock_badge_text }}
+                  </span>
+                  {% if m.penalty_summary %}<span class="hm-pen-pill" data-pen-badge>{{ m.penalty_summary }}</span>{% endif %}
+                {% endif %}
+              </a>
+
+              <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-away">
+                {% if m.away_team.logo_url %}
+                  <img src="{{ m.away_team.logo_url }}" alt="{{ m.away_team.name }}" class="hm-team-logo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                  <span class="hm-team-mono" style="display:none">{{ m.away_team.name|slice:":2"|upper }}</span>
+                {% else %}
+                  <span class="hm-team-mono">{{ m.away_team.name|slice:":2"|upper }}</span>
+                {% endif %}
+                <span class="hm-team-name">{{ m.away_team.name_ar|default:m.away_team.name }}</span>
+              </a>
+
+              <div class="hm-match-meta">
+                {% if m.has_lineups %}<span class="hm-lineup-tag" title="التشكيلة متوفرة">📋</span>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
       </div>
-    </div>
-  {% endfor %}
+    {% endfor %}
+
+    {% if groups|length > 6 %}
+      <div class="hm-load-more-bar">
+        <button type="button" class="hm-load-more-btn" data-load-more-btn>
+          ＋ عرض المزيد من البطولات (<span data-remaining-count>{{ groups|length|add:"-6" }}</span>)
+        </button>
+      </div>
+    {% endif %}
+  </div>
 {% else %}
   <div class="hm-empty">
     <span style="font-size:28px">⚽</span>

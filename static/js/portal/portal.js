@@ -98,4 +98,27 @@
     slot.classList.add("dismissed");
     setTimeout(() => slot.remove(), 240);
   });
+
+  /* 7. Collapsible League Accordions & Load More Pagination */
+  document.addEventListener("click", (e) => {
+    const accBtn = e.target.closest("[data-toggle-league]");
+    if (accBtn) {
+      const blk = accBtn.closest(".hm-league-block");
+      if (blk) blk.classList.toggle("collapsed");
+      return;
+    }
+    const moreBtn = e.target.closest("[data-load-more-btn]");
+    if (moreBtn) {
+      const bar = moreBtn.closest(".hm-load-more-bar");
+      const wrap = moreBtn.closest("[data-load-more-wrap]") || (bar && bar.previousElementSibling);
+      if (!wrap) return;
+      const step = parseInt(wrap.dataset.pageSize || "6", 10);
+      const hidden = Array.from(wrap.querySelectorAll(".hm-extra-hidden"));
+      hidden.slice(0, step).forEach((el) => el.classList.remove("hm-extra-hidden"));
+      const rem = hidden.length - Math.min(step, hidden.length);
+      const cntEl = moreBtn.querySelector("[data-remaining-count]");
+      if (rem <= 0 && bar) bar.remove();
+      else if (cntEl) cntEl.textContent = String(rem);
+    }
+  });
 })();

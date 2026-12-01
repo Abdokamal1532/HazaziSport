@@ -38,7 +38,14 @@
 {% block portal_content %}
 <section class="lg-hero">
   <div class="lg-hero-left">
-    <div class="lg-crest">{{ league.name|slice:":2"|upper }}</div>
+    <div class="lg-crest">
+      {% if league.logo_url %}
+        <img src="{{ league.logo_url }}" alt="{{ league.name }}" class="hm-hero-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+        <span style="display:none">{{ league.name|slice:":2"|upper }}</span>
+      {% else %}
+        {{ league.name|slice:":2"|upper }}
+      {% endif %}
+    </div>
     <div>
       <h1 class="lg-title">{{ league.name_ar|default:league.name }}</h1>
       <div class="lg-sub">

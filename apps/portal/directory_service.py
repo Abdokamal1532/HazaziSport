@@ -80,7 +80,7 @@ def get_league_detail_data(slug: str, season_id: str = "") -> dict[str, Any]:
             .only(
                 "id", "rank", "played", "won", "drawn", "lost", "goals_for", "goals_against",
                 "goal_diff", "points", "form", "zone",
-                "team__id", "team__name", "team__name_ar",
+                "team__id", "team__name", "team__name_ar", "team__logo_url",
             )
             .order_by("rank", "-points")[:40]
         )
@@ -91,9 +91,9 @@ def get_league_detail_data(slug: str, season_id: str = "") -> dict[str, Any]:
         .only(
             "id", "status", "kickoff_at", "minute", "clock_display",
             "home_score", "away_score", "has_lineups",
-            "league__id", "league__name", "league__name_ar", "league__slug",
-            "home_team__id", "home_team__name", "home_team__name_ar",
-            "away_team__id", "away_team__name", "away_team__name_ar",
+            "league__id", "league__name", "league__name_ar", "league__slug", "league__logo_url",
+            "home_team__id", "home_team__name", "home_team__name_ar", "home_team__logo_url",
+            "away_team__id", "away_team__name", "away_team__name_ar", "away_team__logo_url",
         )
     )
     if active_season:

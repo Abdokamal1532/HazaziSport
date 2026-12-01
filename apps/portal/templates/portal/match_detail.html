@@ -32,7 +32,14 @@
 
   <div class="md-scoreboard">
     <a href="{% url 'portal:team_detail' match.home_team.pk %}" class="md-side">
-      <div class="md-crest">{{ match.home_team.name|slice:":2"|upper }}</div>
+      <div class="md-crest">
+        {% if match.home_team.logo_url %}
+          <img src="{{ match.home_team.logo_url }}" alt="{{ match.home_team.name }}" class="hm-hero-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+          <span style="display:none">{{ match.home_team.name|slice:":2"|upper }}</span>
+        {% else %}
+          {{ match.home_team.name|slice:":2"|upper }}
+        {% endif %}
+      </div>
       <h1 class="md-team-title">{{ match.home_team.name_ar|default:match.home_team.name }}</h1>
       {% if home_lineup and home_lineup.formation %}<span class="md-form-badge">{{ home_lineup.formation }}</span>{% endif %}
     </a>
@@ -57,7 +64,14 @@
     </div>
 
     <a href="{% url 'portal:team_detail' match.away_team.pk %}" class="md-side">
-      <div class="md-crest">{{ match.away_team.name|slice:":2"|upper }}</div>
+      <div class="md-crest">
+        {% if match.away_team.logo_url %}
+          <img src="{{ match.away_team.logo_url }}" alt="{{ match.away_team.name }}" class="hm-hero-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+          <span style="display:none">{{ match.away_team.name|slice:":2"|upper }}</span>
+        {% else %}
+          {{ match.away_team.name|slice:":2"|upper }}
+        {% endif %}
+      </div>
       <h2 class="md-team-title">{{ match.away_team.name_ar|default:match.away_team.name }}</h2>
       {% if away_lineup and away_lineup.formation %}<span class="md-form-badge">{{ away_lineup.formation }}</span>{% endif %}
     </a>

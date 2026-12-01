@@ -197,6 +197,31 @@
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 10px; font-weight: 900; color: var(--pt-primary);
 }
+.hm-team-logo {
+  width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; display: block;
+}
+.hm-lg-logo {
+  width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; display: block;
+}
+.hm-hero-logo {
+  width: 44px; height: 44px; object-fit: contain; display: block;
+}
+.hm-acc-btn {
+  appearance: none; border: none; background: transparent; color: var(--pt-muted);
+  cursor: pointer; font-size: 15px; padding: 2px 6px; border-radius: 6px;
+  transition: transform 0.2s ease, color 0.16s;
+}
+.hm-acc-btn:hover { color: var(--pt-primary); }
+.hm-league-block.collapsed .hm-matches-list { display: none; }
+.hm-league-block.collapsed .hm-acc-btn { transform: rotate(90deg); }
+.hm-extra-hidden { display: none !important; }
+.hm-load-more-bar { display: flex; justify-content: center; margin-top: 14px; }
+.hm-load-more-btn {
+  appearance: none; border: 1px solid var(--pt-primary); background: color-mix(in srgb, var(--pt-primary) 12%, var(--pt-surface-2));
+  color: var(--pt-primary); padding: 9px 22px; border-radius: 999px; cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 800; transition: all 0.18s ease;
+}
+.hm-load-more-btn:hover { background: var(--pt-primary); color: #fff; transform: translateY(-1px); }
 
 .hm-center { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .hm-kickoff {
