@@ -1,6 +1,8 @@
 """Task runner & scheduler with live progress tracking, async thread execution, Kill Switch & Circuit Breaker."""
 
+import sys
 import threading
+import traceback
 from datetime import timedelta
 
 from django.db import close_old_connections
@@ -57,13 +59,7 @@ def _run_job_into_run(job: SyncJob, run: SyncRun, dry_run: bool = False) -> Sync
     """Execute a SyncJob while streaming live progress_pct, current_step & logs into SyncRun."""
     logs: list[str] = [f"[{timezone.now().strftime('%H:%M:%S')}] بدء المهمة: {job.name_ar} ({job.provider})"]
 
-    def _on_progress(
-        pct: int,
-        step: str,
-        log_line: str = "",
-        created: int | None = None,
-        updated: int | None = None,
-    ) -> None:
+    def _on_progress(pct: int, step: str, log_line: str = "", created: int | None = None, updated: int | None = None) -> None:
         clamped = max(1, min(99, int(pct)))
         if log_line:
             logs.append(f"[{timezone.now().strftime('%H:%M:%S')}] {log_line}")
@@ -148,6 +144,7 @@ def _run_job_into_run(job: SyncJob, run: SyncRun, dry_run: bool = False) -> Sync
             run.summary_payload = {"description": msg, "logs": logs[-50:], "samples": []}
             job.consecutive_failures = 0 if ok else job.consecutive_failures + 1
     except ProviderError as exc:
+        print(f"\n[SYNC ERROR][{job.provider}:{job.task}] {exc.code}: {exc.ui_message} | {exc.detail}", file=sys.stderr, flush=True)
         run.failed_count = 1
         run.progress_pct = 100
         run.current_step = f"توقّف بسبب خطأ من المزوّد ({exc.code})"
@@ -164,6 +161,7 @@ def _run_job_into_run(job: SyncJob, run: SyncRun, dry_run: bool = False) -> Sync
                 job.is_enabled = False
                 run.error_text += " · تم إيقاف المهمة تلقائياً عبر قاطع الدائرة (5 إخفاقات)."
     except Exception as exc:
+        print(f"\n[SYNC EXCEPTION][{job.provider}:{job.task}] {type(exc).__name__}: {exc}\n{traceback.format_exc()}", file=sys.stderr, flush=True)
         run.failed_count = 1
         run.progress_pct = 100
         run.status = SyncRun.StatusChoices.FAILED

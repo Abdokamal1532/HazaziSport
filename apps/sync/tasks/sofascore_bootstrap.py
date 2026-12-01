@@ -1,11 +1,12 @@
 """100% Dynamic SofaScore Bootstrap: discovers Leagues, Standings, Teams, Venues, Full Squads & Live Matches."""
 
+import time
 from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from django.db import transaction
+from django.db import OperationalError
 from django.utils import timezone
 
 from apps.leagues.models import League, Season, Standing
@@ -117,22 +118,27 @@ def _sync_team_squad_sofascore(provider: SofaScoreProvider, team: Team) -> tuple
             continue
         jersey, mv_raw, inj, pos_list = str(p.get("jerseyNumber") or p.get("shirtNumber") or ""), p.get("proposedMarketValueRaw") or {}, p.get("injury") or {}, list(p.get("positionsDetailed") or [])
         mv_val = mv_raw.get("value") or p.get("proposedMarketValue")
-        _, is_new = Player.objects.update_or_create(
-            sofascore_id=str(pid),
-            defaults={
-                "name": en_name, "name_ar": _ar(p)[:160], "short_name": str(p.get("shortName") or "")[:80], "team": team,
-                "position": map_position(str(p.get("position") or "")), "position_detail": ", ".join(pos_list)[:80], "positions_detailed": pos_list,
-                "shirt_number": int(jersey) if jersey.isdigit() else None, "height": f"{p['height']} cm" if p.get("height") else "",
-                "preferred_foot": str(p.get("preferredFoot") or "")[:32], "birth_date": _ts_to_date(p.get("dateOfBirthTimestamp")),
-                "nationality": map_country_iso(str((p.get("country") or {}).get("alpha2") or "")),
-                "market_value": int(mv_val) if mv_val is not None else None, "market_value_currency": str(mv_raw.get("currency") or "EUR")[:8] if mv_val else "",
-                "contract_until": _ts_to_date(p.get("contractUntilTimestamp")), "injury_reason": str(inj.get("reason") or "")[:160],
-                "injury_status": str(inj.get("status") or "")[:60], "injury_expected_return": _ts_to_date(inj.get("endDateTimestamp")),
-                "user_count": int(p["userCount"]) if p.get("userCount") is not None else None, "thumb": f"/dashboard/sync/sofa-img/player/{pid}/",
-                "raw_api_data": p, "source": Player.SourceChoices.SOFASCORE,
-            },
-        )
-        created, updated = (created + 1, updated) if is_new else (created, updated + 1)
+        p_defaults = {
+            "name": en_name, "name_ar": _ar(p)[:160], "short_name": str(p.get("shortName") or "")[:80], "team": team,
+            "position": map_position(str(p.get("position") or "")), "position_detail": ", ".join(pos_list)[:80], "positions_detailed": pos_list,
+            "shirt_number": int(jersey) if jersey.isdigit() else None, "height": f"{p['height']} cm" if p.get("height") else "",
+            "preferred_foot": str(p.get("preferredFoot") or "")[:32], "birth_date": _ts_to_date(p.get("dateOfBirthTimestamp")),
+            "nationality": map_country_iso(str((p.get("country") or {}).get("alpha2") or "")),
+            "market_value": int(mv_val) if mv_val is not None else None, "market_value_currency": str(mv_raw.get("currency") or "EUR")[:8] if mv_val else "",
+            "contract_until": _ts_to_date(p.get("contractUntilTimestamp")), "injury_reason": str(inj.get("reason") or "")[:160],
+            "injury_status": str(inj.get("status") or "")[:60], "injury_expected_return": _ts_to_date(inj.get("endDateTimestamp")),
+            "user_count": int(p["userCount"]) if p.get("userCount") is not None else None, "thumb": f"/dashboard/sync/sofa-img/player/{pid}/",
+            "raw_api_data": p, "source": Player.SourceChoices.SOFASCORE,
+        }
+        for attempt in range(3):
+            try:
+                _, is_new = Player.objects.update_or_create(sofascore_id=str(pid), defaults=p_defaults)
+                created, updated = (created + 1, updated) if is_new else (created, updated + 1)
+                break
+            except OperationalError:
+                if attempt == 2:
+                    raise
+                time.sleep(0.5 * (attempt + 1))
     return created, updated
 
 
@@ -192,11 +198,7 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
     provider, cfg = SofaScoreProvider(), params or {}
     tournaments = discover_tournaments_dynamic(provider, max_categories=int(cfg.get("max_categories", 8)))
     if not tournaments:
-        raise ProviderError(
-            "forbidden",
-            "SofaScore أعاد 403 (حماية challenge على الـ IP الحالي) — تم الإيقاف بدون التحويل لأي مزوّد آخر. أعد المحاولة لاحقاً بعد زوال التقييد عن الـ IP.",
-            "SofaScore 403 challenge",
-        )
+        raise ProviderError("forbidden", "SofaScore أعاد 403 (حماية challenge على الـ IP الحالي) — تم الإيقاف بدون التحويل لأي مزوّد آخر. أعد المحاولة لاحقاً بعد زوال التقييد عن الـ IP.", "SofaScore 403 challenge")
     if cfg.get("max_leagues"):
         tournaments = tournaments[: int(cfg["max_leagues"])]
     total, created_all, updated_all, samples = max(1, len(tournaments)), 0, 0, []
@@ -224,8 +226,7 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
         if not seasons:
             continue
         sid, s_label = seasons[0].get("id"), str(seasons[0].get("year") or seasons[0].get("name") or "current")[:32]
-        league.sofascore_season_id = str(sid)
-        league.save(update_fields=["sofascore_season_id", "updated_at"])
+        League.objects.filter(pk=league.pk).update(sofascore_season_id=str(sid), updated_at=timezone.now())
         season, _ = Season.objects.get_or_create(league=league, label=s_label, defaults={"is_current": True})
         standings_raw: dict[str, Any] = {}
         with suppress(ProviderError):
@@ -233,14 +234,13 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
         rows, lg_players = ((standings_raw.get("standings") or [{}])[0]).get("rows") or [], 0
         for row in rows:
             tm_raw = row.get("team") or {}
-            if not tm_raw.get("id"):
+            if not (tm_id := tm_raw.get("id")):
                 continue
-            with transaction.atomic():
-                team, is_new_t = _upsert_team_full(provider, int(tm_raw["id"]), tm_raw, country)
-                created_all, updated_all = (created_all + 1, updated_all) if is_new_t else (created_all, updated_all + 1)
-                Standing.objects.update_or_create(season=season, team=team, defaults={"rank": int(row.get("position") or 1), "played": int(row.get("matches") or 0), "won": int(row.get("wins") or 0), "drawn": int(row.get("draws") or 0), "lost": int(row.get("losses") or 0), "goals_for": int(row.get("scoresFor") or 0), "goals_against": int(row.get("scoresAgainst") or 0), "goal_diff": int(row.get("scoresFor") or 0) - int(row.get("scoresAgainst") or 0), "points": int(row.get("points") or 0), "source": Standing.SourceChoices.SOFASCORE})
-                c_p, u_p = _sync_team_squad_sofascore(provider, team)
-                created_all, updated_all, lg_players = created_all + c_p, updated_all + u_p, lg_players + c_p + u_p
+            team, is_new_t = _upsert_team_full(provider, int(tm_id), tm_raw, country)
+            created_all, updated_all = (created_all + 1, updated_all) if is_new_t else (created_all, updated_all + 1)
+            Standing.objects.update_or_create(season=season, team=team, defaults={"rank": int(row.get("position") or 1), "played": int(row.get("matches") or 0), "won": int(row.get("wins") or 0), "drawn": int(row.get("draws") or 0), "lost": int(row.get("losses") or 0), "goals_for": int(row.get("scoresFor") or 0), "goals_against": int(row.get("scoresAgainst") or 0), "goal_diff": int(row.get("scoresFor") or 0) - int(row.get("scoresAgainst") or 0), "points": int(row.get("points") or 0), "source": Standing.SourceChoices.SOFASCORE})
+            c_p, u_p = _sync_team_squad_sofascore(provider, team)
+            created_all, updated_all, lg_players = created_all + c_p, updated_all + u_p, lg_players + c_p + u_p
         c_ev, u_ev = ingest_season_events(provider, league, season, sid, include_next=True, max_pages=15)
         created_all, updated_all = created_all + c_ev, updated_all + u_ev
         if len(samples) < 20:

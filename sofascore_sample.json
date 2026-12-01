@@ -3300,7 +3300,7 @@
             "expectedReturn": 9,
             "id": 34991,
             "startDateTimestamp": 1795737600,
-            "updateDateTimestamp": 1796112036,
+            "updateDateTimestamp": 1796126440,
             "endDateTimestamp": 1797033600
           },
           "sofascoreId": "ws9-y2k",
@@ -3990,6 +3990,19 @@
           "userCount": 453,
           "deceased": false,
           "gender": "M",
+          "injury": {
+            "reason": "Knee Injury",
+            "status": "out",
+            "expectedReturn": 5,
+            "id": 29768,
+            "startDateTimestamp": 1791590400,
+            "updateDateTimestamp": 1796126435,
+            "endDateTimestamp": 1796860800,
+            "expectedReturnDateData": {
+              "month": 12,
+              "year": 2026
+            }
+          },
           "sofascoreId": "td9-cw7",
           "country": {
             "alpha2": "FI",
@@ -4454,7 +4467,7 @@
             "expectedReturn": 6,
             "id": 35370,
             "startDateTimestamp": 1795824000,
-            "updateDateTimestamp": 1796112036,
+            "updateDateTimestamp": 1796126440,
             "endDateTimestamp": 1797724800,
             "expectedReturnDateData": {
               "month": 12,
@@ -6763,7 +6776,7 @@
             "expectedReturn": 9,
             "id": 34991,
             "startDateTimestamp": 1795737600,
-            "updateDateTimestamp": 1796112036,
+            "updateDateTimestamp": 1796126440,
             "endDateTimestamp": 1797033600
           },
           "sofascoreId": "ws9-y2k",
@@ -7921,6 +7934,19 @@
           "userCount": 453,
           "deceased": false,
           "gender": "M",
+          "injury": {
+            "reason": "Knee Injury",
+            "status": "out",
+            "expectedReturn": 5,
+            "id": 29768,
+            "startDateTimestamp": 1791590400,
+            "updateDateTimestamp": 1796126435,
+            "endDateTimestamp": 1796860800,
+            "expectedReturnDateData": {
+              "month": 12,
+              "year": 2026
+            }
+          },
           "sofascoreId": "td9-cw7",
           "country": {
             "alpha2": "FI",
@@ -9524,7 +9550,7 @@
             "expectedReturn": 6,
             "id": 35370,
             "startDateTimestamp": 1795824000,
-            "updateDateTimestamp": 1796112036,
+            "updateDateTimestamp": 1796126440,
             "endDateTimestamp": 1797724800,
             "expectedReturnDateData": {
               "month": 12,
@@ -10228,7 +10254,7 @@
             "expectedReturn": 9,
             "id": 34991,
             "startDateTimestamp": 1795737600,
-            "updateDateTimestamp": 1796112036,
+            "updateDateTimestamp": 1796126440,
             "endDateTimestamp": 1797033600
           },
           "sofascoreId": "ws9-y2k",
@@ -11613,7 +11639,7 @@
             "expectedReturn": 6,
             "id": 35370,
             "startDateTimestamp": 1795824000,
-            "updateDateTimestamp": 1796112036,
+            "updateDateTimestamp": 1796126440,
             "endDateTimestamp": 1797724800,
             "expectedReturnDateData": {
               "month": 12,
@@ -15819,6 +15845,19 @@
           "userCount": 453,
           "deceased": false,
           "gender": "M",
+          "injury": {
+            "reason": "Knee Injury",
+            "status": "out",
+            "expectedReturn": 5,
+            "id": 29768,
+            "startDateTimestamp": 1791590400,
+            "updateDateTimestamp": 1796126435,
+            "endDateTimestamp": 1796860800,
+            "expectedReturnDateData": {
+              "month": 12,
+              "year": 2026
+            }
+          },
           "sofascoreId": "td9-cw7",
           "country": {
             "alpha2": "FI",
@@ -17057,7 +17096,7 @@
             "expectedReturn": 6,
             "id": 35370,
             "startDateTimestamp": 1795824000,
-            "updateDateTimestamp": 1796112036,
+            "updateDateTimestamp": 1796126440,
             "endDateTimestamp": 1797724800,
             "expectedReturnDateData": {
               "month": 12,
@@ -19685,7 +19724,7 @@
             "expectedReturn": 9,
             "id": 34991,
             "startDateTimestamp": 1795737600,
-            "updateDateTimestamp": 1796112036,
+            "updateDateTimestamp": 1796126440,
             "endDateTimestamp": 1797033600
           },
           "sofascoreId": "ws9-y2k",

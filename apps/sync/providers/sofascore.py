@@ -29,7 +29,7 @@ SOFASCORE_HEADERS = {
 ALLOWED_IMG_KINDS = {"team", "player", "manager", "unique-tournament"}
 _SOFA_PACE_LOCK = threading.Lock()
 _LAST_SOFA_REQ = 0.0
-SOFA_MIN_INTERVAL = 0.20
+SOFA_MIN_INTERVAL = 0.45
 
 
 def cache_sofascore_image(kind: str, ext_id: str | int) -> Path | None:
