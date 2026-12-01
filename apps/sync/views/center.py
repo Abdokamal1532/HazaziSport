@@ -147,44 +147,37 @@ class JobRunNowView(DashboardPermissionMixin, View):
         return redirect(f"/dashboard/sync/?tab=providers&run={run.pk}")
 
 
-class SyncAllNowView(DashboardPermissionMixin, View):
-    """One-click button to fetch ALL leagues, teams, players, standings & matches from all 5 providers."""
-
+class _QuickJobTriggerView(DashboardPermissionMixin, View):
     permission_required = "sync.change_syncjob"
+    job_key = ""
+    job_name = ""
+    job_provider = ""
+    job_task = ""
+    job_interval = 86400
 
     def post(self, request: HttpRequest) -> HttpResponse:
         job, _ = SyncJob.objects.get_or_create(
-            key="full_sync_all",
-            defaults={
-                "name_ar": "المزامنة الشاملة لكل البيانات والصور (كل المزوّدين)",
-                "provider": "all",
-                "task": "full_sync",
-                "interval_seconds": 86400,
-                "is_enabled": True,
-            },
+            key=self.job_key,
+            defaults={"name_ar": self.job_name, "provider": self.job_provider, "task": self.job_task, "interval_seconds": self.job_interval, "is_enabled": True},
         )
         run = start_job_async(job)
         return redirect(f"/dashboard/sync/?tab=providers&run={run.pk}")
 
 
-class EnrichIncompletePlayersView(DashboardPermissionMixin, View):
-    """Trigger the resumable overnight TheSportsDB player enrichment with live progress tracking."""
+class SyncAllNowView(_QuickJobTriggerView):
+    job_key, job_name, job_provider, job_task, job_interval = ("full_sync_all", "المزامنة الشاملة لكل البيانات والصور (كل المزوّدين)", "all", "full_sync", 86400)
 
-    permission_required = "sync.change_syncjob"
 
-    def post(self, request: HttpRequest) -> HttpResponse:
-        job, _ = SyncJob.objects.get_or_create(
-            key="tsdb_enrich_incomplete_players",
-            defaults={
-                "name_ar": "🌙 إثراء كل اللاعبين الناقصين من TheSportsDB (صور + بيانات كاملة)",
-                "provider": "thesportsdb",
-                "task": "enrich_incomplete_players",
-                "interval_seconds": 604800,
-                "is_enabled": True,
-            },
-        )
-        run = start_job_async(job)
-        return redirect(f"/dashboard/sync/?tab=providers&run={run.pk}")
+class EnrichIncompletePlayersView(_QuickJobTriggerView):
+    job_key, job_name, job_provider, job_task, job_interval = ("tsdb_enrich_incomplete_players", "🌙 إثراء كل اللاعبين الناقصين من TheSportsDB (صور + بيانات كاملة)", "thesportsdb", "enrich_incomplete_players", 604800)
+
+
+class SofaScoreBootstrapView(_QuickJobTriggerView):
+    job_key, job_name, job_provider, job_task, job_interval = ("sofascore_initial_bootstrap", "جلب شامل لأول مرة (الدوريات + الأندية + كل اللاعبين + الترتيب)", "sofascore", "initial_bootstrap", 86400)
+
+
+class SofaScoreHistory15YView(_QuickJobTriggerView):
+    job_key, job_name, job_provider, job_task, job_interval = ("sofascore_history_15y", "📚 جلب كل المباريات القادمة + أرشيف 15 سنة ماضية (SofaScore)", "sofascore", "history_15y", 604800)
 
 
 class WipeSportsDataView(DashboardPermissionMixin, View):

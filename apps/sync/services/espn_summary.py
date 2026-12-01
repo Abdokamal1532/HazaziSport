@@ -145,7 +145,11 @@ def _apply_espn_events(match: Match, raw: dict[str, Any]) -> int:
         minute = int(base_min) if base_min.isdigit() else 0
         extra = int(clock.split("+")[1]) if "+" in clock and clock.split("+")[1].isdigit() else None
         raw_type = (ev.get("type") or {}).get("text") or (ev.get("type") or {}).get("type") or ""
-        etype = map_event_type(raw_type)
+        ev_text = ev.get("text") or ""
+        etype = map_event_type(raw_type or ev_text)
+        detail_txt = ev_text if ev_text else raw_type
+        if raw_type and ev_text and raw_type.lower() not in ev_text.lower():
+            detail_txt = f"{raw_type}: {ev_text}"
         team = _team_for_espn(match, ev.get("team") or {})
         parts = ev.get("participants") or []
         p1_name = ((parts[0].get("athlete") or {}).get("displayName") or "") if parts else ""
@@ -162,7 +166,7 @@ def _apply_espn_events(match: Match, raw: dict[str, Any]) -> int:
                 type=etype,
                 player=p1,
                 related_player=p2,
-                detail=(ev.get("text") or raw_type)[:200],
+                detail=detail_txt[:200],
                 source_event_key=ev_key,
             )
             existing_keys.add(ev_key)

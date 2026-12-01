@@ -11,9 +11,17 @@
     <p class="page-subtitle">{% trans "اسحب بيانات حقيقية مباشرة من المزوّدين الخمسة إلى قاعدة البيانات وشاهد تفاصيل كل ما تم جلبه فوراً." %}</p>
   </div>
   <div class="page-header-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="{% url 'sync:bootstrap_sofascore' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-sm btn-gradient-shift">🌍 {% trans "جلب شامل لأول مرة (الدوريات + الأندية + كل اللاعبين + الترتيب)" %}</button>
+    </form>
+    <form method="post" action="{% url 'sync:history_15y_sofascore' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-sm">📚 {% trans "كل المباريات القادمة + أرشيف 15 سنة" %}</button>
+    </form>
     <form method="post" action="{% url 'sync:sync_all' %}">
       {% csrf_token %}
-      <button type="submit" class="btn btn-primary btn-sm btn-gradient-shift">🚀 {% trans "جلب كل البيانات دفعة واحدة (الكل)" %}</button>
+      <button type="submit" class="btn btn-secondary btn-sm">🚀 {% trans "مزامنة باقي المزوّدين" %}</button>
     </form>
     <form method="post" action="{% url 'sync:wipe_db' %}" onsubmit="return confirm('هل تريد تفريغ جميع الدوريات والفرق واللاعبين والمباريات من قاعدة البيانات للتجربة من الصفر؟');">
       {% csrf_token %}

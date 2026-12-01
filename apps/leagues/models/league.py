@@ -1,10 +1,44 @@
 """League model."""
 
+import re
+
 from django.db import models
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import AuditedModel, ExternalIdsMixin, SyncTrackedMixin
+
+
+def classify_league_category(name: str, name_ar: str = "") -> str:
+    """Automatically classify any league/tournament into its tier/category from EN+AR names."""
+    text = f"{name or ''} {name_ar or ''}".lower()
+    if any(k in text for k in ("women", "feminine", "feminin", "frauen", "damer", "سيدات", "نسائ")):
+        return "women"
+    if re.search(r"\bu[\s-]?(15|16|17|18|19|20|21|23)\b", text) or any(
+        k in text for k in ("youth", "junior", "primavera", "reserve", "academy", "تحت ", "شباب", "ناشئ")
+    ):
+        return "youth"
+    if any(
+        k in text
+        for k in (
+            "champions league", "europa", "conference league", "libertadores", "sudamericana",
+            "world cup", "nations league", "afcon", "asian cup", "euro ", "copa america",
+            "أبطال أوروبا", "أبطال أفريقيا", "أبطال آسيا", "كأس العالم", "الدوري الأوروبي", "دوري الأمم",
+        )
+    ):
+        return "continental"
+    if any(k in text for k in ("cup", "copa", "coupe", "pokal", "coppa", "trophy", "shield", "كأس", "سوبر")):
+        return "cup"
+    if re.search(r"\b(2|ii|b|3|iii|c)\b", text) or any(
+        k in text
+        for k in (
+            "championship", "league one", "league two", "serie b", "serie c", "ligue 2",
+            "laliga 2", "la liga 2", "2. bundesliga", "segunda", "eerste", "division 2",
+            "الدرجة الثانية", "دوري 2", "القسم الثاني", "الثانية",
+        )
+    ):
+        return "second_tier"
+    return "first_tier"
 
 
 class League(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
@@ -13,10 +47,26 @@ class League(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
         CUP = "cup", _("Cup")
         INTERNATIONAL = "international", _("International")
 
+    class CategoryChoices(models.TextChoices):
+        FIRST_TIER = "first_tier", _("الدرجة الأولى / الممتاز")
+        SECOND_TIER = "second_tier", _("الدرجة الثانية والأدنى")
+        CONTINENTAL = "continental", _("البطولات القارية والدولية")
+        CUP = "cup", _("الكؤوس")
+        YOUTH = "youth", _("الشباب والناشئين")
+        WOMEN = "women", _("كرة السيدات")
+
     name = models.CharField(_("Name"), max_length=160, db_index=True)
     name_ar = models.CharField(_("Arabic Name"), max_length=160, blank=True)
     slug = models.SlugField(_("Slug"), max_length=180, unique=True, blank=True)
     country = models.CharField(_("Country ISO"), max_length=8, blank=True, db_index=True)
+    country_name = models.CharField(_("Country / Region"), max_length=80, blank=True)
+    category = models.CharField(
+        _("Category"),
+        max_length=24,
+        choices=CategoryChoices.choices,
+        default=CategoryChoices.FIRST_TIER,
+        db_index=True,
+    )
     logo = models.ImageField(_("Logo"), upload_to="leagues/", null=True, blank=True)
     logo_url = models.URLField(_("External Logo URL"), max_length=300, blank=True)
     flag_url = models.URLField(_("Country Flag URL"), max_length=300, blank=True)
@@ -26,6 +76,7 @@ class League(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
     website = models.URLField(_("Website"), max_length=300, blank=True)
     description = models.TextField(_("Description"), blank=True)
     formed_year = models.PositiveSmallIntegerField(_("Formed Year"), null=True, blank=True)
+    sofascore_season_id = models.CharField(_("SofaScore Season ID"), max_length=40, blank=True)
     fanart_urls = models.JSONField(_("Fanart URLs"), default=list, blank=True)
     social_links = models.JSONField(_("Social Links"), default=dict, blank=True)
     raw_api_data = models.JSONField(_("Full Raw API Data"), default=dict, blank=True)
@@ -44,6 +95,8 @@ class League(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
         return self.name_ar or self.name
 
     def save(self, *args, **kwargs) -> None:
+        if self.category == self.CategoryChoices.FIRST_TIER:
+            self.category = classify_league_category(self.name, self.name_ar)
         if not self.slug:
             base = slugify(self.name) or "league"
             self.slug = base

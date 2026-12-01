@@ -17,6 +17,11 @@ class MatchEvent(models.Model):
         RED = "red", _("بطاقة حمراء")
         SUBST = "subst", _("تبديل")
         VAR = "var", "VAR"
+        KICKOFF = "kickoff", _("بداية الشوط")
+        HALFTIME = "halftime", _("استراحة")
+        FULLTIME = "fulltime", _("نهاية المباراة")
+        DELAY = "delay", _("توقف / إصابة")
+        OTHER = "other", _("حدث")
 
     match = models.ForeignKey(Match, on_delete=models.CASCADE, related_name="events")
     minute = models.PositiveSmallIntegerField(_("Minute"), db_index=True)

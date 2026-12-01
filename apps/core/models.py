@@ -57,6 +57,9 @@ class ExternalIdsMixin(models.Model):
     sportmonks_id = models.CharField(
         _("Sportmonks ID"), max_length=64, null=True, blank=True, unique=True, db_index=True
     )
+    sofascore_id = models.CharField(
+        _("SofaScore ID"), max_length=64, null=True, blank=True, unique=True, db_index=True
+    )
 
     class Meta:
         abstract = True
@@ -70,6 +73,8 @@ class SyncTrackedMixin(models.Model):
         THESPORTSDB = "thesportsdb", "TheSportsDB"
         FOOTBALL_DATA = "football_data", "Football-Data"
         ESPN = "espn", "ESPN"
+        SOFASCORE = "sofascore", "SofaScore"
+        LIVESCORE = "livescore", "LiveScore"
         API_FOOTBALL = "api_football", "API-Football"
         SPORTMONKS = "sportmonks", "Sportmonks"
 

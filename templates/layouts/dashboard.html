@@ -30,7 +30,7 @@
       <div class="nav-group">
         <div class="nav-group-label">{% trans "المحتوى الرياضي" %}</div>
         {% for item in sports_nav %}
-          <a href="{{ item.url }}" class="nav-item {% if item.is_active %}active{% endif %}" {% if item.url == '#' %}aria-disabled="true" style="opacity:0.65"{% endif %}>
+          <a href="{{ item.url }}" class="nav-item {% if item.is_active and not request.GET.category and not request.GET.injured %}active{% endif %}" {% if item.url == '#' %}aria-disabled="true" style="opacity:0.65"{% endif %}>
             {% ui_icon item.icon 20 %}
             <span class="nav-item-text">{{ item.label }}</span>
             {% if item.live_count %}
@@ -39,6 +39,19 @@
           </a>
         {% endfor %}
       </div>
+
+      {% if category_nav %}
+      <div class="nav-group">
+        <div class="nav-group-label">{% trans "التصنيفات والمناطق (ديناميكي)" %}</div>
+        {% for cat in category_nav %}
+          <a href="{{ cat.url }}" class="nav-item {% if cat.is_active %}active{% endif %}">
+            {% ui_icon cat.icon 18 %}
+            <span class="nav-item-text">{{ cat.label }}</span>
+            {% if cat.count %}<span class="nav-item-badge">{{ cat.count }}</span>{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+      {% endif %}
     </nav>
 
     <div class="sidebar-footer">

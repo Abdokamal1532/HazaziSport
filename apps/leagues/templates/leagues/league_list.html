@@ -8,16 +8,25 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">{% trans "الدوريات والترتيب" %}</h1>
-    <p class="page-subtitle">{% trans "تفعيل وإخفاء الدوريات، استعراض جداول الترتيب الملوّنة حسب المقاعد، والتعديل اليدوي المسجّل." %}</p>
+    <p class="page-subtitle">{% trans "تفعيل وإخفاء الدوريات، استعراض جداول الترتيب الملوّنة حسب المقاعد، وتصنيف البطولات (درجة أولى / ثانية / قارية / كؤوس / شباب)." %}</p>
   </div>
 </div>
+
+<section class="card" style="padding:var(--sp-3);margin-bottom:var(--sp-4)">
+  <div class="date-pills-bar">
+    <a href="{% url 'leagues:list' %}" class="date-pill {% if not active_category %}active{% endif %}">{% trans "كل التصنيفات" %}</a>
+    {% for cat_val, cat_lbl in categories %}
+      <a href="?category={{ cat_val }}" class="date-pill {% if active_category == cat_val %}active{% endif %}">{{ cat_lbl }}</a>
+    {% endfor %}
+  </div>
+</section>
 
 {% if leagues %}
   <section style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp-4)">
     {% for league in leagues %}
       <article class="card card-hover" style="display:flex;flex-direction:column;gap:12px">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <span class="badge badge-teal">{{ league.country|default:"INT" }} · {{ league.get_type_display }}</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-teal">{{ league.country|default:"INT" }} · {{ league.get_category_display }}</span>
           <form method="post" action="{% url 'leagues:toggle' league.pk %}">
             {% csrf_token %}
             <button type="submit" class="badge {% if league.is_active %}badge-success{% else %}badge-finished{% endif %}">

@@ -178,7 +178,10 @@
           <div style="padding:12px 16px;border-radius:12px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:center">
             <div>
               <strong class="score-num" style="color:var(--primary)">{{ ev.minute }}'{% if ev.extra_minute %}+{{ ev.extra_minute }}{% endif %}</strong>
-              <span class="badge badge-teal" style="margin-inline:8px">{{ ev.get_type_display }}</span>
+              <span class="badge {% if ev.type == 'red' or ev.type == 'own_goal' %}badge-live{% elif ev.type == 'yellow' or ev.type == 'delay' %}badge-gold{% elif ev.type == 'subst' %}badge-upcoming{% elif ev.type == 'goal' or ev.type == 'penalty' %}badge-teal{% else %}badge-finished{% endif %}" style="margin-inline:8px">
+                {% if ev.type == 'goal' %}⚽{% elif ev.type == 'penalty' %}🎯{% elif ev.type == 'own_goal' %}🔴{% elif ev.type == 'yellow' %}🟨{% elif ev.type == 'red' %}🟥{% elif ev.type == 'subst' %}🔄{% elif ev.type == 'var' %}📺{% elif ev.type == 'kickoff' %}🏁{% elif ev.type == 'halftime' %}⏸️{% elif ev.type == 'fulltime' %}🏁{% elif ev.type == 'delay' %}⏱️{% else %}📌{% endif %}
+                {{ ev.get_type_display }}
+              </span>
               {% if ev.player %}<a href="{% url 'players:detail' ev.player.pk %}" style="font-weight:800">{{ ev.player }}</a>{% else %}<strong>—</strong>{% endif %}
               {% if ev.related_player %}<a href="{% url 'players:detail' ev.related_player.pk %}" style="font-size:12px;color:var(--muted)"> ({{ ev.related_player }})</a>{% endif %}
               {% if ev.detail %}<span style="font-size:12px;color:var(--muted)"> · {{ ev.detail }}</span>{% endif %}

@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.views.generic import ListView
 
 from apps.core.mixins import DashboardPermissionMixin
@@ -12,4 +14,14 @@ class LeagueListView(DashboardPermissionMixin, ListView):
     permission_required = "leagues.view_league"
 
     def get_queryset(self):
-        return get_leagues_overview()
+        qs = get_leagues_overview()
+        cat = (self.request.GET.get("category") or "").strip()
+        if cat:
+            qs = qs.filter(category=cat)
+        return qs
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        ctx = super().get_context_data(**kwargs)
+        ctx["categories"] = League.CategoryChoices.choices
+        ctx["active_category"] = (self.request.GET.get("category") or "").strip()
+        return ctx

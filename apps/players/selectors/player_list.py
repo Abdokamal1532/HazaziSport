@@ -22,4 +22,6 @@ def filter_players(params: dict[str, Any]) -> QuerySet[Player]:
         qs = qs.filter(position=pos)
     if nat:
         qs = qs.filter(nationality__iexact=nat)
+    if params.get("injured") == "1":
+        qs = qs.filter(Q(injury_status__gt="") | Q(injury_reason__gt=""))
     return qs

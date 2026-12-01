@@ -31,6 +31,9 @@ class Team(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
     raw_api_data = models.JSONField(_("Full Raw API Data"), default=dict, blank=True)
     founded = models.PositiveSmallIntegerField(_("Founded"), null=True, blank=True)
     coach_name = models.CharField(_("Coach"), max_length=140, blank=True)
+    coach_name_ar = models.CharField(_("Coach (AR)"), max_length=140, blank=True)
+    coach_photo_url = models.URLField(_("Coach Photo URL"), max_length=300, blank=True)
+    user_count = models.PositiveIntegerField(_("Followers Count"), null=True, blank=True)
     venue = models.ForeignKey(
         Venue,
         verbose_name=_("Venue"),
@@ -61,6 +64,8 @@ class Team(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
             return self.logo.url
         if self.logo_url:
             return self.logo_url
+        if self.sofascore_id:
+            return f"/dashboard/sync/sofa-img/team/{self.sofascore_id}/"
         if self.api_football_id:
             return f"https://media.api-sports.io/football/teams/{self.api_football_id}.png"
         if self.football_data_id:

@@ -34,6 +34,8 @@ def filter_matches(params: dict[str, Any]) -> QuerySet[Match]:
     team_id = (params.get("team") or "").strip()
     status = (params.get("status") or "").strip()
     source = (params.get("source") or "").strip()
+    category = (params.get("category") or "").strip()
+    region = (params.get("region") or "").strip()
 
     today = timezone.now().date()
     if date_preset == "today":
@@ -55,6 +57,10 @@ def filter_matches(params: dict[str, Any]) -> QuerySet[Match]:
         qs = qs.filter(status=status)
     if source:
         qs = qs.filter(source=source)
+    if category:
+        qs = qs.filter(league__category=category)
+    if region:
+        qs = qs.filter(league__country_name__iexact=region)
     if q:
         qs = qs.filter(
             Q(home_team__name__icontains=q)

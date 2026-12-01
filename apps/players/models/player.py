@@ -19,6 +19,7 @@ class Player(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
 
     name = models.CharField(_("Name"), max_length=160, db_index=True)
     name_ar = models.CharField(_("Arabic Name"), max_length=160, blank=True, db_index=True)
+    short_name = models.CharField(_("Short Name"), max_length=80, blank=True)
     normalized_name = models.CharField(
         _("Normalized Name"), max_length=180, blank=True, db_index=True
     )
@@ -55,6 +56,16 @@ class Player(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
     cutout_url = models.URLField(_("Cutout Photo URL"), max_length=300, blank=True)
     banner_url = models.URLField(_("Banner URL"), max_length=300, blank=True)
     social_links = models.JSONField(_("Social Links"), default=dict, blank=True)
+    positions_detailed = models.JSONField(_("Detailed Positions"), default=list, blank=True)
+    market_value = models.BigIntegerField(_("Market Value"), null=True, blank=True)
+    market_value_currency = models.CharField(_("Market Currency"), max_length=8, blank=True)
+    contract_until = models.DateField(_("Contract Until"), null=True, blank=True)
+    injury_reason = models.CharField(_("Injury Reason"), max_length=160, blank=True)
+    injury_status = models.CharField(_("Injury Status"), max_length=60, blank=True)
+    injury_expected_return = models.DateField(_("Expected Return"), null=True, blank=True)
+    season_stats = models.JSONField(_("Season Statistics"), default=dict, blank=True)
+    transfers_history = models.JSONField(_("Transfers History"), default=list, blank=True)
+    user_count = models.PositiveIntegerField(_("Followers Count"), null=True, blank=True)
     raw_api_data = models.JSONField(_("Full Raw API Data"), default=dict, blank=True)
 
     class Meta:
@@ -83,6 +94,8 @@ class Player(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
             return self.cutout_url
         if self.thumb:
             return self.thumb
+        if self.sofascore_id:
+            return f"/dashboard/sync/sofa-img/player/{self.sofascore_id}/"
         if self.api_football_id:
             return f"https://media.api-sports.io/football/players/{self.api_football_id}.png"
         return ""

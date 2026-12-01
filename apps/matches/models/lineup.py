@@ -39,6 +39,7 @@ class LineupPlayer(models.Model):
     grid_col = models.PositiveSmallIntegerField(null=True, blank=True)
     subbed_in_minute = models.PositiveSmallIntegerField(null=True, blank=True)
     subbed_out_minute = models.PositiveSmallIntegerField(null=True, blank=True)
+    rating = models.FloatField(_("Live Rating"), null=True, blank=True)
 
     class Meta:
         ordering = ["role", "grid_row", "grid_col", "shirt_number"]

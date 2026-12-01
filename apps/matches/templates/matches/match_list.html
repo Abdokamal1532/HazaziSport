@@ -30,11 +30,19 @@
 <section class="card" style="padding:var(--sp-4)">
   <form method="get" style="display:flex;flex-direction:column;gap:12px">
     <input type="hidden" name="view" value="{{ view_mode }}">
+    {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
     <div class="date-pills-bar">
-      <a href="?{% query_transform date='' %}" class="date-pill {% if not request.GET.date %}active{% endif %}">{% trans "الكل" %}</a>
+      <a href="?{% query_transform date='' %}" class="date-pill {% if not request.GET.date %}active{% endif %}">{% trans "كل الأيام" %}</a>
       <a href="?{% query_transform date='yesterday' %}" class="date-pill {% if request.GET.date == 'yesterday' %}active{% endif %}">{% trans "أمس" %}</a>
       <a href="?{% query_transform date='today' %}" class="date-pill {% if request.GET.date == 'today' %}active{% endif %}">{% trans "اليوم" %}</a>
       <a href="?{% query_transform date='tomorrow' %}" class="date-pill {% if request.GET.date == 'tomorrow' %}active{% endif %}">{% trans "غداً" %}</a>
+      <a href="?{% query_transform status='live' %}" class="date-pill {% if request.GET.status == 'live' %}active{% endif %}" style="border-color:rgba(255,77,94,0.4)">🔴 {% trans "مباشر الآن" %}</a>
+    </div>
+    <div class="date-pills-bar">
+      <a href="?{% query_transform category='' %}" class="date-pill {% if not request.GET.category %}active{% endif %}">{% trans "كل التصنيفات" %}</a>
+      {% for cat_val, cat_lbl in categories %}
+        <a href="?{% query_transform category=cat_val %}" class="date-pill {% if request.GET.category == cat_val %}active{% endif %}">{{ cat_lbl }}</a>
+      {% endfor %}
     </div>
     <div style="display:grid;grid-template-columns:1.4fr repeat(4,1fr) auto;gap:var(--sp-2)">
       <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'بحث بالفريق أو الدوري...' %}">

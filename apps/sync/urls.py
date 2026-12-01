@@ -9,15 +9,21 @@ from apps.sync.views.center import (
     ProviderTestView,
     ProviderToggleView,
     RunProgressPartialView,
+    SofaScoreBootstrapView,
+    SofaScoreHistory15YView,
     SyncAllNowView,
     SyncCenterView,
     WipeSportsDataView,
 )
+from apps.sync.views.media_proxy import SofaScoreImageProxyView
 
 app_name = "sync"
 
 urlpatterns = [
     path("", SyncCenterView.as_view(), name="center"),
+    path("bootstrap-sofascore/", SofaScoreBootstrapView.as_view(), name="bootstrap_sofascore"),
+    path("history-15y-sofascore/", SofaScoreHistory15YView.as_view(), name="history_15y_sofascore"),
+    path("sofa-img/<str:kind>/<str:ext_id>/", SofaScoreImageProxyView.as_view(), name="sofa_img"),
     path("sync-all/", SyncAllNowView.as_view(), name="sync_all"),
     path("enrich-players-tsdb/", EnrichIncompletePlayersView.as_view(), name="enrich_players_tsdb"),
     path("wipe-database/", WipeSportsDataView.as_view(), name="wipe_db"),
