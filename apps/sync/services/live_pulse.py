@@ -57,7 +57,7 @@ def _update_match_header_from_espn_summary(match: Match, raw: dict[str, Any]) ->
     clock = str(status_obj.get("displayClock") or "").replace("'", "").split("+")[0].strip()
     dirty: list[str] = []
     if state == "in":
-        new_st = Match.StatusChoices.HALFTIME if "half" in desc else Match.StatusChoices.LIVE
+        new_st = Match.StatusChoices.HALFTIME if ("halftime" in desc or "half-time" in desc or desc == "ht") else Match.StatusChoices.LIVE
         if match.status != new_st:
             match.status = new_st
             dirty.append("status")
@@ -90,7 +90,7 @@ def refresh_single_match_live(match: Match) -> dict[str, int]:
     # 1) ESPN /summary (free, ultra-fast for ESPN-linked matches)
     if match.espn_id and match.league and match.league.espn_id:
         espn = ESPNProvider()
-        espn.max_retries = 0
+        espn.max_retries = 1
         espn.timeout_seconds = 6.0
         try:
             raw = espn.fetch_summary(match.league.espn_id, match.espn_id)
@@ -115,7 +115,7 @@ def refresh_single_match_live(match: Match) -> dict[str, int]:
         used, lim, _ = get_usage("api_football")
         if used < max(1, lim - 5):
             af = ApiFootballProvider()
-            af.max_retries = 0
+            af.max_retries = 1
             af.timeout_seconds = 6.0
             try:
                 ev_raw = af.fetch_events(match.api_football_id)
@@ -196,7 +196,7 @@ def run_live_matches_pulse(force: bool = False) -> dict[str, int]:
     try:
         stats["closed_stale"] = close_stale_live_matches()
         espn = ESPNProvider()
-        espn.max_retries = 0
+        espn.max_retries = 1
         espn.timeout_seconds = 5.0
         live_espn: list[Match] = []
         for slug in PULSE_ESPN_SLUGS:

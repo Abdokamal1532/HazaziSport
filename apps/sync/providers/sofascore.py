@@ -1,5 +1,6 @@
-"""SofaScore Public Football provider using curl_cffi (Chrome TLS impersonation) to bypass 403."""
+"""SofaScore Public Football provider using curl_cffi Session (Chrome TLS + cookie warmup)."""
 
+from contextlib import suppress
 from typing import Any
 
 import httpx
@@ -13,22 +14,36 @@ except ImportError:  # pragma: no cover - optional fallback if curl_cffi not ins
     cffi_requests = None
 
 SOFASCORE_HEADERS = {
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9,ar;q=0.8",
     "Origin": "https://www.sofascore.com",
     "Referer": "https://www.sofascore.com/",
-    "Accept": "application/json, text/plain, */*",
-    "Accept-Language": "en-US,en;q=0.9",
+    "Sec-Fetch-Dest": "empty",
+    "Sec-Fetch-Mode": "cors",
+    "Sec-Fetch-Site": "same-origin",
 }
 
 
 class SofaScoreProvider(BaseProvider):
     provider_name = "sofascore"
-    base_url = "https://api.sofascore.com/api/v1"
+    base_url = "https://www.sofascore.com/api/v1"
     timeout_seconds = 10.0
     max_retries = 1
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._session = cffi_requests.Session(impersonate="chrome") if cffi_requests is not None else None
+        self._warmed = False
 
     @property
     def is_configured(self) -> bool:
         return True  # Free public API, no key required
+
+    def _ensure_session(self) -> None:
+        if self._session is not None and not self._warmed:
+            with suppress(Exception):
+                self._session.get("https://www.sofascore.com/", timeout=8)
+            self._warmed = True
 
     def request(
         self,
@@ -38,14 +53,9 @@ class SofaScoreProvider(BaseProvider):
     ) -> dict[str, Any]:
         url = f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
         try:
-            if cffi_requests is not None:
-                resp = cffi_requests.get(
-                    url,
-                    params=params,
-                    headers=SOFASCORE_HEADERS,
-                    impersonate="chrome",
-                    timeout=self.timeout_seconds,
-                )
+            if self._session is not None:
+                self._ensure_session()
+                resp = self._session.get(url, params=params, headers=SOFASCORE_HEADERS, timeout=self.timeout_seconds)
             else:
                 with httpx.Client(timeout=self.timeout_seconds) as client:
                     resp = client.get(url, params=params, headers=SOFASCORE_HEADERS)
@@ -69,23 +79,18 @@ class SofaScoreProvider(BaseProvider):
             raise ProviderError("bad_json", "استجابة غير صالحة من SofaScore.", str(exc)) from exc
 
     def fetch_live_events(self) -> dict[str, Any]:
-        """All live football matches worldwide with scores & minutes."""
         return self.request("sport/football/events/live")
 
     def fetch_scheduled_events(self, date_str: str) -> dict[str, Any]:
-        """All scheduled/finished football matches on YYYY-MM-DD."""
         return self.request(f"sport/football/scheduled-events/{date_str}")
 
     def fetch_lineups(self, event_id: str | int) -> dict[str, Any]:
-        """Official formation, coach, starters & substitutes for an event."""
         return self.request(f"event/{event_id}/lineups")
 
     def fetch_incidents(self, event_id: str | int) -> dict[str, Any]:
-        """Goals, assists, cards & substitutions for an event."""
         return self.request(f"event/{event_id}/incidents")
 
     def fetch_statistics(self, event_id: str | int) -> dict[str, Any]:
-        """Match boxscore statistics (possession, shots, corners, fouls, offsides)."""
         return self.request(f"event/{event_id}/statistics")
 
     def healthcheck(self) -> tuple[bool, str, list[dict[str, Any]]]:

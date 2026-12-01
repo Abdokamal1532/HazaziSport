@@ -60,7 +60,7 @@ def apply_sofascore_header(match: Match, ev: dict[str, Any]) -> bool:
     h_score, a_score = (ev.get("homeScore") or {}).get("current"), (ev.get("awayScore") or {}).get("current")
     dirty: list[str] = []
     if st_type == "inprogress":
-        new_st = Match.StatusChoices.HALFTIME if "half" in st_desc else Match.StatusChoices.LIVE
+        new_st = Match.StatusChoices.HALFTIME if ("halftime" in st_desc or "half-time" in st_desc or st_desc == "ht") else Match.StatusChoices.LIVE
         if match.status != new_st:
             match.status = new_st
             dirty.append("status")

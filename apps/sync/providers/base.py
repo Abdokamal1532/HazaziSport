@@ -69,7 +69,8 @@ class BaseProvider:
         url = f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
         safe_url = sanitize_url(url)
 
-        for attempt in range(1, self.max_retries + 1):
+        attempts = max(1, int(self.max_retries))
+        for attempt in range(1, attempts + 1):
             try:
                 with httpx.Client(timeout=self.timeout_seconds) as client:
                     resp = client.get(url, headers=self.build_headers(), params=params)
