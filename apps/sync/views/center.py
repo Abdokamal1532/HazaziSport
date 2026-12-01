@@ -184,8 +184,13 @@ class WipeSportsDataView(DashboardPermissionMixin, View):
     permission_required = "sync.change_syncjob"
 
     def post(self, request: HttpRequest) -> HttpResponse:
-        wipe_sports_database()
-        messages.warning(request, _("تم تفريغ جميع البيانات الرياضية من قاعدة البيانات بنجاح. يمكنك الآن الجلب من الصفر."))
+        from django.db import OperationalError
+
+        try:
+            wipe_sports_database()
+            messages.warning(request, _("تم تفريغ جميع البيانات الرياضية من قاعدة البيانات بنجاح. يمكنك الآن الجلب من الصفر."))
+        except OperationalError:
+            messages.error(request, _("قاعدة البيانات مشغولة حالياً بمهمة جلب قيد التشغيل — أعد تشغيل السيرفر أو انتظر انتهاء المهمة ثم أعد المحاولة."))
         return redirect("sync:center")
 
 

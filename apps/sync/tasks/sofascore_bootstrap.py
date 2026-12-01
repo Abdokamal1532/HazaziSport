@@ -192,7 +192,11 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
     provider, cfg = SofaScoreProvider(), params or {}
     tournaments = discover_tournaments_dynamic(provider, max_categories=int(cfg.get("max_categories", 8)))
     if not tournaments:
-        raise ProviderError("forbidden", "SofaScore حظر الطلب مؤقتاً (403) بسبب كثرة الطلبات المتتالية — انتظر 3–5 دقائق ثم أعد المحاولة (تمت إضافة فاصل 0.45 ثانية)، أو استخدم «مزامنة باقي المزوّدين» الآن.", "SofaScore 403 cooldown")
+        raise ProviderError(
+            "forbidden",
+            "SofaScore أعاد 403 (حماية challenge على الـ IP الحالي) — تم الإيقاف بدون التحويل لأي مزوّد آخر. أعد المحاولة لاحقاً بعد زوال التقييد عن الـ IP.",
+            "SofaScore 403 challenge",
+        )
     if cfg.get("max_leagues"):
         tournaments = tournaments[: int(cfg["max_leagues"])]
     total, created_all, updated_all, samples = max(1, len(tournaments)), 0, 0, []
@@ -226,8 +230,7 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
         standings_raw: dict[str, Any] = {}
         with suppress(ProviderError):
             standings_raw = provider.fetch_standings(tid, sid)
-        rows = ((standings_raw.get("standings") or [{}])[0]).get("rows") or []
-        lg_players = 0
+        rows, lg_players = ((standings_raw.get("standings") or [{}])[0]).get("rows") or [], 0
         for row in rows:
             tm_raw = row.get("team") or {}
             if not tm_raw.get("id"):
@@ -235,10 +238,7 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
             with transaction.atomic():
                 team, is_new_t = _upsert_team_full(provider, int(tm_raw["id"]), tm_raw, country)
                 created_all, updated_all = (created_all + 1, updated_all) if is_new_t else (created_all, updated_all + 1)
-                Standing.objects.update_or_create(
-                    season=season, team=team,
-                    defaults={"rank": int(row.get("position") or 1), "played": int(row.get("matches") or 0), "won": int(row.get("wins") or 0), "drawn": int(row.get("draws") or 0), "lost": int(row.get("losses") or 0), "goals_for": int(row.get("scoresFor") or 0), "goals_against": int(row.get("scoresAgainst") or 0), "goal_diff": int(row.get("scoresFor") or 0) - int(row.get("scoresAgainst") or 0), "points": int(row.get("points") or 0), "source": Standing.SourceChoices.SOFASCORE},
-                )
+                Standing.objects.update_or_create(season=season, team=team, defaults={"rank": int(row.get("position") or 1), "played": int(row.get("matches") or 0), "won": int(row.get("wins") or 0), "drawn": int(row.get("draws") or 0), "lost": int(row.get("losses") or 0), "goals_for": int(row.get("scoresFor") or 0), "goals_against": int(row.get("scoresAgainst") or 0), "goal_diff": int(row.get("scoresFor") or 0) - int(row.get("scoresAgainst") or 0), "points": int(row.get("points") or 0), "source": Standing.SourceChoices.SOFASCORE})
                 c_p, u_p = _sync_team_squad_sofascore(provider, team)
                 created_all, updated_all, lg_players = created_all + c_p, updated_all + u_p, lg_players + c_p + u_p
         c_ev, u_ev = ingest_season_events(provider, league, season, sid, include_next=True, max_pages=15)
