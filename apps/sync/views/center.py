@@ -21,6 +21,7 @@ from apps.sync.quota import get_usage
 from apps.sync.scheduler import start_job_async, test_provider_connection
 from apps.sync.services.sync_service import (
     bulk_resolve_pending_mappings,
+    cleanup_stale_running_runs,
     resolve_pending_mapping,
     toggle_provider_kill_switch,
     toggle_sync_job,
@@ -45,6 +46,7 @@ class SyncCenterView(DashboardPermissionMixin, TemplateView):
     permission_required = "sync.view_syncjob"
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        cleanup_stale_running_runs()
         ctx = super().get_context_data(**kwargs)
         ctx["tab"] = self.request.GET.get("tab", "providers")
         ctx["db_stats"] = _db_stats()
@@ -95,6 +97,7 @@ class RunProgressPartialView(DashboardPermissionMixin, DetailView):
     permission_required = "sync.view_syncjob"
 
     def get_queryset(self):
+        cleanup_stale_running_runs()
         return SyncRun.objects.select_related("job")
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:

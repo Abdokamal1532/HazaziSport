@@ -11,6 +11,8 @@ from apps.sync.models import ProviderConfig, ProviderCoverage, SyncJob, SyncRun
 from apps.sync.providers import PROVIDER_REGISTRY, ProviderError
 from apps.sync.tasks import TASK_REGISTRY
 
+ACTIVE_RUN_IDS: set[int] = set()
+
 
 def test_provider_connection(provider_key: str) -> tuple[bool, str]:
     """Run provider healthcheck and persist Sportmonks plan coverage if discovered."""
@@ -223,6 +225,8 @@ def start_job_async(job: SyncJob) -> SyncRun:
     if not should_run:
         return run
 
+    ACTIVE_RUN_IDS.add(run.pk)
+
     def _worker() -> None:
         close_old_connections()
         try:
@@ -230,6 +234,7 @@ def start_job_async(job: SyncJob) -> SyncRun:
             fresh_run = SyncRun.objects.get(pk=run.pk)
             _run_job_into_run(fresh_job, fresh_run, dry_run=False)
         finally:
+            ACTIVE_RUN_IDS.discard(run.pk)
             close_old_connections()
 
     thread = threading.Thread(target=_worker, name=f"sync-run-{run.pk}", daemon=True)

@@ -133,3 +133,42 @@ def wipe_sports_database() -> dict[str, int]:
     PendingMapping.objects.all().delete()
     SyncRun.objects.all().delete()
     return counts
+
+
+def cleanup_stale_running_runs() -> int:
+    """Auto-close any RUNNING SyncRun whose background worker thread is no longer alive."""
+    import os
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from apps.sync.models import SyncRun
+    from apps.sync.scheduler import ACTIVE_RUN_IDS
+
+    qs = SyncRun.objects.filter(status=SyncRun.StatusChoices.RUNNING).exclude(pk__in=ACTIVE_RUN_IDS)
+    if not os.environ.get("VERCEL"):
+        qs = qs.filter(started_at__lte=timezone.now() - timedelta(seconds=15))
+
+    closed = 0
+    now = timezone.now()
+    reason = (
+        "توقّفت المهمة تلقائياً لأن خيط التشغيل الخلفي لم يعد نشطاً "
+        "(بسبب إعادة تشغيل الخادم أو بيئة Vercel Serverless). "
+        "تم حفظ كل ما تم جلبه حتى لحظة التوقف ويمكنك استكمال التشغيل محلياً من حيث توقفت."
+    )
+    for run in qs:
+        payload = dict(run.summary_payload or {})
+        logs = list(payload.get("logs") or [])
+        logs.append(f"[{now.strftime('%H:%M:%S')}] ⚠ {reason}")
+        payload["logs"] = logs[-50:]
+        payload["warning"] = reason
+        run.status = SyncRun.StatusChoices.FAILED
+        run.finished_at = now
+        run.current_step = "توقّفت المهمة (خيط التشغيل غير نشط)"
+        if not run.error_text:
+            run.error_text = reason
+        run.summary_payload = payload
+        run.save(update_fields=["status", "finished_at", "current_step", "error_text", "summary_payload"])
+        closed += 1
+    return closed
+
