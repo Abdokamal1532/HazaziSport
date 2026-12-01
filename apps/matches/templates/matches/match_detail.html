@@ -50,7 +50,7 @@
   </div>
 
   <div class="match-meta-strip">
-    <span>📅 <strong class="num">{{ match.kickoff_at|date:"Y-m-d H:i" }} UTC</strong></span>
+    <span>📅 <strong class="num">{{ match.kickoff_at|jordan_time }} ({% trans "توقيت الأردن" %})</strong> · <span class="num" style="color:var(--muted)">{{ match.kickoff_at|date:"H:i" }} UTC</span></span>
     <span>🏟️ <strong>{{ match.venue|default:"—" }}</strong></span>
     <span>⚖️ <strong>{{ match.referee|default:"—" }}</strong></span>
   </div>
@@ -160,7 +160,7 @@
               <strong>{{ ch.team }}</strong> — {{ ch.get_field_display }}:
               <span style="color:var(--danger)">{{ ch.old_value }}</span> ← <span style="color:var(--success)">{{ ch.new_value }}</span>
             </div>
-            <span class="num" style="font-size:11px;color:var(--muted)">{{ ch.detected_at|date:"H:i" }} UTC</span>
+            <span class="num" style="font-size:11px;color:var(--muted)">{{ ch.detected_at|jordan_time:"%H:%M" }} الأردن · {{ ch.detected_at|date:"H:i" }} UTC</span>
           </div>
         {% endfor %}
       </div>

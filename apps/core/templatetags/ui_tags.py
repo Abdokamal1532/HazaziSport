@@ -1,11 +1,13 @@
 """Template tags for SVG icons, URL query preservation, and pitch grid CSS vars."""
 
+from datetime import timedelta, timezone
 from typing import Any
 
 from django import template
 from django.utils.safestring import mark_safe
 
 register = template.Library()
+JORDAN_TZ = timezone(timedelta(hours=3))
 
 ICON_PATHS: dict[str, str] = {
     "layout-dashboard": '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -81,3 +83,11 @@ def tsdb_img(url: str, size: str = "small") -> str:
     ):
         return f"{text.rstrip('/')}/{size}"
     return text
+
+
+@register.filter
+def jordan_time(value: Any, fmt: str = "%Y-%m-%d %H:%M") -> str:
+    """Convert an aware datetime to Jordan time (UTC+3 / Asia/Amman)."""
+    if not value or not hasattr(value, "astimezone"):
+        return "—"
+    return value.astimezone(JORDAN_TZ).strftime(fmt)

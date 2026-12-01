@@ -1,5 +1,5 @@
 {% extends "layouts/dashboard.html" %}
-{% load static i18n %}
+{% load static i18n ui_tags %}
 
 {% block title %}{% trans "اختر مباراة — تفاصيل المباراة | هزازي سبورت" %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/matches.css' %}">{% endblock %}
@@ -34,7 +34,7 @@
         <span class="score-num" style="font-size:20px;color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }} : {{ m.away_score }}{% else %}VS{% endif %}</span>
         <span>{{ m.away_team }}</span>
       </div>
-      <div class="num" style="font-size:11px;color:var(--muted)">{{ m.kickoff_at|date:"Y-m-d H:i" }} UTC · 🏟️ {{ m.venue|default:"—" }}</div>
+      <div class="num" style="font-size:11px;color:var(--muted)">{{ m.kickoff_at|jordan_time }} الأردن · {{ m.kickoff_at|date:"H:i" }} UTC · 🏟️ {{ m.venue|default:"—" }}</div>
     </a>
   {% empty %}
     {% include "components/empty_state.html" with icon_name="trophy" title="لا توجد مباريات متاحة حالياً" %}

@@ -74,7 +74,7 @@
             <span>{{ m.away_team }}</span>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)">
-            <span class="num">{{ m.kickoff_at|date:"Y-m-d H:i" }} UTC</span>
+            <span class="num">{{ m.kickoff_at|jordan_time }} الأردن · {{ m.kickoff_at|date:"H:i" }} UTC</span>
             <a href="{% url 'matches:detail' m.pk %}" class="btn btn-secondary btn-sm">{% trans "التفاصيل" %}</a>
           </div>
         </article>
@@ -89,7 +89,7 @@
           {% for m in group.list %}
             <a href="{% url 'matches:detail' m.pk %}" style="padding:10px;border-radius:10px;background:var(--surface-2);display:flex;justify-content:space-between;font-size:13px;font-weight:700">
               <span>{{ m.home_team }} × {{ m.away_team }}</span>
-              <span class="score-num" style="color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }}-{{ m.away_score }}{% else %}{{ m.kickoff_at|date:"H:i" }}{% endif %}</span>
+              <span class="score-num" style="color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }}-{{ m.away_score }}{% else %}{{ m.kickoff_at|jordan_time:"%H:%M" }} الأردن{% endif %}</span>
             </a>
           {% endfor %}
         </div>
@@ -115,7 +115,7 @@
               <th style="width:40px">#</th>
               <th>{% trans "الدوري" %}</th>
               <th>{% trans "المباراة والنتيجة" %}</th>
-              <th>{% trans "الموعد (UTC)" %}</th>
+              <th>{% trans "الموعد (الأردن / UTC)" %}</th>
               <th>{% trans "الحالة" %}</th>
               <th>{% trans "المصدر" %}</th>
               <th>{% trans "الإجراءات" %}</th>
@@ -135,7 +135,10 @@
                     {% include "components/team_crest.html" with team=m.away_team %}
                   </a>
                 </td>
-                <td data-label="{% trans 'الموعد' %}" class="num" style="font-size:12px">{{ m.kickoff_at|date:"Y-m-d H:i" }}</td>
+                <td data-label="{% trans 'الموعد' %}" class="num" style="font-size:12px">
+              <div><strong>{{ m.kickoff_at|jordan_time }}</strong> <span style="font-size:10px;color:var(--primary)">الأردن</span></div>
+              <div style="font-size:11px;color:var(--muted)">{{ m.kickoff_at|date:"H:i" }} UTC</div>
+            </td>
                 <td data-label="{% trans 'الحالة' %}">
                   <span class="badge {% if m.is_live_now %}badge-live{% elif m.status == 'scheduled' %}badge-upcoming{% elif m.status == 'postponed' %}badge-postponed{% elif m.status == 'cancelled' %}badge-cancelled{% else %}badge-finished{% endif %}">
                     {% if m.is_live_now %}<span class="live-dot"></span> {{ m.minute|default:45 }}' {% endif %}{{ m.get_status_display }}
