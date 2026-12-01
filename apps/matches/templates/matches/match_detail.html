@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block content %}
-<section class="match-hero-card">
+<section class="match-hero-card" {% if match.is_live_now %}data-live-match-refresh="{% url 'matches:live_refresh' match.pk %}"{% endif %}>
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a href="{% url 'leagues:standings' match.league.pk %}" class="badge badge-teal">{{ match.league }} · {{ match.round|default:"—" }}</a>
@@ -21,7 +21,11 @@
         </form>
       {% endif %}
     </div>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <form method="post" action="{% url 'matches:live_refresh' match.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-sm">🔄 {% trans "تحديث حي الآن" %}</button>
+      </form>
       <a href="{% url 'matches:edit' match.pk %}" class="btn btn-secondary btn-sm">{% ui_icon "edit-3" 15 %} {% trans "تعديل" %}</a>
     </div>
   </div>

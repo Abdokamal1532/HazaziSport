@@ -112,6 +112,9 @@ def _run_pipeline(
 
 
 def run_fast_matches_sync(params: dict[str, Any] | None = None, on_progress: Progress = None) -> dict[str, Any]:
+    from apps.sync.services.live_pulse import close_stale_live_matches
+
+    close_stale_live_matches()
     return _run_pipeline("المهمة السريعة (المباريات والترتيب)", FAST_MATCHES_PIPELINE, on_progress)
 
 

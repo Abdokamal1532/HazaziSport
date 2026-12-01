@@ -1,5 +1,9 @@
 from typing import Any
 
+from django.contrib import messages
+from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import redirect
+from django.views import View
 from django.views.generic import DetailView, ListView
 
 from apps.core.mixins import DashboardPermissionMixin
@@ -11,6 +15,7 @@ from apps.matches.selectors.match_detail import (
     get_match_header,
 )
 from apps.matches.selectors.match_list import filter_matches
+from apps.sync.services.live_pulse import refresh_single_match_live
 
 
 class MatchSelectView(DashboardPermissionMixin, ListView):
@@ -48,3 +53,26 @@ class MatchDetailView(DashboardPermissionMixin, DetailView):
         elif tab == "events":
             ctx["events"] = get_events(match)
         return ctx
+
+
+class MatchLiveRefreshView(DashboardPermissionMixin, View):
+    """Refresh live score, goals, substitutions, lineups & stats for one match on demand or every 60s."""
+
+    permission_required = "matches.view_match"
+
+    def get(self, request: HttpRequest, pk: int) -> HttpResponse:
+        match = get_match_header(pk)
+        res = refresh_single_match_live(match)
+        return JsonResponse({"ok": True, **res})
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        match = get_match_header(pk)
+        res = refresh_single_match_live(match)
+        if any(res.values()):
+            messages.success(
+                request,
+                f"تم تحديث المباراة حيّاً ✔ (التشكيلة: {res['lineups']} · الأحداث/الأهداف: {res['events']} · الإحصائيات: {res['stats']})",
+            )
+        else:
+            messages.info(request, "لا تتوفر تحديثات جديدة من المزوّد لهذه المباراة حالياً.")
+        return redirect(request.META.get("HTTP_REFERER") or f"/dashboard/match-details/{pk}/")
