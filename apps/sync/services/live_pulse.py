@@ -50,7 +50,7 @@ def refresh_single_match_live(match: Match) -> dict[str, int]:
         espn.max_retries = 0
         espn.timeout_seconds = 6.0
         try:
-            raw = espn.fetch_event_summary(match.league.espn_id, match.espn_id)
+            raw = espn.fetch_summary(match.league.espn_id, match.espn_id)
         except ProviderError:
             raw = {}
         if raw:
@@ -67,10 +67,10 @@ def refresh_single_match_live(match: Match) -> dict[str, int]:
             af.max_retries = 0
             af.timeout_seconds = 6.0
             try:
-                ev_raw = af.fetch_fixture_events(match.api_football_id)
+                ev_raw = af.fetch_events(match.api_football_id)
                 res["events"] = apply_events_with_subst(match, ev_raw.get("response") or [])
                 if not match.has_lineups:
-                    lu_raw = af.fetch_fixture_lineups(match.api_football_id)
+                    lu_raw = af.fetch_lineups(match.api_football_id)
                     res["lineups"] = apply_lineups(match, lu_raw.get("response") or [])
             except (ProviderError, QuotaExceededError):
                 pass
