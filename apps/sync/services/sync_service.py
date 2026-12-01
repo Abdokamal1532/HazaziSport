@@ -135,36 +135,42 @@ def wipe_sports_database() -> dict[str, int]:
     return counts
 
 
-def cleanup_stale_running_runs() -> int:
-    """Auto-close any RUNNING SyncRun whose background worker thread is no longer alive."""
-    import os
-    from datetime import timedelta
+def cleanup_stale_running_runs(stale_minutes: int = 10) -> int:
+    """Auto-close a RUNNING SyncRun ONLY if its worker is not active AND had no heartbeat for stale_minutes."""
+    from datetime import datetime, timedelta
 
     from django.utils import timezone
 
     from apps.sync.models import SyncRun
     from apps.sync.scheduler import ACTIVE_RUN_IDS
 
+    now = timezone.now()
+    cutoff = now - timedelta(minutes=stale_minutes)
     qs = SyncRun.objects.filter(status=SyncRun.StatusChoices.RUNNING).exclude(pk__in=ACTIVE_RUN_IDS)
-    if not os.environ.get("VERCEL"):
-        qs = qs.filter(started_at__lte=timezone.now() - timedelta(seconds=15))
 
     closed = 0
-    now = timezone.now()
     reason = (
-        "توقّفت المهمة تلقائياً لأن خيط التشغيل الخلفي لم يعد نشطاً "
-        "(بسبب إعادة تشغيل الخادم أو بيئة Vercel Serverless). "
-        "تم حفظ كل ما تم جلبه حتى لحظة التوقف ويمكنك استكمال التشغيل محلياً من حيث توقفت."
+        f"توقّفت المهمة تلقائياً بعد مرور {stale_minutes} دقائق بدون أي تقدم جديد "
+        "(بسبب إعادة تشغيل الخادم أو انقطاع التشغيل). تم حفظ كل ما تم جلبه ويمكنك استكمال التشغيل."
     )
     for run in qs:
         payload = dict(run.summary_payload or {})
+        last_beat = run.started_at
+        raw_beat = payload.get("heartbeat_ts")
+        if raw_beat:
+            try:
+                last_beat = datetime.fromisoformat(str(raw_beat))
+            except ValueError:
+                pass
+        if last_beat > cutoff:
+            continue
         logs = list(payload.get("logs") or [])
         logs.append(f"[{now.strftime('%H:%M:%S')}] ⚠ {reason}")
         payload["logs"] = logs[-50:]
         payload["warning"] = reason
         run.status = SyncRun.StatusChoices.FAILED
         run.finished_at = now
-        run.current_step = "توقّفت المهمة (خيط التشغيل غير نشط)"
+        run.current_step = "توقّفت المهمة (انقطاع التقدم)"
         if not run.error_text:
             run.error_text = reason
         run.summary_payload = payload

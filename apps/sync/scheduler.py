@@ -72,6 +72,7 @@ def _run_job_into_run(job: SyncJob, run: SyncRun, dry_run: bool = False) -> Sync
             "current_step": step[:195],
             "summary_payload": {
                 "description": step,
+                "heartbeat_ts": timezone.now().isoformat(),
                 "logs": logs[-40:],
                 "samples": [],
             },
