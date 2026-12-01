@@ -107,7 +107,12 @@ SPORTS_PROVIDERS = {
     "thesportsdb": {"api_key": env("THESPORTSDB_API_KEY", default="123")},
     "football_data": {"api_key": env("FOOTBALL_DATA_TOKEN", default="")},
     "espn": {"api_key": ""},
-    "api_football": {"api_key": env("API_FOOTBALL_KEY", default="")},
+    "api_football": {
+        "api_key": env("API_FOOTBALL_KEY", default=""),
+        "api_keys": env.list("API_FOOTBALL_KEYS", default=[]),
+    },
+    "sofascore": {"api_key": ""},
+    "livescore": {"api_key": ""},
     "sportmonks": {
         "api_key": env("SPORTMONKS_API_TOKEN", default=""),
         "rate_limit_per_hour": env("SPORTMONKS_RATE_LIMIT_PER_HOUR"),
