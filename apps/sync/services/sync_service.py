@@ -137,6 +137,7 @@ def wipe_sports_database() -> dict[str, int]:
 
 def cleanup_stale_running_runs(stale_minutes: int = 10) -> int:
     """Auto-close a RUNNING SyncRun ONLY if its worker is not active AND had no heartbeat for stale_minutes."""
+    from contextlib import suppress
     from datetime import datetime, timedelta
 
     from django.utils import timezone
@@ -158,10 +159,8 @@ def cleanup_stale_running_runs(stale_minutes: int = 10) -> int:
         last_beat = run.started_at
         raw_beat = payload.get("heartbeat_ts")
         if raw_beat:
-            try:
+            with suppress(ValueError):
                 last_beat = datetime.fromisoformat(str(raw_beat))
-            except ValueError:
-                pass
         if last_beat > cutoff:
             continue
         logs = list(payload.get("logs") or [])
