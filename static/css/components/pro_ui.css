@@ -1,0 +1,452 @@
+/* ==========================================================================
+   Hazazi Sport — Pro UI System: Animations, Search Bar, Monograms,
+   Professional Pagination & Sectioned Edit Forms
+   ========================================================================== */
+
+@keyframes proFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes proShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.pro-anim {
+  animation: proFadeUp 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pro-stagger > * {
+  animation: proFadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pro-stagger > *:nth-child(2) { animation-delay: 35ms; }
+.pro-stagger > *:nth-child(3) { animation-delay: 70ms; }
+.pro-stagger > *:nth-child(4) { animation-delay: 105ms; }
+.pro-stagger > *:nth-child(5) { animation-delay: 140ms; }
+.pro-stagger > *:nth-child(6) { animation-delay: 175ms; }
+.pro-stagger > *:nth-child(n+7) { animation-delay: 200ms; }
+
+/* ---- Enhanced Search & Filter Toolbar ---- */
+.pro-filter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.pro-filter-card:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 8px 28px rgba(25, 211, 197, 0.1);
+}
+
+.pro-search-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pro-search-box {
+  position: relative;
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+}
+
+.pro-search-box .pro-search-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  color: var(--muted);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.pro-search-box .input {
+  width: 100%;
+  padding-inline-start: 42px;
+  padding-inline-end: 14px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  transition: all 180ms ease;
+}
+
+.pro-search-box .input:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.pro-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+
+.pro-filter-grid .select {
+  min-height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---- Fast Zero-Image Monogram Badges (No Slow Image Loading!) ---- */
+.pro-mono {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--mono-c, #0EA5E9), rgba(15, 23, 42, 0.85));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.pro-mono.lg {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.pro-mono.round {
+  border-radius: 50%;
+}
+
+/* ---- Interactive List Cards & Rows ---- */
+.pro-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.pro-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+}
+
+.data-table tbody tr {
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.data-table tbody tr:hover {
+  background: var(--primary-soft);
+}
+
+/* ---- Professional Pagination Bar ---- */
+.pro-pagination {
+  margin-top: 18px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.pro-page-info {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pro-per-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pro-per-page select {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pro-page-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pro-page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.pro-page-btn:hover:not(:disabled):not(.active) {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.pro-page-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #061320;
+  box-shadow: 0 4px 12px rgba(25, 211, 197, 0.3);
+}
+
+.pro-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pro-page-ellipsis {
+  padding: 0 4px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.pro-jump-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 6px;
+}
+
+.pro-jump-form input {
+  width: 62px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ---- Professional Edit Forms ---- */
+.pro-form-card {
+  max-width: 960px;
+  margin-inline: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  animation: proFadeUp 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pro-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.pro-form-grid .form-group.full {
+  grid-column: 1 / -1;
+}
+
+.pro-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.pro-alert-errors {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 77, 94, 0.12);
+  border: 1px solid rgba(255, 77, 94, 0.4);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---- Collapsible Sidebar Accordion (البطولات والمسابقات) ---- */
+.nav-accordion {
+  margin-top: 2px;
+}
+
+.nav-accordion-trigger {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.nav-accordion-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.nav-accordion-arrow {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  color: var(--muted);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, color 160ms ease;
+}
+
+.nav-accordion[open] .nav-accordion-arrow {
+  transform: rotate(180deg);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.nav-accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  margin-inline-start: 18px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--border);
+  animation: proFadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nav-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all 160ms ease;
+}
+
+.nav-sub-item:hover {
+  color: var(--text);
+  background: var(--surface-2);
+  transform: translateX(-2px);
+}
+
+.nav-sub-item.active {
+  color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 800;
+}
+
+.nav-sub-emoji {
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ---- Interactive Visual Ad Placement Wireframe (Mouse-Click Picker) ---- */
+.ad-wireframe {
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ad-wireframe-middle {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 10px;
+}
+
+.ad-slot-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 2px dashed var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ad-slot-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-2px);
+}
+
+.ad-slot-btn.selected {
+  border-style: solid;
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(25, 211, 197, 0.22);
+}
+
+.ad-slot-dim {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-score);
+}
+
+@media (max-width: 720px) {
+  .ad-wireframe-middle {
+    grid-template-columns: 1fr;
+  }
+}

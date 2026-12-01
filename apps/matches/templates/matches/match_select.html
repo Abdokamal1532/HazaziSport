@@ -6,32 +6,47 @@
 {% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% trans "تفاصيل المباراة" %}</span>{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header pro-anim">
   <div>
     <h1 class="page-title">{% trans "اختر مباراة لعرض تفاصيلها" %}</h1>
     <p class="page-subtitle">{% trans "ابحث أو اختر من المباريات المباشرة والقادمة لفتح التشكيلة والملعب والأحداث وتغييرات الخطة." %}</p>
   </div>
 </div>
 
-<section class="card" style="padding:var(--sp-4)">
-  <form method="get" style="display:flex;gap:10px">
-    <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم الفريق أو الدوري...' %}">
-    <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+<section class="pro-filter-card pro-anim">
+  <form method="get" style="display:flex;flex-direction:column;gap:10px">
+    {% if request.GET.per_page %}<input type="hidden" name="per_page" value="{{ request.GET.per_page }}">{% endif %}
+    <div class="pro-search-row">
+      <div class="pro-search-box">
+        <span class="pro-search-icon">{% ui_icon "search" 17 %}</span>
+        <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم الفريق (عربي / إنجليزي) أو البطولة...' %}">
+      </div>
+      <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+      {% if request.GET.q or request.GET.status %}
+        <a href="{% url 'matches:detail_select' %}" class="btn btn-secondary">✕ {% trans "مسح" %}</a>
+      {% endif %}
+    </div>
+    <div class="date-pills-bar">
+      <a href="?{% query_transform status='' page='' %}" class="date-pill {% if not request.GET.status %}active{% endif %}">{% trans "الكل" %}</a>
+      <a href="?{% query_transform status='live' page='' %}" class="date-pill {% if request.GET.status == 'live' %}active{% endif %}" style="border-color:rgba(255,77,94,0.45)">🔴 {% trans "مباشر الآن" %}</a>
+      <a href="?{% query_transform status='scheduled' page='' %}" class="date-pill {% if request.GET.status == 'scheduled' %}active{% endif %}">{% trans "قادمة" %}</a>
+      <a href="?{% query_transform status='finished' page='' %}" class="date-pill {% if request.GET.status == 'finished' %}active{% endif %}">{% trans "انتهت" %}</a>
+    </div>
   </form>
 </section>
 
-<section class="matches-cards-grid">
+<section class="matches-cards-grid pro-stagger">
   {% for m in matches %}
-    <a href="{% url 'matches:detail' m.pk %}" class="card card-hover" style="padding:var(--sp-4);display:flex;flex-direction:column;gap:12px;{% if m.is_live_now %}border-color:rgba(255,77,94,0.5){% endif %}">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;color:var(--muted)">{{ m.league }}</span>
+    <a href="{% url 'matches:detail' m.pk %}" class="pro-card" style="text-decoration:none;color:inherit;{% if m.is_live_now %}border-color:rgba(255,77,94,0.5){% endif %}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span style="font-size:12px;color:var(--muted);font-weight:700">{{ m.league }}</span>
         <span class="badge {% if m.is_live_now %}badge-live{% else %}badge-upcoming{% endif %}">
-          {% if m.is_live_now %}<span class="live-dot"></span> {{ m.minute|default:45 }}' {% endif %}{{ m.get_status_display }}
+          {% if m.is_live_now %}<span class="live-dot"></span> {% endif %}{{ m.clock_badge_text }}
         </span>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800">
         <span>{{ m.home_team }}</span>
-        <span class="score-num" style="font-size:20px;color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }} : {{ m.away_score }}{% else %}VS{% endif %}</span>
+        <span class="match-score-pill" style="color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }} : {{ m.away_score }}{% else %}VS{% endif %}</span>
         <span>{{ m.away_team }}</span>
       </div>
       <div class="num" style="font-size:11px;color:var(--muted)">{{ m.kickoff_at|jordan_time }} الأردن · {{ m.kickoff_at|date:"H:i" }} UTC · 🏟️ {{ m.venue|default:"—" }}</div>

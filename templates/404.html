@@ -1,0 +1,14 @@
+{% extends "portal/base_portal.html" %}
+{% block title %}الصفحة غير موجودة (404) — هزازي سبورت{% endblock %}
+{% block portal_content %}
+<section class="pt-hero-card" style="max-width:620px;margin:24px auto">
+  <div style="font-size:54px;font-weight:900;color:var(--pt-primary)">404</div>
+  <h1 class="pt-hero-title">عذراً، هذه الصفحة غير موجودة</h1>
+  <p class="pt-muted" style="margin:0 0 20px">ربما تم نقل الرابط أو حذفه — يمكنك العودة لمتابعة المباريات الحية والأخبار الآن.</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <a href="{% url 'portal:home' %}" class="pt-btn-primary">🏠 الصفحة الرئيسية</a>
+    <a href="{% url 'portal:matches' %}" class="pt-admin-pill">⚽ المباريات الحية</a>
+    <a href="{% url 'portal:news_list' %}" class="pt-admin-pill">📰 الأخبار</a>
+  </div>
+</section>
+{% endblock %}

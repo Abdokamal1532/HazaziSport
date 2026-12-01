@@ -8,15 +8,16 @@
 {% endblock %}
 
 {% block content %}
-<section class="card" style="background:linear-gradient(135deg, {{ team.primary_color }}33, var(--surface));display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+<section class="card pro-anim" style="background:linear-gradient(135deg, {{ team.primary_color }}28, var(--surface));display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-    {% include "components/team_crest.html" with team=team size="lg" %}
+    <span class="pro-mono lg" style="--mono-c:{{ team.primary_color|default:'#0EA5E9' }};width:56px;height:56px;font-size:18px">{{ team.short_name|default:team.name|slice:":3"|upper }}</span>
     <div>
       <h1 class="page-title">{{ team.name_ar|default:team.name }}</h1>
-      <p class="page-subtitle">{{ team.name }} · {{ team.country|default:"—" }} · {% trans "المدرب:" %} {{ team.coach_name|default:"—" }}</p>
+      <p class="page-subtitle">{{ team.name }} · {{ team.country|default:"—" }} · {% trans "المدرب:" %} {{ team.coach_name_ar|default:team.coach_name|default:"—" }}</p>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
         <span class="badge badge-teal">{{ team.get_source_display }}</span>
-        <span class="badge badge-upcoming num">👥 {{ players|length }} {% trans "لاعب" %}</span>
+        <span class="badge badge-upcoming num">👥 {{ players_total }} {% trans "لاعب" %}</span>
+        <span class="badge badge-finished num">⚽ {{ matches_total }} {% trans "مباراة" %}</span>
         {% if team.is_manual %}<span class="badge badge-gold">🔒 {% trans "معدّل يدوياً" %}</span>{% endif %}
       </div>
     </div>
@@ -24,59 +25,129 @@
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <form method="post" action="{% url 'teams:enrich' team.pk %}">
       {% csrf_token %}
-      <button type="submit" class="btn btn-secondary btn-sm">⚡ {% trans "تحديث سريع للبيانات والصور (2–4 ثوانٍ)" %}</button>
-    </form>
-    <form method="post" action="{% url 'teams:enrich' team.pk %}" onsubmit="return confirm('سيتم جلب صور اللاعبين الناقصين فقط من TheSportsDB (~2 ثانية لكل لاعب ناقص، حوالي دقيقة واحدة). هل تريد المتابعة؟');">
-      {% csrf_token %}
-      <input type="hidden" name="force_tsdb_players" value="1">
-      <button type="submit" class="btn btn-ghost btn-sm" style="border:1px solid var(--border-subtle)">🖼️ {% trans "جلب الصور الناقصة من TheSportsDB (~1 دقيقة)" %}</button>
+      <button type="submit" class="btn btn-secondary btn-sm">🔄 {% trans "تحديث بيانات النادي من SofaScore" %}</button>
     </form>
     <a href="{% url 'teams:edit' team.pk %}" class="btn btn-primary btn-sm">{% ui_icon "edit-3" 15 %} {% trans "تعديل الفريق" %}</a>
   </div>
 </section>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-6)">
-  <section class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div class="card-header"><h3 class="card-title">{% trans "الملعب والمعلومات والقميص" %}</h3></div>
-    <p style="font-size:14px">🏟️ <strong>{{ team.venue.name|default:"—" }}</strong> ({% trans "السعة:" %} <span class="num">{{ team.venue.capacity|default:"—" }}</span>)</p>
-    <p style="font-size:13px;color:var(--muted)">{% trans "سنة التأسيس:" %} <strong class="num">{{ team.founded|default:"—" }}</strong>{% if team.club_colors %} · {% trans "الألوان:" %} <strong>{{ team.club_colors }}</strong>{% endif %}</p>
-    {% if team.website %}<p style="font-size:13px">🌐 <a href="{{ team.website }}" target="_blank" rel="noopener">{{ team.website }}</a></p>{% endif %}
-    {% if team.jersey_url or team.venue.thumb_url %}
-      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">
-        {% if team.jersey_url %}
-          <img src="{{ team.jersey_url|tsdb_img:'small' }}" alt="Jersey" loading="lazy" style="height:105px;object-fit:contain;background:var(--surface-2);border-radius:12px;padding:6px">
-        {% endif %}
-        {% if team.venue.thumb_url %}
-          <img src="{{ team.venue.thumb_url|tsdb_img:'small' }}" alt="{{ team.venue.name }}" loading="lazy" style="height:105px;object-fit:cover;border-radius:12px">
-        {% endif %}
+<nav class="tabs-nav">
+  <a href="?tab=players" class="tab-btn {% if tab == 'players' %}active{% endif %}">👥 {% trans "1. قائمة اللاعبين" %} ({{ players_total }})</a>
+  <a href="?tab=matches" class="tab-btn {% if tab == 'matches' %}active{% endif %}">⚽ {% trans "2. المباريات القديمة والجديدة" %} ({{ matches_total }})</a>
+  <a href="?tab=info" class="tab-btn {% if tab == 'info' %}active{% endif %}">🏟️ {% trans "3. الملعب والترتيب" %}</a>
+</nav>
+
+{% if tab == 'matches' %}
+  <section class="pro-filter-card pro-anim" style="margin-bottom:var(--sp-4)">
+    <form method="get" style="display:flex;flex-direction:column;gap:10px">
+      <input type="hidden" name="tab" value="matches">
+      <div class="pro-search-row">
+        <div class="pro-search-box">
+          <span class="pro-search-icon">{% ui_icon "search" 17 %}</span>
+          <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم الخصم أو البطولة في جميع مباريات النادي...' %}">
+        </div>
+        <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+        {% if request.GET.q or request.GET.status %}<a href="?tab=matches" class="btn btn-secondary">✕ {% trans "مسح" %}</a>{% endif %}
       </div>
-    {% endif %}
-    {% if team.description %}
-      <p style="font-size:12px;line-height:1.7;color:var(--text-2)">{{ team.description|truncatewords:60 }}</p>
-    {% endif %}
+      <div class="date-pills-bar">
+        <a href="?tab=matches" class="date-pill {% if not request.GET.status %}active{% endif %}">{% trans "الكل" %}</a>
+        <a href="?tab=matches&status=live" class="date-pill {% if request.GET.status == 'live' %}active{% endif %}">🔴 {% trans "مباشر" %}</a>
+        <a href="?tab=matches&status=scheduled" class="date-pill {% if request.GET.status == 'scheduled' %}active{% endif %}">{% trans "المباريات القادمة" %}</a>
+        <a href="?tab=matches&status=finished" class="date-pill {% if request.GET.status == 'finished' %}active{% endif %}">{% trans "المباريات السابقة" %}</a>
+      </div>
+    </form>
   </section>
 
-  <section class="card">
-    <div class="card-header">
-      <h3 class="card-title">{% trans "قائمة اللاعبين" %} ({{ players|length }})</h3>
-    </div>
-    {% if players %}
-      <div style="display:flex;flex-direction:column;gap:8px;max-height:480px;overflow-y:auto">
-        {% for p in players %}
-          <a href="{% url 'players:detail' p.pk %}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:var(--surface-2);text-decoration:none;color:inherit">
-            <span style="display:inline-flex;align-items:center;gap:10px">
-              {% if p.avatar_url %}
-                <img src="{{ p.avatar_url|tsdb_img:'tiny' }}" alt="{{ p }}" loading="lazy" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid var(--primary)">
-              {% endif %}
-              <span><strong class="num" style="color:var(--primary)">#{{ p.shirt_number|default:"-" }}</strong> {{ p }}</span>
-            </span>
-            <span class="badge badge-finished num">{{ p.position_detail|default:p.position }}</span>
-          </a>
-        {% endfor %}
+  {% if matches %}
+    <section class="pro-stagger" style="display:flex;flex-direction:column;gap:10px">
+      {% for m in matches %}
+        <a href="{% url 'matches:detail' m.pk %}" class="pro-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;text-decoration:none;color:inherit;padding:12px 16px">
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:170px">
+            <strong class="num" style="font-size:13px;color:var(--primary)">📅 {{ m.kickoff_at|jordan_time }} {% trans "الأردن" %}</strong>
+            <span class="num" style="font-size:11px;color:var(--muted)">{{ m.kickoff_at|date:"Y-m-d H:i" }} UTC · {{ m.league }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-weight:800">
+            <span>{{ m.home_team }}</span>
+            <span class="match-score-pill" style="color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }} - {{ m.away_score }}{% else %}VS{% endif %}</span>
+            <span>{{ m.away_team }}</span>
+          </div>
+          <span class="badge {% if m.is_live_now %}badge-live{% elif m.status == 'scheduled' %}badge-upcoming{% else %}badge-finished{% endif %}">{{ m.clock_badge_text }}</span>
+        </a>
+      {% endfor %}
+    </section>
+    {% include "components/pagination.html" %}
+  {% else %}
+    {% include "components/empty_state.html" with icon_name="calendar" title="لا توجد مباريات مطابقة لهذا النادي" %}
+  {% endif %}
+
+{% elif tab == 'info' %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--sp-4)">
+    <section class="card pro-anim" style="display:flex;flex-direction:column;gap:10px">
+      <div class="card-header"><h3 class="card-title">🏟️ {% trans "الملعب ومعلومات النادي" %}</h3></div>
+      <p style="font-size:14px">🏟️ <strong>{{ team.venue.name|default:"—" }}</strong> ({% trans "السعة:" %} <span class="num">{{ team.venue.capacity|default:"—" }}</span>)</p>
+      <p style="font-size:13px;color:var(--muted)">{% trans "سنة التأسيس:" %} <strong class="num">{{ team.founded|default:"—" }}</strong>{% if team.club_colors %} · {% trans "الألوان:" %} <strong>{{ team.club_colors }}</strong>{% endif %}</p>
+      {% if team.website %}<p style="font-size:13px">🌐 <a href="{{ team.website }}" target="_blank" rel="noopener">{{ team.website }}</a></p>{% endif %}
+      {% if team.description %}<p style="font-size:12px;line-height:1.7;color:var(--text-2)">{{ team.description|truncatewords:60 }}</p>{% endif %}
+    </section>
+    <section class="card pro-anim">
+      <div class="card-header"><h3 class="card-title">🏆 {% trans "الترتيب في البطولات" %}</h3></div>
+      {% if standings %}
+        <div style="display:flex;flex-direction:column;gap:8px">
+          {% for st in standings %}
+            <a href="{% url 'leagues:standings' st.season.league.pk %}" class="pro-card" style="flex-direction:row;justify-content:space-between;align-items:center;padding:10px 14px;text-decoration:none;color:inherit">
+              <strong>{{ st.season.league }}</strong>
+              <span class="badge badge-teal num">#{{ st.rank }} · {{ st.points }} {% trans "نقطة" %}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="font-size:13px;color:var(--muted)">{% trans "لا توجد سجلات ترتيب حالية لهذا النادي." %}</p>
+      {% endif %}
+    </section>
+  </div>
+
+{% else %}
+  <section class="pro-filter-card pro-anim" style="margin-bottom:var(--sp-4)">
+    <form method="get" style="display:flex;flex-direction:column;gap:10px">
+      <input type="hidden" name="tab" value="players">
+      <div class="pro-search-row">
+        <div class="pro-search-box">
+          <span class="pro-search-icon">{% ui_icon "search" 17 %}</span>
+          <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم اللاعب أو الجنسية...' %}">
+        </div>
+        <select name="position" class="select" style="width:auto;min-width:150px">
+          <option value="">{% trans "كل المراكز" %}</option>
+          {% for val, lbl in positions %}
+            <option value="{{ val }}" {% if request.GET.position == val %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+        {% if request.GET.q or request.GET.position %}<a href="?tab=players" class="btn btn-secondary">✕ {% trans "مسح" %}</a>{% endif %}
       </div>
-    {% else %}
-      <p style="color:var(--muted);font-size:13px">{% trans "لا يوجد لاعبون مسجلون لهذا الفريق بعد — اضغط «جلب الشعار واللاعبين من TheSportsDB» بالأعلى." %}</p>
-    {% endif %}
+    </form>
   </section>
-</div>
+
+  {% if players %}
+    <section class="pro-stagger" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--sp-3)">
+      {% for p in players %}
+        <article class="pro-card" style="padding:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="pro-mono round" style="--mono-c:{{ team.primary_color|default:'#14B8A6' }}">{{ p.name|slice:":2"|upper }}</span>
+            <div>
+              <a href="{% url 'players:detail' p.pk %}" style="font-weight:800;font-size:14px;text-decoration:none;color:inherit">{{ p }}</a>
+              <div style="font-size:12px;color:var(--muted)" class="num">#{{ p.shirt_number|default:"-" }} · {{ p.position_detail|default:p.position }} {% if p.nationality %}· {{ p.nationality }}{% endif %}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--border-subtle)">
+            <a href="{% url 'players:detail' p.pk %}" class="btn btn-secondary btn-sm" style="flex:1">{% trans "الملف" %}</a>
+            <a href="{% url 'players:edit' p.pk %}" class="btn btn-ghost btn-sm">{% ui_icon "edit-3" 14 %}</a>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+    {% include "components/pagination.html" %}
+  {% else %}
+    {% include "components/empty_state.html" with icon_name="users" title="لا يوجد لاعبون مطابقون لهذا النادي" %}
+  {% endif %}
+{% endif %}
 {% endblock %}

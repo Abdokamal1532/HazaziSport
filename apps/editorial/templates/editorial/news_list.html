@@ -1,0 +1,116 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n ui_tags %}
+
+{% block title %}{% trans "إدارة الأخبار — هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% trans "الأخبار" %}</span>{% endblock %}
+
+{% block content %}
+<div class="page-header pro-anim">
+  <div>
+    <h1 class="page-title">📰 {% trans "إدارة الأخبار والمقالات" %}</h1>
+    <p class="page-subtitle">{% trans "كتابة وجدولة الأخبار، تحديد مدة الظهور في الرئيسية، والأخبار العاجلة بسهولة تامة." %}</p>
+  </div>
+  <div class="page-header-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="{% url 'editorial:news_export_csv' %}" class="btn btn-secondary">⬇ {% trans "تصدير CSV" %}</a>
+    <a href="{% url 'editorial:news_create' %}" class="btn btn-primary btn-gradient-shift">+ {% trans "كتابة خبر جديد" %}</a>
+  </div>
+</div>
+
+<section class="pro-filter-card pro-anim">
+  <form method="get" style="display:flex;flex-direction:column;gap:12px">
+    {% if request.GET.per_page %}<input type="hidden" name="per_page" value="{{ request.GET.per_page }}">{% endif %}
+    <div class="pro-search-row">
+      <div class="pro-search-box">
+        <span class="pro-search-icon">{% ui_icon "search" 17 %}</span>
+        <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث في عنوان الخبر أو الوسوم...' %}">
+      </div>
+      <select name="category" class="select" style="width:auto;min-width:155px;min-height:44px">
+        <option value="">{% trans "كل التصنيفات" %}</option>
+        {% for val, lbl in categories %}
+          <option value="{{ val }}" {% if request.GET.category == val %}selected{% endif %}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+      {% if request.GET.q or request.GET.category or request.GET.status %}
+        <a href="{% url 'editorial:news_list' %}" class="btn btn-secondary">✕ {% trans "مسح" %}</a>
+      {% endif %}
+    </div>
+    <div class="date-pills-bar">
+      <a href="?{% query_transform status='' page='' %}" class="date-pill {% if not request.GET.status %}active{% endif %}">{% trans "الكل" %}</a>
+      <a href="?{% query_transform status='published' page='' %}" class="date-pill {% if request.GET.status == 'published' %}active{% endif %}">✅ {% trans "منشور" %}</a>
+      <a href="?{% query_transform status='scheduled' page='' %}" class="date-pill {% if request.GET.status == 'scheduled' %}active{% endif %}">🕒 {% trans "مجدول" %}</a>
+      <a href="?{% query_transform status='draft' page='' %}" class="date-pill {% if request.GET.status == 'draft' %}active{% endif %}">📝 {% trans "مسودة" %}</a>
+      <a href="?{% query_transform status='breaking' page='' %}" class="date-pill {% if request.GET.status == 'breaking' %}active{% endif %}" style="border-color:rgba(255,77,94,0.45)">🔴 {% trans "عاجل" %}</a>
+      <a href="?{% query_transform status='pinned' page='' %}" class="date-pill {% if request.GET.status == 'pinned' %}active{% endif %}">★ {% trans "مثبّت في الرئيسية" %}</a>
+    </div>
+  </form>
+</section>
+
+{% if articles %}
+  <form method="post" action="{% url 'editorial:news_bulk' %}" class="pro-anim">
+    {% csrf_token %}
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+      <select name="action" class="select" style="width:auto;min-height:36px">
+        <option value="">{% trans "إجراء جماعي للمحدد..." %}</option>
+        <option value="publish">✅ {% trans "نشر المحدد" %}</option>
+        <option value="pin">★ {% trans "تثبيت في الرئيسية" %}</option>
+        <option value="unpin">{% trans "إلغاء التثبيت" %}</option>
+        <option value="archive">{% trans "أرشفة" %}</option>
+        <option value="delete">{% trans "حذف المحدد" %}</option>
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm">{% trans "تنفيذ" %}</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table responsive-cards">
+        <thead>
+          <tr>
+            <th style="width:36px">#</th>
+            <th>{% trans "الخبر" %}</th>
+            <th>{% trans "التصنيف" %}</th>
+            <th>{% trans "الحالة" %}</th>
+            <th>{% trans "موعد النشر / الرئيسية" %}</th>
+            <th>{% trans "المشاهدات" %}</th>
+            <th>{% trans "الإجراءات" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in articles %}
+            <tr>
+              <td data-label="#"><input type="checkbox" name="article_ids" value="{{ a.pk }}" class="checkbox"></td>
+              <td data-label="{% trans 'الخبر' %}">
+                <a href="{% url 'editorial:news_edit' a.pk %}" style="font-weight:800;display:block">{{ a.title }}</a>
+                <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;font-size:11px">
+                  {% if a.is_breaking %}<span class="badge badge-live">🔴 عاجل</span>{% endif %}
+                  {% if a.is_pinned %}<span class="badge badge-gold">★ مثبّت</span>{% endif %}
+                  {% if a.league %}<span class="badge badge-finished">{{ a.league }}</span>{% endif %}
+                  <span style="color:var(--muted)">⏱️ {{ a.reading_time_minutes }} {% trans "دقيقة قراءة" %}</span>
+                </div>
+              </td>
+              <td data-label="{% trans 'التصنيف' %}"><span class="badge badge-teal">{{ a.get_category_display }}</span></td>
+              <td data-label="{% trans 'الحالة' %}">
+                <span class="badge {% if a.status == 'published' %}badge-success{% elif a.status == 'scheduled' %}badge-upcoming{% elif a.status == 'draft' %}badge-gold{% else %}badge-finished{% endif %}">
+                  {{ a.get_status_display }}
+                </span>
+              </td>
+              <td data-label="{% trans 'الموعد' %}" class="num" style="font-size:12px">
+                <div>{{ a.published_at|date:"Y-m-d H:i"|default:"—" }}</div>
+                {% if a.homepage_until %}<div style="font-size:11px;color:var(--primary)">حتى: {{ a.homepage_until|date:"Y-m-d H:i" }}</div>{% endif %}
+              </td>
+              <td data-label="{% trans 'المشاهدات' %}" class="score-num">{{ a.views_count }}</td>
+              <td data-label="{% trans 'الإجراءات' %}">
+                <div style="display:flex;gap:4px">
+                  <a href="{% url 'editorial:news_edit' a.pk %}" class="btn btn-ghost btn-icon" title="{% trans 'تعديل' %}">{% ui_icon "edit-3" 16 %}</a>
+                  <button type="button" class="btn btn-ghost btn-icon" style="color:var(--danger)" data-confirm-delete="{% url 'editorial:news_delete' a.pk %}" data-confirm-text="{% trans 'حذف الخبر:' %} {{ a.title }}">{% ui_icon "trash-2" 16 %}</button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+  {% include "components/pagination.html" %}
+{% else %}
+  {% include "components/empty_state.html" with icon_name="file-text" title="لا توجد أخبار بعد — ابدأ بكتابة أول خبر الآن!" %}
+{% endif %}
+{% endblock %}

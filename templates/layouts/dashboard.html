@@ -30,28 +30,48 @@
       <div class="nav-group">
         <div class="nav-group-label">{% trans "المحتوى الرياضي" %}</div>
         {% for item in sports_nav %}
-          <a href="{{ item.url }}" class="nav-item {% if item.is_active and not request.GET.category and not request.GET.injured %}active{% endif %}" {% if item.url == '#' %}aria-disabled="true" style="opacity:0.65"{% endif %}>
+          <a href="{{ item.url }}" class="nav-item {% if item.is_active %}active{% endif %}" {% if item.url == '#' %}aria-disabled="true" style="opacity:0.65"{% endif %}>
             {% ui_icon item.icon 20 %}
             <span class="nav-item-text">{{ item.label }}</span>
             {% if item.live_count %}
-              <span class="nav-item-badge live">{{ item.live_count }} LIVE</span>
+              <span class="nav-item-badge live nav-badge-live">LIVE {{ item.live_count }}</span>
             {% endif %}
           </a>
         {% endfor %}
+
+        <!-- قائمة البطولات والمسابقات القابلة للطي والفتح (7 فئات مفصولة) -->
+        <details class="nav-accordion">
+          <summary class="nav-item nav-accordion-trigger {% if competitions_active %}active{% endif %}">
+            {% ui_icon "award" 20 %}
+            <span class="nav-item-text">{% trans "البطولات والمسابقات" %}</span>
+            <span class="nav-accordion-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </summary>
+          <div class="nav-accordion-body">
+            <a href="{{ competitions_all_url }}" class="nav-sub-item {% if active_view_name == 'leagues:list' and not request.GET.category %}active{% endif %}">
+              <span class="nav-sub-emoji">📋</span>
+              <span>{% trans "كل البطولات" %}</span>
+            </a>
+            {% for comp in competitions_nav %}
+              <a href="{{ comp.url }}" class="nav-sub-item {% if comp.is_active %}active{% endif %}">
+                <span class="nav-sub-emoji">{{ comp.emoji }}</span>
+                <span>{{ comp.label }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </details>
       </div>
 
-      {% if category_nav %}
       <div class="nav-group">
-        <div class="nav-group-label">{% trans "التصنيفات والمناطق (ديناميكي)" %}</div>
-        {% for cat in category_nav %}
-          <a href="{{ cat.url }}" class="nav-item {% if cat.is_active %}active{% endif %}">
-            {% ui_icon cat.icon 18 %}
-            <span class="nav-item-text">{{ cat.label }}</span>
-            {% if cat.count %}<span class="nav-item-badge">{{ cat.count }}</span>{% endif %}
+        <div class="nav-group-label">{% trans "التحرير والإعلانات" %}</div>
+        {% for item in editorial_nav %}
+          <a href="{{ item.url }}" class="nav-item {% if item.is_active %}active{% endif %}">
+            {% ui_icon item.icon 19 %}
+            <span class="nav-item-text">{{ item.label }}</span>
           </a>
         {% endfor %}
       </div>
-      {% endif %}
     </nav>
 
     <div class="sidebar-footer">

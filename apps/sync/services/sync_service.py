@@ -1,88 +1,14 @@
-"""Services for resolving PendingMappings and toggling providers/jobs."""
+"""Services for toggling providers/jobs, wiping sports data, and cleaning stale runs."""
+
+from contextlib import suppress
+from datetime import datetime, timedelta
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.players.models import Player
-from apps.sync.matching.resolver import EXT_FIELD_BY_PROVIDER
 from apps.sync.models import PendingMapping, ProviderConfig, SyncJob
 from apps.teams.models import Team
-
-
-@transaction.atomic
-def resolve_pending_mapping(pending: PendingMapping, action: str, target_id: int | None = None) -> None:
-    """Handle admin action on a PendingMapping: link, create_new, or ignore."""
-    if action == "ignore":
-        pending.status = PendingMapping.StatusChoices.IGNORED
-        pending.save(update_fields=["status", "updated_at"])
-        return
-
-    ext_field = EXT_FIELD_BY_PROVIDER.get(pending.provider)
-    if action == "link" and target_id and ext_field:
-        model_cls = Team if pending.entity_type == "team" else Player
-        obj = model_cls.objects.filter(pk=target_id).first()
-        if obj:
-            if not model_cls.objects.filter(**{ext_field: pending.external_id}).exclude(pk=obj.pk).exists():
-                setattr(obj, ext_field, pending.external_id)
-                obj.save(update_fields=[ext_field, "updated_at"])
-            pending.resolved_to = obj.pk
-            pending.status = PendingMapping.StatusChoices.RESOLVED
-            pending.save(update_fields=["resolved_to", "status", "updated_at"])
-            return
-
-    if action == "create_new" and ext_field:
-        name = pending.payload.get("name", f"Entity {pending.external_id}")
-        if pending.entity_type == "team":
-            obj = Team.objects.filter(**{ext_field: pending.external_id}).first() or Team.objects.create(
-                name=name,
-                country=pending.payload.get("country", ""),
-                short_name=pending.payload.get("short_name", name[:3].upper()),
-                source=pending.provider,
-                **{ext_field: pending.external_id},
-            )
-            pending.resolved_to = obj.pk
-        elif pending.entity_type == "player":
-            team_id = pending.payload.get("team_id")
-            team = Team.objects.filter(pk=team_id).first() if team_id else None
-            obj = Player.objects.filter(**{ext_field: pending.external_id}).first() or Player.objects.create(
-                name=name,
-                team=team,
-                nationality=pending.payload.get("nationality", ""),
-                source=pending.provider,
-                **{ext_field: pending.external_id},
-            )
-            pending.resolved_to = obj.pk
-        pending.status = PendingMapping.StatusChoices.RESOLVED
-        pending.save(update_fields=["resolved_to", "status", "updated_at"])
-
-
-@transaction.atomic
-def bulk_resolve_pending_mappings(
-    ids: list[int] | None,
-    action: str,
-    apply_all: bool = False,
-) -> int:
-    """Resolve multiple PendingMappings at once: ignore, create_new, or link_best."""
-    qs = PendingMapping.objects.filter(status=PendingMapping.StatusChoices.PENDING)
-    if not apply_all:
-        if not ids:
-            return 0
-        qs = qs.filter(pk__in=ids)
-
-    if action == "ignore":
-        return qs.update(status=PendingMapping.StatusChoices.IGNORED)
-
-    count = 0
-    for pm in qs:
-        if action == "link_best":
-            cands = pm.candidates or []
-            if not cands:
-                continue
-            resolve_pending_mapping(pm, "link", int(cands[0]["id"]))
-            count += 1
-        elif action == "create_new":
-            resolve_pending_mapping(pm, "create_new")
-            count += 1
-    return count
 
 
 @transaction.atomic
@@ -137,11 +63,6 @@ def wipe_sports_database() -> dict[str, int]:
 
 def cleanup_stale_running_runs(stale_minutes: int = 10) -> int:
     """Auto-close a RUNNING SyncRun ONLY if its worker is not active AND had no heartbeat for stale_minutes."""
-    from contextlib import suppress
-    from datetime import datetime, timedelta
-
-    from django.utils import timezone
-
     from apps.sync.models import SyncRun
     from apps.sync.scheduler import ACTIVE_RUN_IDS
 
@@ -176,4 +97,3 @@ def cleanup_stale_running_runs(stale_minutes: int = 10) -> int:
         run.save(update_fields=["status", "finished_at", "current_step", "error_text", "summary_payload"])
         closed += 1
     return closed
-

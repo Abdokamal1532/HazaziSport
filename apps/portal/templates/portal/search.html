@@ -1,0 +1,127 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}{% if q %}نتائج البحث عن "{{ q }}"{% else %}البحث الشامل{% endif %} — هزازي سبورت{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+<style>
+  .sr-hero {
+    background:var(--pt-surface); border:1px solid var(--pt-border); border-radius:20px;
+    padding:22px; margin-bottom:18px;
+  }
+  .sr-form { display:flex; gap:8px; margin-top:12px; }
+  .sr-input {
+    flex:1; padding:12px 16px; border-radius:14px; border:1.5px solid var(--pt-border);
+    background:var(--pt-surface-2); color:var(--pt-text); font-family:inherit; font-size:15px; font-weight:700; outline:none;
+  }
+  .sr-input:focus { border-color:var(--pt-primary); }
+  .sr-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
+  .sr-item {
+    display:flex; align-items:center; gap:10px; padding:11px; border-radius:12px;
+    background:var(--pt-surface-2); border:1px solid var(--pt-border); transition:border-color .16s, transform .16s;
+  }
+  .sr-item:hover { border-color:var(--pt-primary); transform:translateY(-1px); }
+</style>
+{% endblock %}
+
+{% block portal_content %}
+<section class="sr-hero">
+  <h1 style="margin:0;font-size:clamp(20px,2.4vw,26px);font-weight:900">🔍 البحث الشامل في هزازي سبورت</h1>
+  <p class="pt-muted" style="margin:4px 0 0;font-size:13px;font-weight:700">ابحث في المباريات، الأندية، اللاعبين، البطولات الـ 7، والأخبار دفعة واحدة (بالعربي أو الإنجليزي).</p>
+  <form method="get" class="sr-form">
+    <input type="search" name="q" value="{{ q }}" class="sr-input" placeholder="مثال: الهلال، ريال مدريد، محمد صلاح، دوري الأبطال..." autofocus>
+    <button type="submit" class="pt-btn-primary" style="padding:12px 24px;font-size:14px">بحث</button>
+  </form>
+</section>
+
+{% if q %}
+<div class="hm-layout">
+  <div class="hm-main-col">
+    <section class="hm-card">
+      <div class="hm-card-head">
+        <h2 class="hm-card-title">نتائج البحث عن "{{ q }}" ({{ total }})</h2>
+      </div>
+
+      {% if not total %}
+        <div class="hm-empty"><span>🔍</span><div>لم نجد نتائج مطابقة لـ "{{ q }}" — جرّب كلمة أقصر أو باللغة الإنجليزية.</div></div>
+      {% else %}
+        {% if leagues %}
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:900">🏆 البطولات ({{ leagues|length }})</h3>
+          <div class="sr-grid" style="margin-bottom:18px">
+            {% for lg in leagues %}
+              <a href="{% url 'portal:league_detail' lg.slug %}" class="sr-item">
+                <span class="hm-team-mono">{{ lg.name|slice:":2"|upper }}</span>
+                <div style="min-width:0">
+                  <div style="font-size:13px;font-weight:800">{{ lg.name_ar|default:lg.name }}</div>
+                  <div class="hm-meta-mini">{{ lg.country|default:"دولي" }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if teams %}
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:900">🛡️ الأندية ({{ teams|length }})</h3>
+          <div class="sr-grid" style="margin-bottom:18px">
+            {% for t in teams %}
+              <a href="{% url 'portal:team_detail' t.pk %}" class="sr-item">
+                <span class="hm-team-mono">{{ t.name|slice:":2"|upper }}</span>
+                <div style="min-width:0">
+                  <div style="font-size:13px;font-weight:800">{{ t.name_ar|default:t.name }}</div>
+                  <div class="hm-meta-mini">{{ t.country|default:"—" }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if players %}
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:900">🏃 اللاعبون ({{ players|length }})</h3>
+          <div class="sr-grid" style="margin-bottom:18px">
+            {% for p in players %}
+              <a href="{% url 'portal:player_detail' p.pk %}" class="sr-item">
+                <span class="hm-team-mono">{{ p.shirt_number|default:"⚽" }}</span>
+                <div style="min-width:0">
+                  <div style="font-size:13px;font-weight:800">{{ p.name_ar|default:p.name }}</div>
+                  <div class="hm-meta-mini">{{ p.position }}{% if p.team %} · {{ p.team.name_ar|default:p.team.name }}{% endif %}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if matches %}
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:900">⚽ المباريات ({{ matches|length }})</h3>
+          <div class="hm-matches-list" style="margin-bottom:18px">
+            {% for m in matches %}
+              <a href="{% url 'portal:match_detail' m.pk %}" class="sr-item" style="justify-content:space-between">
+                <strong style="font-size:13px">{{ m.home_team.name_ar|default:m.home_team.name }} × {{ m.away_team.name_ar|default:m.away_team.name }}</strong>
+                <span class="hm-score-box" style="font-size:12px">{% if m.status == 'scheduled' %}{{ m.kickoff_at|date:"Y-m-d" }}{% else %}{{ m.home_score|default:0 }} - {{ m.away_score|default:0 }}{% endif %}</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if articles %}
+          <h3 style="margin:0 0 10px;font-size:14px;font-weight:900">📰 الأخبار ({{ articles|length }})</h3>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            {% for a in articles %}
+              <a href="{% url 'portal:article_detail' a.slug %}" class="sr-item" style="justify-content:space-between">
+                <strong style="font-size:13px">{{ a.title }}</strong>
+                <span class="hm-meta-mini">⏱ {{ a.reading_time_minutes }} د</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </section>
+
+    <div>{% render_ad "between_matches" %}</div>
+  </div>
+
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

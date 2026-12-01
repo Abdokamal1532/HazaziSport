@@ -1,32 +1,54 @@
 {% extends "layouts/dashboard.html" %}
 {% load i18n ui_tags %}
 
-{% block title %}{% trans "الدوريات والترتيب — هزازي سبورت" %}{% endblock %}
-{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% trans "الدوريات والترتيب" %}</span>{% endblock %}
+{% block title %}{{ page_heading }} — {% trans "هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ page_heading }}</span>{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header pro-anim">
   <div>
-    <h1 class="page-title">{% trans "الدوريات والترتيب" %}</h1>
-    <p class="page-subtitle">{% trans "تفعيل وإخفاء الدوريات، استعراض جداول الترتيب الملوّنة حسب المقاعد، وتصنيف البطولات (درجة أولى / ثانية / قارية / كؤوس / شباب)." %}</p>
+    <h1 class="page-title">{{ page_heading }}</h1>
+    <p class="page-subtitle">{{ page_subheading }}</p>
   </div>
 </div>
 
-<section class="card" style="padding:var(--sp-3);margin-bottom:var(--sp-4)">
-  <div class="date-pills-bar">
-    <a href="{% url 'leagues:list' %}" class="date-pill {% if not active_category %}active{% endif %}">{% trans "كل التصنيفات" %}</a>
-    {% for cat_val, cat_lbl in categories %}
-      <a href="?category={{ cat_val }}" class="date-pill {% if active_category == cat_val %}active{% endif %}">{{ cat_lbl }}</a>
-    {% endfor %}
-  </div>
+<section class="pro-filter-card pro-anim" style="margin-bottom:var(--sp-4)">
+  <form method="get" style="display:flex;flex-direction:column;gap:12px">
+    {% if request.GET.per_page %}<input type="hidden" name="per_page" value="{{ request.GET.per_page }}">{% endif %}
+    {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+    <div class="pro-search-row">
+      <div class="pro-search-box">
+        <span class="pro-search-icon">{% ui_icon "search" 17 %}</span>
+        <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم البطولة أو الكأس أو الدولة...' %}">
+      </div>
+      {% if regions %}
+        <select name="region" class="select" style="width:auto;min-width:170px;min-height:44px">
+          <option value="">{% trans "كل الدول والقارات" %}</option>
+          {% for reg in regions %}
+            <option value="{{ reg }}" {% if active_region == reg %}selected{% endif %}>{{ reg }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+      {% if request.GET.q or active_category or active_region %}
+        <a href="{% url 'leagues:list' %}" class="btn btn-secondary">✕ {% trans "الكل" %}</a>
+      {% endif %}
+    </div>
+    <div class="date-pills-bar">
+      <a href="?{% query_transform category='' page='' %}" class="date-pill {% if not active_category %}active{% endif %}">{% trans "الكل" %}</a>
+      {% for cat_val, cat_lbl in categories %}
+        <a href="?{% query_transform category=cat_val page='' %}" class="date-pill {% if active_category == cat_val %}active{% endif %}">{{ cat_lbl }}</a>
+      {% endfor %}
+    </div>
+  </form>
 </section>
 
 {% if leagues %}
-  <section style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp-4)">
+  <section class="pro-stagger" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:var(--sp-4)">
     {% for league in leagues %}
-      <article class="card card-hover" style="display:flex;flex-direction:column;gap:12px">
+      <article class="pro-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
-          <span class="badge badge-teal">{{ league.country|default:"INT" }} · {{ league.get_category_display }}</span>
+          <span class="badge badge-teal">{{ league.country_name|default:league.country|default:"INT" }} · {{ league.get_category_display }}</span>
           <form method="post" action="{% url 'leagues:toggle' league.pk %}">
             {% csrf_token %}
             <button type="submit" class="badge {% if league.is_active %}badge-success{% else %}badge-finished{% endif %}">
@@ -35,24 +57,28 @@
           </form>
         </div>
         <div style="display:flex;align-items:center;gap:12px">
-          {% if league.logo %}
-            <img src="{{ league.logo.url }}" alt="{{ league }}" loading="lazy" style="width:46px;height:46px;object-fit:contain;border-radius:10px;background:var(--surface-2);padding:4px">
-          {% elif league.logo_url %}
-            <img src="{{ league.logo_url }}" alt="{{ league }}" loading="lazy" style="width:46px;height:46px;object-fit:contain;border-radius:10px;background:var(--surface-2);padding:4px">
-          {% endif %}
+          <span class="pro-mono lg" style="--mono-c:{% if league.category == 'national' %}#10B981{% elif league.category == 'cup' %}#F59E0B{% elif league.category == 'women' %}#EC4899{% elif league.category == 'youth' %}#06B6D4{% else %}#6366F1{% endif %}">{{ league.country|default:"CUP"|slice:":3"|upper }}</span>
           <div>
-            <h3 style="font-size:18px;font-weight:800">{{ league.name_ar|default:league.name }}</h3>
+            <h3 style="font-size:17px;font-weight:800;margin:0">{{ league.name_ar|default:league.name }}</h3>
             <div style="font-size:12px;color:var(--muted)">
               {{ league.name }}
-              {% if league.current_seasons %}· {% trans "الموسم:" %} <span class="num">{{ league.current_seasons.0.label }}</span>{% endif %}
+              {% if league.current_seasons %}· <span class="num">{{ league.current_seasons.0.label }}</span>{% endif %}
             </div>
           </div>
         </div>
-        <a href="{% url 'leagues:standings' league.pk %}" class="btn btn-secondary btn-sm">{% trans "فتح جدول الترتيب والمباريات" %}</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px">
+          <span class="badge badge-upcoming num">🛡️ {{ league.teams_count|default:0 }} {% trans "نادي" %}</span>
+          <span class="badge badge-finished num">⚽ {{ league.matches_count|default:0 }} {% trans "مباراة" %}</span>
+        </div>
+        <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle)">
+          <a href="{% url 'leagues:standings' league.pk %}" class="btn btn-secondary btn-sm" style="flex:1">{% trans "الأندية والترتيب" %}</a>
+          <a href="{% url 'leagues:edit' league.pk %}" class="btn btn-primary btn-sm">{% ui_icon "edit-3" 14 %} {% trans "تعديل" %}</a>
+        </div>
       </article>
     {% endfor %}
   </section>
+  {% include "components/pagination.html" %}
 {% else %}
-  {% include "components/empty_state.html" with icon_name="award" title="لا توجد دوريات مضافة بعد" %}
+  {% include "components/empty_state.html" with icon_name="award" title="لا توجد بطولات مطابقة في هذا التصنيف" %}
 {% endif %}
 {% endblock %}

@@ -1,0 +1,145 @@
+{% load static i18n portal_ads %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}هزازي سبورت — نتائج المباريات المباشرة والأخبار الرياضية{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}تابع نتائج مباريات اليوم بث مباشر، جداول الترتيب، التشكيلات الحية، وأحدث الأخبار الرياضية العربية والعالمية على هزازي سبورت.{% endblock %}">
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/portal/portal.css' %}">
+  {% block extra_css %}{% endblock %}
+  {% block seo_head %}{% endblock %}
+  <script>
+    (() => {
+      const saved = localStorage.getItem('hazazi_portal_theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    })();
+  </script>
+</head>
+<body class="portal-body">
+
+  {% if portal_breaking_news %}
+  <!-- شريط الأخبار العاجلة -->
+  <div class="pt-breaking-bar" role="region" aria-label="أخبار عاجلة">
+    <div class="pt-container pt-breaking-inner">
+      <span class="pt-breaking-pill"><span class="pt-live-dot"></span> عاجل</span>
+      <div class="pt-breaking-track">
+        <div class="pt-breaking-marquee">
+          {% for b in portal_breaking_news %}
+            <a href="{% url 'portal:article_detail' b.slug %}" class="pt-breaking-item">⚡ {{ b.title }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- الهيدر الرئيسي -->
+  <header class="pt-header">
+    <div class="pt-container pt-header-inner">
+      <a href="{% url 'portal:home' %}" class="pt-brand" aria-label="هزازي سبورت">
+        <img src="{% static 'img/logo-dark.png' %}" alt="هزازي سبورت" class="pt-logo-dark">
+        <img src="{% static 'img/logo-light.png' %}" alt="هزازي سبورت" class="pt-logo-light">
+      </a>
+
+      <nav class="pt-nav" aria-label="التنقل الرئيسي">
+        <a href="{% url 'portal:home' %}" class="pt-nav-link {% if portal_page_short == 'home' %}active{% endif %}">🏠 الرئيسية</a>
+        <a href="{% url 'portal:matches' %}" class="pt-nav-link {% if portal_page_short == 'matches' %}active{% endif %}">
+          ⚽ المباريات
+          {% if portal_live_count %}<span class="pt-live-badge"><span class="pt-live-dot"></span>{{ portal_live_count }}</span>{% endif %}
+        </a>
+
+        <!-- قائمة البطولات الـ 7 المنسدلة -->
+        <div class="pt-dropdown" id="pt-comp-dropdown">
+          <button type="button" class="pt-nav-link pt-dropdown-btn" id="pt-comp-btn" aria-expanded="false">
+            🏆 البطولات <span class="pt-caret">▾</span>
+          </button>
+          <div class="pt-dropdown-menu" id="pt-comp-menu">
+            <div class="pt-dropdown-head">
+              <a href="{% url 'portal:competitions' %}" style="color:var(--pt-primary)">أقسام البطولات والمسابقات (7 أقسام) ← عرض الكل</a>
+            </div>
+            <div class="pt-comp-grid">
+              {% for grp in portal_competition_groups %}
+                <a href="{% url 'portal:competitions_category' grp.code %}" class="pt-comp-item">
+                  <span class="pt-comp-icon">{{ grp.icon }}</span>
+                  <span class="pt-comp-text">
+                    <strong>{{ grp.label }}</strong>
+                    <small>{{ grp.count }} بطولة</small>
+                  </span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <a href="{% url 'portal:news_list' %}" class="pt-nav-link {% if portal_page_short == 'news_list' or portal_page_short == 'article_detail' %}active{% endif %}">📰 الأخبار</a>
+        <a href="{% url 'portal:favorites' %}" class="pt-nav-link {% if portal_page_short == 'favorites' %}active{% endif %}">★ المفضلة <span class="pt-fav-count" id="pt-fav-count">0</span></a>
+      </nav>
+
+      <div class="pt-header-actions">
+        <a href="{% url 'portal:search' %}" class="pt-icon-btn" title="البحث الشامل" aria-label="البحث الشامل">🔍</a>
+        <button type="button" class="pt-icon-btn" id="pt-theme-toggle" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل المظهر">🌓</button>
+        {% if request.user.is_staff %}
+          <a href="{% url 'core:dashboard' %}" class="pt-admin-pill">⚙️ لوحة التحكم</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- إعلان أعلى الصفحة تلقائياً من لوحة التحكم -->
+  <div class="pt-container pt-top-ad">
+    {% render_ad "leaderboard" %}
+  </div>
+
+  <!-- محتوى الصفحة -->
+  <main class="pt-main pt-container">
+    {% block portal_content %}{% endblock %}
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="pt-footer">
+    <div class="pt-container pt-footer-inner">
+      <div>
+        <strong style="font-size:16px">⚽ هزازي سبورت</strong>
+        <p class="pt-muted" style="margin:6px 0 0;font-size:13px">منصتك الرياضية العربية لمتابعة نتائج المباريات لحظة بلحظة، التشكيلات، الترتيب، والأخبار الحصرية.</p>
+      </div>
+      <div class="pt-footer-links">
+        <a href="{% url 'portal:home' %}">الرئيسية</a>
+        <a href="{% url 'portal:about' %}">من نحن</a>
+        <a href="{% url 'portal:privacy' %}">سياسة الخصوصية</a>
+        <a href="{% url 'portal:terms' %}">شروط الاستخدام</a>
+        <a href="{% url 'portal:contact' %}">اتصل بنا</a>
+      </div>
+    </div>
+    <div class="pt-container pt-footer-copy">© {% now "Y" %} هزازي سبورت — جميع الحقوق محفوظة.</div>
+  </footer>
+
+  <!-- شريط التنقل السفلي للموبايل -->
+  <nav class="pt-mobile-bar" aria-label="تنقل الموبايل">
+    <a href="{% url 'portal:home' %}" class="pt-mob-item {% if portal_page_short == 'home' %}active{% endif %}"><span>🏠</span><small>الرئيسية</small></a>
+    <a href="{% url 'portal:matches' %}" class="pt-mob-item {% if portal_page_short == 'matches' %}active{% endif %}"><span>⚽</span><small>المباريات</small></a>
+    <a href="{% url 'portal:competitions' %}" class="pt-mob-item {% if portal_page_short == 'competitions' or portal_page_short == 'competitions_category' %}active{% endif %}"><span>🏆</span><small>البطولات</small></a>
+    <a href="{% url 'portal:news_list' %}" class="pt-mob-item {% if portal_page_short == 'news_list' or portal_page_short == 'article_detail' %}active{% endif %}"><span>📰</span><small>الأخبار</small></a>
+    <a href="{% url 'portal:favorites' %}" class="pt-mob-item {% if portal_page_short == 'favorites' %}active{% endif %}"><span>★</span><small>المفضلة</small></a>
+  </nav>
+
+  <!-- مواضع إعلانات الموبايل والنافذة المنبثقة (Social Bar / Sticky) -->
+  <div class="pt-mobile-sticky-ad">{% render_ad "mobile_sticky" %}</div>
+  <div class="pt-overlay-ad">{% render_ad "popup" %}</div>
+
+  {% if portal_cookie_consent %}
+  <div class="pt-cookie-bar" id="pt-cookie-bar" hidden>
+    <span>🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك وعرض محتوى وإعلانات مناسبة لك.</span>
+    <button type="button" class="pt-btn-primary" id="pt-cookie-accept">موافق</button>
+  </div>
+  {% endif %}
+
+  <script defer src="{% static 'js/portal/portal.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,75 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}المفضلة — هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">{% endblock %}
+
+{% block portal_content %}
+<div class="hm-card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+  <div>
+    <h1 style="margin:0;font-size:clamp(20px,2.4vw,26px);font-weight:900">★ مفضلتي الرياضية</h1>
+    <div class="pt-muted" style="font-size:13px;font-weight:700;margin-top:3px">أنديتك وبطولاتك ومبارياتك المفضلة محفوظة تلقائياً على جهازك بدون الحاجة لتسجيل حساب.</div>
+  </div>
+  <button type="button" class="hm-tab" id="btn-clear-favs" style="color:#f87171">🗑️ مسح كل المفضلة</button>
+</div>
+
+<div class="hm-layout">
+  <div class="hm-main-col" id="favs-container">
+    <section class="hm-card"><div class="hm-empty">⏳ جاري تحميل مفضلتك...</div></section>
+  </div>
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const wrap = document.getElementById('favs-container');
+  const clearBtn = document.getElementById('btn-clear-favs');
+
+  async function renderFavs() {
+    if (!window.HazaziFavs) return;
+    const f = window.HazaziFavs.load();
+    if (!f.teams.length && !f.leagues.length && !f.matches.length) {
+      wrap.innerHTML = `<section class="hm-card"><div class="hm-empty"><span style="font-size:32px">☆</span><div>لم تضف أي نادي أو بطولة أو مباراة للمفضلة بعد!</div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="{% url 'portal:matches' %}" class="pt-btn-primary">تصفح المباريات</a><a href="{% url 'portal:competitions' %}" class="hm-tab">تصفح البطولات</a></div></div></section>`;
+      return;
+    }
+    const qs = new URLSearchParams({ teams: f.teams.join(','), leagues: f.leagues.join(','), matches: f.matches.join(',') });
+    const res = await fetch(`{% url 'portal:api_favorites' %}?${qs.toString()}`);
+    const data = await res.json();
+    let html = '';
+
+    if (data.matches && data.matches.length) {
+      html += `<section class="hm-card"><h2 class="hm-card-title" style="margin-bottom:12px">⚽ مبارياتي المفضلة (${data.matches.length})</h2>` +
+        data.matches.map((m) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:11px;background:var(--pt-surface-2);margin-bottom:7px;gap:8px"><a href="${m.url}" style="font-weight:800;font-size:13px">${m.home} (${m.score}) ${m.away}</a><button type="button" class="hm-tab" data-unfav="matches:${m.id}">✕</button></div>`).join('') + `</section>`;
+    }
+    if (data.teams && data.teams.length) {
+      html += `<section class="hm-card"><h2 class="hm-card-title" style="margin-bottom:12px">🛡️ أنديتي المفضلة (${data.teams.length})</h2>` +
+        data.teams.map((t) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:11px;background:var(--pt-surface-2);margin-bottom:7px;gap:8px"><a href="${t.url}" style="font-weight:800;font-size:13px">${t.name}</a><button type="button" class="hm-tab" data-unfav="teams:${t.id}">✕</button></div>`).join('') + `</section>`;
+    }
+    if (data.leagues && data.leagues.length) {
+      html += `<section class="hm-card"><h2 class="hm-card-title" style="margin-bottom:12px">🏆 بطولاتي المفضلة (${data.leagues.length})</h2>` +
+        data.leagues.map((l) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:11px;background:var(--pt-surface-2);margin-bottom:7px;gap:8px"><a href="${l.url}" style="font-weight:800;font-size:13px">${l.name}</a><button type="button" class="hm-tab" data-unfav="leagues:${l.id}">✕</button></div>`).join('') + `</section>`;
+    }
+    wrap.innerHTML = html || `<section class="hm-card"><div class="hm-empty">لا توجد عناصر متاحة حالياً.</div></section>`;
+    wrap.querySelectorAll('[data-unfav]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const [kind, id] = b.dataset.unfav.split(':');
+        window.HazaziFavs.toggle(kind, id);
+        renderFavs();
+      });
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      window.HazaziFavs.save({ teams: [], leagues: [], matches: [] });
+      renderFavs();
+    });
+  }
+  renderFavs();
+});
+</script>
+{% endblock %}

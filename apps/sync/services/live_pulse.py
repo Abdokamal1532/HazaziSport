@@ -1,187 +1,205 @@
-"""Fast 1-minute live match pulse: ESPN + SofaScore (lineups/incidents/stats) + LiveScore fallback + API-Football."""
+"""Fast 60-second live match pulse covering 100% of matches via LiveScore + SofaScore + smart clock sync."""
 
 import os
 import threading
 import time
+from contextlib import suppress
 from datetime import timedelta
-from typing import Any
 
-from django.db import OperationalError, close_old_connections, transaction
+from django.core.cache import cache
+from django.db import OperationalError, close_old_connections
 from django.utils import timezone
 
 from apps.matches.models import Match
-from apps.sync.mappers import espn as espn_mapper
-from apps.sync.matching.resolver import resolve_match
 from apps.sync.matching.similarity import name_similarity
-from apps.sync.providers.api_football import ApiFootballProvider
 from apps.sync.providers.base import ProviderError
-from apps.sync.providers.espn import ESPNProvider
 from apps.sync.providers.livescore import LiveScoreProvider
 from apps.sync.providers.sofascore import SofaScoreProvider
-from apps.sync.quota import QuotaExceededError, get_usage
-from apps.sync.services.espn_summary import apply_espn_summary
-from apps.sync.services.lineup_apply import apply_events_with_subst, apply_lineups
+from apps.sync.services.livescore_apply import apply_livescore_incidents
 from apps.sync.services.sofascore_apply import _match_teams_score, sync_match_from_sofascore
 from apps.teams.services.squad_enrich import clean_club_name
 
 LIVE_PULSE_COOLDOWN_SECONDS = 60
-STALE_LIVE_HOURS = 3.5
+STALE_LIVE_MINUTES = 135
 
 _PULSE_LOCK = threading.Lock()
 _LAST_PULSE_MONOTONIC = 0.0
 _PULSE_IN_FLIGHT = False
 
-PULSE_ESPN_SLUGS = (
-    "ksa.1", "egy.1", "eng.1", "esp.1", "ita.1",
-    "ger.1", "fra.1", "uefa.champions", "caf.champions", "afc.champions",
-)
-
 
 def close_stale_live_matches() -> int:
-    """Mark any LIVE/HALFTIME match older than 3.5 hours since kickoff as FINISHED."""
-    cutoff = timezone.now() - timedelta(hours=STALE_LIVE_HOURS)
-    return Match.objects.filter(
+    """Auto-finish LIVE/HALFTIME matches older than 2h15m and reset bogus future LIVE matches to SCHEDULED."""
+    now = timezone.now()
+    closed = Match.objects.filter(
         status__in=[Match.StatusChoices.LIVE, Match.StatusChoices.HALFTIME],
-        kickoff_at__lt=cutoff,
-    ).update(status=Match.StatusChoices.FINISHED, minute=90, updated_at=timezone.now())
+        kickoff_at__lt=now - timedelta(minutes=STALE_LIVE_MINUTES),
+    ).update(status=Match.StatusChoices.FINISHED, minute=90, clock_display="FT", updated_at=now)
+    Match.objects.filter(
+        status__in=[Match.StatusChoices.LIVE, Match.StatusChoices.HALFTIME],
+        kickoff_at__gt=now + timedelta(minutes=30),
+    ).update(status=Match.StatusChoices.SCHEDULED, minute=None, clock_display="", updated_at=now)
+    return closed
 
 
-def _update_match_header_from_espn_summary(match: Match, raw: dict[str, Any]) -> None:
-    comps = ((raw.get("header") or {}).get("competitions") or [])
-    if not comps:
-        return
-    comp = comps[0]
-    status_obj = comp.get("status") or {}
-    state = ((status_obj.get("type") or {}).get("state") or "").lower()
-    desc = ((status_obj.get("type") or {}).get("description") or "").lower()
-    clock = str(status_obj.get("displayClock") or "").replace("'", "").split("+")[0].strip()
-    dirty: list[str] = []
-    if state == "in":
-        new_st = Match.StatusChoices.HALFTIME if ("halftime" in desc or "half-time" in desc or desc == "ht") else Match.StatusChoices.LIVE
-        if match.status != new_st:
-            match.status = new_st
-            dirty.append("status")
-        if clock.isdigit() and match.minute != int(clock):
-            match.minute = int(clock)
-            dirty.append("minute")
-    elif state == "post" and match.status != Match.StatusChoices.FINISHED:
-        match.status = Match.StatusChoices.FINISHED
-        match.minute = 90
-        dirty.extend(["status", "minute"])
-    for c in comp.get("competitors") or []:
-        sc = str(c.get("score") or "").strip()
-        if not sc.isdigit():
-            continue
-        if c.get("homeAway") == "home" and match.home_score != int(sc):
-            match.home_score = int(sc)
-            dirty.append("home_score")
-        elif c.get("homeAway") == "away" and match.away_score != int(sc):
-            match.away_score = int(sc)
-            dirty.append("away_score")
+def _sync_estimated_clock(match: Match) -> bool:
+    """Fallback clock progression from kickoff_at when neither LiveScore nor SofaScore covers a minor league."""
+    now = timezone.now()
+    elapsed = int((now - match.kickoff_at).total_seconds() // 60)
+    if elapsed < 0:
+        return False
+    if elapsed >= STALE_LIVE_MINUTES:
+        match.status, match.minute, match.clock_display = Match.StatusChoices.FINISHED, 90, "FT"
+    elif 47 <= elapsed <= 60:
+        match.status, match.minute, match.clock_display = Match.StatusChoices.HALFTIME, 45, "HT"
+    elif elapsed < 47:
+        m_val = min(45, max(1, elapsed))
+        clk = f"45+{elapsed - 45}'" if elapsed > 45 else f"{m_val}'"
+        match.status, match.minute, match.clock_display = Match.StatusChoices.LIVE, m_val, clk
+    else:
+        raw_2nd = 45 + (elapsed - 60)
+        if raw_2nd > 90:
+            match.status, match.minute, match.clock_display = Match.StatusChoices.LIVE, 90, f"90+{min(12, raw_2nd - 90)}'"
+        else:
+            match.status, match.minute, match.clock_display = Match.StatusChoices.LIVE, raw_2nd, f"{raw_2nd}'"
+    match.save(update_fields=["status", "minute", "clock_display", "updated_at"])
+    return True
+
+
+def _team_sim(db_name: str, api_name: str) -> float:
+    a, b = clean_club_name(db_name).lower(), clean_club_name(api_name).lower()
+    if a and b and (a in b or b in a) and min(len(a), len(b)) >= 5:
+        return 92.0
+    return max(name_similarity(db_name, api_name), name_similarity(a, b))
+
+
+def _match_livescore_event(match: Match, ls_events: list[dict]) -> dict | None:
+    best, best_sc = None, 0.0
+    for ev in ls_events:
+        sc = min(_team_sim(match.home_team.name, ev["home"]), _team_sim(match.away_team.name, ev["away"]))
+        if sc > best_sc:
+            best_sc, best = sc, ev
+    return best if best and best_sc >= 70.0 else None
+
+
+def _fetch_livescore_live_and_today(ls: LiveScoreProvider) -> list[dict]:
+    """Fetch BOTH live feed AND today's date feed so active minutes + newly finished (FT/AET/AP) all sync."""
+    by_eid: dict[str, dict] = {}
+    today_str = timezone.now().strftime("%Y%m%d")
+    with suppress(ProviderError):
+        for ev in LiveScoreProvider.parse_live_events(ls.fetch_matches_by_date(today_str)):
+            if ev.get("eid"):
+                by_eid[ev["eid"]] = ev
+    with suppress(ProviderError):
+        for ev in LiveScoreProvider.parse_live_events(ls.fetch_live_matches()):
+            if ev.get("eid"):
+                by_eid[ev["eid"]] = ev
+    return list(by_eid.values())
+
+
+def _apply_livescore_header_and_events(provider: LiveScoreProvider, match: Match, ev: dict) -> tuple[bool, int]:
+    dirty = False
+    if match.status != ev["status"]:
+        match.status = ev["status"]
+        dirty = True
+    if ev["minute"] is not None and match.minute != ev["minute"]:
+        match.minute = ev["minute"]
+        dirty = True
+    clk = ev.get("clock_display") or ""
+    if clk and match.clock_display != clk:
+        match.clock_display = clk
+        dirty = True
+    if ev["home_score"] is not None and match.home_score != ev["home_score"]:
+        match.home_score = ev["home_score"]
+        dirty = True
+    if ev["away_score"] is not None and match.away_score != ev["away_score"]:
+        match.away_score = ev["away_score"]
+        dirty = True
     if dirty:
-        dirty.append("updated_at")
-        match.save(update_fields=list(dict.fromkeys(dirty)))
+        match.save(update_fields=["status", "minute", "clock_display", "home_score", "away_score", "updated_at"])
+
+    ev_added = 0
+    if ev.get("eid") and (ev["status"] in ("live", "halftime") or dirty):
+        with suppress(ProviderError):
+            ev_added = apply_livescore_incidents(match, provider.fetch_match_incidents(ev["eid"]))
+    return dirty, ev_added
 
 
 def refresh_single_match_live(match: Match) -> dict[str, int]:
-    """Refresh score, minute, goals, subs, lineups & stats: ESPN -> SofaScore -> API-Football."""
-    res = {"score": 0, "lineups": 0, "events": 0, "stats": 0}
-
-    # 1) ESPN /summary (free, ultra-fast for ESPN-linked matches)
-    if match.espn_id and match.league and match.league.espn_id:
-        espn = ESPNProvider()
-        espn.max_retries = 1
-        espn.timeout_seconds = 6.0
-        try:
-            raw = espn.fetch_summary(match.league.espn_id, match.espn_id)
-        except ProviderError:
-            raw = {}
-        if raw:
-            _update_match_header_from_espn_summary(match, raw)
-            res["score"] = 1
-            res.update(apply_espn_summary(match, raw))
-            if res["lineups"] or res["events"] or res["stats"]:
-                return res
-
-    # 2) SofaScore (free worldwide: lineups + incidents/goals/subs + full statistics)
+    """Refresh live clock, score, ALL goals/cards/subs, lineups & stats via SofaScore + LiveScore."""
     sofa_res = sync_match_from_sofascore(match)
-    for k in ("score", "lineups", "events", "stats"):
-        res[k] = max(res[k], sofa_res.get(k, 0))
-    if res["lineups"] or res["events"] or res["stats"]:
-        return res
+    res = {k: sofa_res.get(k, 0) for k in ("score", "lineups", "events", "stats")}
 
-    # 3) API-Football (with automatic multi-key rotation if quota remains)
-    if match.api_football_id:
-        used, lim, _ = get_usage("api_football")
-        if used < max(1, lim - 5):
-            af = ApiFootballProvider()
-            af.max_retries = 1
-            af.timeout_seconds = 6.0
-            try:
-                ev_raw = af.fetch_events(match.api_football_id)
-                res["events"] = apply_events_with_subst(match, ev_raw.get("response") or [])
-                if not match.has_lineups:
-                    lu_raw = af.fetch_lineups(match.api_football_id)
-                    res["lineups"] = apply_lineups(match, lu_raw.get("response") or [])
-            except (ProviderError, QuotaExceededError):
-                pass
+    ls = LiveScoreProvider()
+    ls_matched = _match_livescore_event(match, _fetch_livescore_live_and_today(ls))
+    if ls_matched:
+        changed, ev_added = _apply_livescore_header_and_events(ls, match, ls_matched)
+        if changed:
+            res["score"] = 1
+        res["events"] += ev_added
+    elif match.is_live_now and not res["score"] and _sync_estimated_clock(match):
+        res["score"] = 1
+
+    if any(res.values()):
+        cache.delete("dashboard_sidebar_stats_v1")
     return res
 
 
-def _pulse_sofascore_and_livescore_fallback() -> int:
-    """Sync live scores, goals, subs, lineups & stats via SofaScore; fallback to LiveScore."""
+def _pulse_livescore_and_sofascore() -> tuple[int, int]:
+    """Sync ALL active/recent matches: LiveScore first, then SofaScore for unmatched, then fallback clock."""
     now = timezone.now()
     window_matches = list(
         Match.objects.select_related("home_team", "away_team", "league").filter(
-            kickoff_at__gte=now - timedelta(hours=4),
+            kickoff_at__gte=now - timedelta(hours=5),
             kickoff_at__lte=now + timedelta(hours=1),
         )
     )
     if not window_matches:
-        return 0
+        return 0, 0
 
-    updated = 0
-    try:
-        sofa_events = SofaScoreProvider().fetch_live_events().get("events") or []
-    except ProviderError:
-        sofa_events = []
+    updated, events_added = 0, 0
+    ls = LiveScoreProvider()
+    ls_events = _fetch_livescore_live_and_today(ls)
+    unmatched_live: list[Match] = []
 
-    if sofa_events:
-        for m in window_matches:
-            for ev in sofa_events:
-                if _match_teams_score(m, ev) >= 72.0:
-                    sync_match_from_sofascore(m, event=ev)
-                    updated += 1
-                    break
-        return updated
-
-    # Fallback: LiveScore public feed via httpx when SofaScore is unavailable
-    try:
-        ls_events = LiveScoreProvider.parse_live_events(LiveScoreProvider().fetch_live_matches())
-    except ProviderError:
-        return 0
     for m in window_matches:
-        h_clean, a_clean = clean_club_name(m.home_team.name), clean_club_name(m.away_team.name)
-        for ev in ls_events:
-            h_sc = max(name_similarity(m.home_team.name, ev["home"]), name_similarity(h_clean, clean_club_name(ev["home"])))
-            a_sc = max(name_similarity(m.away_team.name, ev["away"]), name_similarity(a_clean, clean_club_name(ev["away"])))
-            if min(h_sc, a_sc) < 72.0:
-                continue
-            m.status = ev["status"]
-            if ev["minute"] is not None:
-                m.minute = ev["minute"]
-            if ev["home_score"] is not None:
-                m.home_score = ev["home_score"]
-            if ev["away_score"] is not None:
-                m.away_score = ev["away_score"]
-            m.save(update_fields=["status", "minute", "home_score", "away_score", "updated_at"])
-            updated += 1
-            break
-    return updated
+        if ev := _match_livescore_event(m, ls_events):
+            changed, ev_n = _apply_livescore_header_and_events(ls, m, ev)
+            if changed or ev_n:
+                updated += 1
+                events_added += ev_n
+        elif m.is_live_now:
+            unmatched_live.append(m)
+
+    if unmatched_live:
+        sofa_by_id: dict[str, dict] = {}
+        sofa_list: list[dict] = []
+        with suppress(ProviderError):
+            sofa_list = SofaScoreProvider().fetch_live_events().get("events") or []
+            sofa_by_id = {str(e.get("id")): e for e in sofa_list if e.get("id")}
+        for m in unmatched_live:
+            ev = sofa_by_id.get(str(m.sofascore_id or "")) or next(
+                (e for e in sofa_list if _match_teams_score(m, e) >= 72.0), None
+            )
+            if ev:
+                s_res = sync_match_from_sofascore(m, event=ev)
+                if any(s_res.values()):
+                    updated += 1
+                    events_added += s_res.get("events", 0)
+            else:
+                s_res = sync_match_from_sofascore(m) if m.sofascore_id else {}
+                if any(s_res.values()):
+                    updated += 1
+                    events_added += s_res.get("events", 0)
+                elif _sync_estimated_clock(m):
+                    updated += 1
+
+    if updated or events_added:
+        cache.delete("dashboard_sidebar_stats_v1")
+    return updated, events_added
 
 
 def run_live_matches_pulse(force: bool = False) -> dict[str, int]:
-    """Refresh live scores, goals, substitutions, lineups & stats (throttled to 1x/60s)."""
+    """Refresh live clocks, scores, events, and close stale matches (throttled to 1x/60s)."""
     global _LAST_PULSE_MONOTONIC, _PULSE_IN_FLIGHT
     now_mono = time.monotonic()
     with _PULSE_LOCK:
@@ -192,31 +210,12 @@ def run_live_matches_pulse(force: bool = False) -> dict[str, int]:
         _PULSE_IN_FLIGHT = True
         _LAST_PULSE_MONOTONIC = now_mono
 
-    stats = {"closed_stale": 0, "updated_matches": 0, "updated_summaries": 0}
+    stats = {"closed_stale": 0, "updated_matches": 0, "events_added": 0}
     try:
         stats["closed_stale"] = close_stale_live_matches()
-        espn = ESPNProvider()
-        espn.max_retries = 1
-        espn.timeout_seconds = 5.0
-        live_espn: list[Match] = []
-        for slug in PULSE_ESPN_SLUGS:
-            try:
-                raw = espn.fetch_scoreboard(slug)
-            except ProviderError:
-                continue
-            for dto in espn_mapper.map_scoreboard(raw, slug):
-                if dto.status not in ("live", "halftime", "finished"):
-                    continue
-                with transaction.atomic():
-                    match, pend = resolve_match(dto)
-                    if match and not pend:
-                        stats["updated_matches"] += 1
-                        if match.status in (Match.StatusChoices.LIVE, Match.StatusChoices.HALFTIME):
-                            live_espn.append(match)
-        for m in live_espn[:8]:
-            refresh_single_match_live(m)
-            stats["updated_summaries"] += 1
-        stats["updated_summaries"] += _pulse_sofascore_and_livescore_fallback()
+        upd, ev_n = _pulse_livescore_and_sofascore()
+        stats["updated_matches"] = upd
+        stats["events_added"] = ev_n
     finally:
         with _PULSE_LOCK:
             _PULSE_IN_FLIGHT = False

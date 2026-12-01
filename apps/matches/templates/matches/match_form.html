@@ -8,20 +8,31 @@
 {% endblock %}
 
 {% block content %}
-<section class="card" style="max-width:740px">
-  <div class="card-header"><h1 class="card-title">{% trans "تعديل المباراة (مع قفل الحقول المعدّلة يدوياً 🔒)" %}</h1></div>
-  <form method="post" style="display:flex;flex-direction:column;gap:var(--sp-4)">
+<section class="pro-form-card">
+  <div class="card-header" style="margin-bottom:18px">
+    <div>
+      <h1 class="card-title">✏️ {% trans "تعديل كافة بيانات المباراة" %}</h1>
+      <p class="card-subtitle">{% trans "يتم قفل الحقول المعدّلة يدوياً 🔒 تلقائياً لحمايتها من الاستبدال." %}</p>
+    </div>
+    <a href="{% url 'matches:detail' object.pk %}" class="btn btn-secondary btn-sm">{% trans "عرض المباراة" %}</a>
+  </div>
+  <form method="post" style="display:flex;flex-direction:column;gap:18px">
     {% csrf_token %}
-    {% for field in form %}
-      <div class="form-group">
-        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
-      </div>
-    {% endfor %}
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+    {% if form.non_field_errors %}
+      <div class="pro-alert-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="pro-form-grid">
+      {% for field in form %}
+        <div class="form-group {% if field.name == 'clock_display' %}full{% endif %}">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="pro-form-footer">
       <a href="{% url 'matches:list' %}" class="btn btn-secondary">{% trans "إلغاء" %}</a>
-      <button type="submit" class="btn btn-primary btn-gradient-shift">{% trans "حفظ التعديلات" %}</button>
+      <button type="submit" class="btn btn-primary btn-gradient-shift">💾 {% trans "حفظ التعديلات" %}</button>
     </div>
   </form>
 </section>

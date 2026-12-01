@@ -1,0 +1,125 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}{{ player.name_ar|default:player.name }} — إحصائيات ومشاركات اللاعب | هزازي سبورت{% endblock %}
+{% block meta_description %}بطاقة اللاعب {{ player.name_ar|default:player.name }}: النادي الحالي، المركز، التقييمات الحية في المباريات، الأهداف والبطاقات، وأحدث الأخبار على هزازي سبورت.{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+<style>
+  .pl-hero {
+    background:linear-gradient(135deg,var(--pt-surface),color-mix(in srgb,var(--pt-primary) 12%,var(--pt-surface)));
+    border:1px solid var(--pt-border); border-radius:20px; padding:22px; margin-bottom:18px;
+    display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap;
+  }
+  .pl-left { display:flex; align-items:center; gap:16px; }
+  .pl-avatar {
+    width:72px; height:72px; border-radius:20px; background:var(--pt-surface-2); border:2px solid var(--pt-border);
+    display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; color:var(--pt-primary);
+    overflow:hidden; flex-shrink:0;
+  }
+  .pl-avatar img { width:100%; height:100%; object-fit:cover; }
+  .pl-title { margin:0; font-size:clamp(20px,2.5vw,28px); font-weight:900; }
+  .pl-meta { font-size:12px; color:var(--pt-muted); font-weight:700; margin-top:4px; display:flex; gap:12px; flex-wrap:wrap; }
+  .pl-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:10px; margin-bottom:18px; }
+  .pl-app-row {
+    display:grid; grid-template-columns:82px minmax(0,1fr) 74px 66px; align-items:center; gap:8px;
+    padding:9px 10px; border-radius:11px; background:var(--pt-surface-2); border:1px solid var(--pt-border);
+    margin-bottom:7px; font-size:12px;
+  }
+  .pl-app-row:hover { border-color:var(--pt-primary); }
+  .pl-rate {
+    padding:3px 8px; border-radius:999px; font-weight:900; text-align:center;
+    background:color-mix(in srgb,var(--pt-primary) 20%,transparent); color:var(--pt-primary);
+  }
+</style>
+{% endblock %}
+
+{% block portal_content %}
+<section class="pl-hero">
+  <div class="pl-left">
+    <div class="pl-avatar">
+      {% if player.photo %}<img src="{{ player.photo.url }}" alt="{{ player.name_ar|default:player.name }}">
+      {% elif player.thumb %}<img src="{{ player.thumb }}" alt="{{ player.name_ar|default:player.name }}">
+      {% else %}{{ player.shirt_number|default:player.name|slice:":2"|upper }}{% endif %}
+    </div>
+    <div>
+      <h1 class="pl-title">{{ player.name_ar|default:player.name }}</h1>
+      <div class="pl-meta">
+        {% if player.team %}<a href="{% url 'portal:team_detail' player.team.pk %}" style="color:var(--pt-primary)">🛡️ {{ player.team.name_ar|default:player.team.name }}</a>{% endif %}
+        <span>⚽ {{ player.get_position_display }}</span>
+        {% if player.shirt_number %}<span>#️⃣ قميص {{ player.shirt_number }}</span>{% endif %}
+        {% if player.nationality %}<span>🌍 {{ player.nationality }}</span>{% endif %}
+        {% if player.preferred_foot %}<span>🦶 {{ player.preferred_foot }}</span>{% endif %}
+        {% if player.height %}<span>📏 {{ player.height }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% if avg_rating %}
+    <div class="pt-stat-box" style="min-width:110px;text-align:center">
+      <div class="pt-stat-num">{{ avg_rating|floatformat:"1u" }}</div>
+      <div class="pt-stat-lbl">⭐ متوسط التقييم</div>
+    </div>
+  {% endif %}
+</section>
+
+<div class="pl-kpis">
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ stats_summary.apps }}</div><div class="pt-stat-lbl">👕 المشاركات</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ stats_summary.goals }}</div><div class="pt-stat-lbl">⚽ الأهداف</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ stats_summary.assists }}</div><div class="pt-stat-lbl">🎯 صناعة</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num" style="color:#f59e0b">{{ stats_summary.yellows }}</div><div class="pt-stat-lbl">🟨 صفراء</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num" style="color:#ef4444">{{ stats_summary.reds }}</div><div class="pt-stat-lbl">🟥 حمراء</div></div>
+</div>
+
+<div class="hm-layout">
+  <div class="hm-main-col">
+    <section class="hm-card">
+      <h2 class="hm-card-title" style="margin-bottom:12px">📋 آخر المشاركات والتقييمات في التشكيلات</h2>
+      {% if appearances %}
+        {% for app in appearances %}
+          {% with m=app.lineup.match %}
+            <a href="{% url 'portal:match_detail' m.pk %}" class="pl-app-row">
+              <span class="pt-muted">{{ m.kickoff_at|date:"Y-m-d" }}</span>
+              <strong>{{ m.home_team.name_ar|default:m.home_team.name }} ({{ m.home_score|default:"-" }}-{{ m.away_score|default:"-" }}) {{ m.away_team.name_ar|default:m.away_team.name }}</strong>
+              <span class="pt-muted" style="text-align:center">{{ app.get_role_display }}</span>
+              <span class="pl-rate">{% if app.rating %}{{ app.rating|floatformat:"1u" }}{% else %}—{% endif %}</span>
+            </a>
+          {% endwith %}
+        {% endfor %}
+      {% else %}
+        <div class="hm-empty"><span>📋</span><div>لا توجد مشاركات مسجلة في التشكيلات لهذا اللاعب حتى الآن.</div></div>
+      {% endif %}
+    </section>
+
+    <div>{% render_ad "between_matches" %}</div>
+
+    {% if player_news %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:12px">📰 أخبار {{ player.name_ar|default:player.name }}</h3>
+        <div class="hm-news-grid">
+          {% for art in player_news %}
+            <a href="{% url 'portal:article_detail' art.slug %}" class="hm-news-card">
+              <div class="hm-news-media">
+                {% if art.cover_url %}<img src="{{ art.cover_url }}" alt="{{ art.title }}" loading="lazy">{% else %}<div class="hm-news-placeholder">⚽ هزازي سبورت</div>{% endif %}
+              </div>
+              <div class="hm-news-body">
+                <h4 class="hm-news-title">{{ art.title|truncatechars:74 }}</h4>
+                <div class="hm-meta-mini">⏱ {{ art.reading_time_minutes }} د · 👁 {{ art.views_count }}</div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+    {% if player.bio %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:8px">📝 نبذة عن اللاعب</h3>
+        <p class="pt-muted" style="font-size:13px;line-height:1.7;margin:0">{{ player.bio|truncatechars:420 }}</p>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

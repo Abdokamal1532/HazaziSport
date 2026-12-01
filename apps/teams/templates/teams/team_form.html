@@ -8,20 +8,31 @@
 {% endblock %}
 
 {% block content %}
-<section class="card" style="max-width:720px">
-  <div class="card-header"><h1 class="card-title">{% if object %}{% trans "تعديل بيانات الفريق" %}{% else %}{% trans "إضافة فريق جديد" %}{% endif %}</h1></div>
-  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:var(--sp-4)">
+<section class="pro-form-card">
+  <div class="card-header" style="margin-bottom:18px">
+    <div>
+      <h1 class="card-title">✏️ {% if object %}{% trans "تعديل كافة بيانات الفريق" %}{% else %}{% trans "إضافة فريق جديد" %}{% endif %}</h1>
+      <p class="card-subtitle">{% trans "تعديل الاسم العربي والإنجليزي، المدرب، الملعب، اللون، وجميع بيانات النادي." %}</p>
+    </div>
+    {% if object %}<a href="{% url 'teams:detail' object.pk %}" class="btn btn-secondary btn-sm">{% trans "ملف الفريق" %}</a>{% endif %}
+  </div>
+  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:18px">
     {% csrf_token %}
-    {% for field in form %}
-      <div class="form-group">
-        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
-      </div>
-    {% endfor %}
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+    {% if form.non_field_errors %}
+      <div class="pro-alert-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="pro-form-grid">
+      {% for field in form %}
+        <div class="form-group {% if field.name == 'description' %}full{% endif %}">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="pro-form-footer">
       <a href="{% url 'teams:list' %}" class="btn btn-secondary">{% trans "إلغاء" %}</a>
-      <button type="submit" class="btn btn-primary btn-gradient-shift">{% trans "حفظ" %}</button>
+      <button type="submit" class="btn btn-primary btn-gradient-shift">💾 {% trans "حفظ التعديلات" %}</button>
     </div>
   </form>
 </section>

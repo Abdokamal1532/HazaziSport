@@ -1,0 +1,116 @@
+"""Cached data loaders for Phase 6 News Center & Phase 7 Article Detail."""
+
+import re
+from typing import Any
+
+from django.core.cache import cache
+from django.core.paginator import Paginator
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+
+from apps.editorial.models import Article
+
+
+def live_articles_q(now=None) -> Q:
+    """Published articles show immediately; Scheduled articles go live once published_at <= now."""
+    now = now or timezone.now()
+    return Q(status=Article.StatusChoices.PUBLISHED) | Q(
+        status=Article.StatusChoices.SCHEDULED, published_at__isnull=False, published_at__lte=now
+    )
+
+
+def get_news_list_data(*, category: str = "", q: str = "", tag: str = "", page: int = 1) -> dict[str, Any]:
+    """Load paginated public News Center with category/search/tag filters & Most Read sidebar."""
+    now = timezone.now()
+    qs = (
+        Article.objects.filter(live_articles_q(now))
+        .filter(Q(expires_at__isnull=True) | Q(expires_at__gte=now))
+        .select_related("league", "cover_media")
+        .only(
+            "id", "title", "subtitle", "slug", "excerpt", "category", "tags",
+            "published_at", "is_breaking", "is_pinned", "views_count", "reading_time_minutes",
+            "cover_image", "cover_media__id", "cover_media__file",
+            "league__id", "league__name", "league__name_ar", "league__slug",
+        )
+    )
+    if category:
+        qs = qs.filter(category=category)
+    if tag:
+        qs = qs.filter(tags__icontains=tag)
+    if q:
+        qs = qs.filter(Q(title__icontains=q) | Q(subtitle__icontains=q) | Q(excerpt__icontains=q) | Q(tags__icontains=q))
+
+    paginator = Paginator(qs.order_by("-is_pinned", "pin_order", "-published_at", "-created_at"), 12)
+    page_obj = paginator.get_page(page)
+
+    top_articles = cache.get("portal:top_news_v1")
+    if top_articles is None:
+        top_articles = list(
+            Article.objects.filter(live_articles_q(now))
+            .only("id", "title", "slug", "views_count", "reading_time_minutes", "category")
+            .order_by("-views_count", "-published_at")[:6]
+        )
+        cache.set("portal:top_news_v1", top_articles, 60)
+
+    return {
+        "page_obj": page_obj,
+        "articles": list(page_obj.object_list),
+        "categories": Article.CategoryChoices.choices,
+        "active_category": category,
+        "active_tag": tag,
+        "search_q": q,
+        "top_articles": top_articles,
+    }
+
+
+def _youtube_embed_url(url: str) -> str:
+    m = re.search(
+        r"(?:youtube\.com/(?:watch\?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})",
+        url or "",
+    )
+    return f"https://www.youtube.com/embed/{m.group(1)}" if m else ""
+
+
+def get_article_detail_data(slug: str) -> dict[str, Any]:
+    """Load full Article Detail with blocks, gallery, entity links, SEO & related articles."""
+    now = timezone.now()
+    article = get_object_or_404(
+        Article.objects.filter(live_articles_q(now))
+        .select_related(
+            "created_by", "cover_media", "league", "team", "player", "match__home_team", "match__away_team"
+        ),
+        slug=slug,
+    )
+    Article.objects.filter(pk=article.pk).update(views_count=F("views_count") + 1)
+    article.views_count += 1
+
+    raw_blocks = article.blocks or []
+    if not raw_blocks and article.body:
+        raw_blocks = [{"type": "paragraph", "text": p.strip()} for p in article.body.split("\n\n") if p.strip()]
+    blocks = []
+    for blk in raw_blocks:
+        if not isinstance(blk, dict):
+            continue
+        item = dict(blk)
+        if item.get("type") == "embed":
+            item["yt_embed"] = _youtube_embed_url(item.get("url", ""))
+        blocks.append(item)
+
+    tags = [t.strip() for t in (article.tags or "").split(",") if t.strip()]
+    related = list(
+        Article.objects.filter(live_articles_q(now))
+        .exclude(pk=article.pk)
+        .filter(Q(category=article.category) | (Q(league_id=article.league_id) if article.league_id else Q()))
+        .select_related("cover_media")
+        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_media__file")
+        .order_by("-published_at", "-created_at")[:4]
+    )
+
+    return {
+        "article": article,
+        "blocks": blocks,
+        "gallery": article.gallery or [],
+        "tags": tags,
+        "related_articles": related,
+    }

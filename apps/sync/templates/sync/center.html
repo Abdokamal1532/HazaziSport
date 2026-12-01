@@ -7,25 +7,25 @@
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title">{% trans "مركز الجلب الحي من الـ API" %}</h1>
-    <p class="page-subtitle">{% trans "اسحب بيانات حقيقية مباشرة من المزوّدين الخمسة إلى قاعدة البيانات وشاهد تفاصيل كل ما تم جلبه فوراً." %}</p>
+    <h1 class="page-title">{% trans "مركز الجلب الحي (SofaScore + LiveScore)" %}</h1>
+    <p class="page-subtitle">{% trans "SofaScore للجلب المحلي الكامل (دوريات · أندية · لاعبين · أرشيف 15 سنة) و LiveScore مجدول كل 60 ثانية للمباريات المباشرة." %}</p>
   </div>
   <div class="page-header-actions" style="display:flex;gap:8px;flex-wrap:wrap">
     <form method="post" action="{% url 'sync:bootstrap_sofascore' %}">
       {% csrf_token %}
-      <button type="submit" class="btn btn-primary btn-sm btn-gradient-shift">🌍 {% trans "جلب شامل لأول مرة (الدوريات + الأندية + كل اللاعبين + الترتيب)" %}</button>
+      <button type="submit" class="btn btn-primary btn-sm btn-gradient-shift">🌍 {% trans "جلب شامل (SofaScore · 5 دوريات)" %}</button>
     </form>
     <form method="post" action="{% url 'sync:history_15y_sofascore' %}">
       {% csrf_token %}
-      <button type="submit" class="btn btn-secondary btn-sm">📚 {% trans "كل المباريات القادمة + أرشيف 15 سنة" %}</button>
+      <button type="submit" class="btn btn-secondary btn-sm">📚 {% trans "أرشيف 15 سنة + القادمة (SofaScore)" %}</button>
     </form>
-    <form method="post" action="{% url 'sync:sync_all' %}">
+    <form method="post" action="{% url 'sync:livescore_now' %}">
       {% csrf_token %}
-      <button type="submit" class="btn btn-secondary btn-sm">🚀 {% trans "مزامنة باقي المزوّدين" %}</button>
+      <button type="submit" class="btn btn-secondary btn-sm" style="border-color:rgba(255,77,94,0.45)">🔴 {% trans "تحديث لايف الآن (LiveScore · 60s)" %}</button>
     </form>
     <form method="post" action="{% url 'sync:wipe_db' %}" onsubmit="return confirm('هل تريد تفريغ جميع الدوريات والفرق واللاعبين والمباريات من قاعدة البيانات للتجربة من الصفر؟');">
       {% csrf_token %}
-      <button type="submit" class="btn btn-danger btn-sm">🧹 {% trans "تفريغ قاعدة البيانات (0 سجلات)" %}</button>
+      <button type="submit" class="btn btn-danger btn-sm">🧹 {% trans "تفريغ القاعدة" %}</button>
     </form>
   </div>
 </div>
@@ -54,41 +54,43 @@
   </a>
 </section>
 
-<!-- لوحة التقدّم الحي والتقرير التفصيلي لعملية الجلب -->
+<!-- لوحة التقدّم الحي لعملية الجلب -->
 {% if active_run %}
   <div id="live-run-panel" data-progress-url="{% url 'sync:run_progress_partial' active_run.pk %}">
     {% include "sync/partials/run_progress.html" with run=active_run db_stats=db_stats %}
   </div>
 {% endif %}
 
-<!-- التبويبات الخمسة -->
+<!-- 3 تبويبات مركّزة فقط -->
 <nav class="tabs-nav">
-  <a href="?tab=providers" class="tab-btn {% if tab == 'providers' %}active{% endif %}">{% trans "1. المزوّدون والجلب المباشر (5)" %}</a>
-  <a href="?tab=jobs" class="tab-btn {% if tab == 'jobs' %}active{% endif %}">{% trans "2. المهام والجدولة" %}</a>
+  <a href="?tab=providers" class="tab-btn {% if tab == 'providers' %}active{% endif %}">{% trans "1. المزوّدان (SofaScore & LiveScore)" %}</a>
+  <a href="?tab=jobs" class="tab-btn {% if tab == 'jobs' %}active{% endif %}">{% trans "2. المهام والجدولة (LiveScore كل 60 ثانية)" %}</a>
   <a href="?tab=runs" class="tab-btn {% if tab == 'runs' %}active{% endif %}">{% trans "3. سجل التشغيل" %} ({{ runs|length }})</a>
-  <a href="?tab=pending" class="tab-btn {% if tab == 'pending' %}active{% endif %}">{% trans "4. المطابقات المعلّقة" %} ({{ pending_mappings|length }})</a>
-  <a href="?tab=matrix" class="tab-btn {% if tab == 'matrix' %}active{% endif %}">{% trans "5. مصفوفة المصادر" %}</a>
 </nav>
 
 {% if tab == 'providers' %}
-  <section style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:var(--sp-4)">
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:var(--sp-4)">
     {% for item in provider_cards %}
       <article class="card card-hover" style="display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <div>
-            <h3 style="font-size:16px;font-weight:800">{{ item.cfg.display_name }}</h3>
-            <div style="font-size:11px;color:var(--muted)">{{ item.plan_label }}</div>
+            <h3 style="font-size:17px;font-weight:800">{{ item.cfg.display_name }}</h3>
+            <div style="font-size:12px;color:var(--muted)">
+              {% if item.cfg.provider == 'sofascore' %}
+                {% trans "للجلب المحلي الشامل: دوريات + أندية + لاعبين + ترتيب + أرشيف 15 سنة" %}
+              {% else %}
+                {% trans "مجدول تلقائياً كل 60 ثانية: النتائج المباشرة · الدقائق · الشوط · انتهاء المباريات" %}
+              {% endif %}
+            </div>
           </div>
-          {% if item.configured %}
-            <span class="badge badge-success">✓ {% trans "مضبوط (.env)" %}</span>
-          {% else %}
-            <span class="badge badge-cancelled">{% trans "غير مضبوط" %}</span>
-          {% endif %}
+          <span class="badge {% if item.cfg.is_enabled %}badge-success{% else %}badge-cancelled{% endif %}">
+            {% if item.cfg.is_enabled %}✓ {% trans "نشط" %}{% else %}{% trans "متوقف" %}{% endif %}
+          </span>
         </div>
 
         <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:12px">
           <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-            <span>{% trans "استهلاك الحصة" %} ({{ item.window }})</span>
+            <span>{% trans "الطلبات" %} ({{ item.window }})</span>
             <strong class="num">{{ item.used }} / {{ item.limit }}</strong>
           </div>
           <div class="progress-bar-track">
@@ -102,24 +104,13 @@
           </div>
         {% endif %}
 
-        {% if item.cfg.provider == 'sportmonks' and item.cfg.coverage_leagues %}
-          <div style="padding:10px;border-radius:10px;background:var(--primary-soft);font-size:11px">
-            <strong>{% trans "تغطية خطة Sportmonks:" %} ({{ item.cfg.coverage_leagues|length }} {% trans "دوري" %})</strong>
-            <div style="margin-top:4px;color:var(--muted)">
-              {% for lg in item.cfg.coverage_leagues|slice:":6" %}{{ lg.league_name }}{% if not forloop.last %} · {% endif %}{% endfor %}
-            </div>
-          </div>
-        {% endif %}
-
-        <!-- أزرار الجلب الحقيقي المباشر لهذا المزوّد -->
         <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px;border-block-start:1px solid var(--border-subtle)">
-          <div style="font-size:11px;font-weight:700;color:var(--muted)">{% trans "جلب بيانات حقيقية إلى قاعدة البيانات:" %}</div>
           {% for job in item.jobs %}
             <form method="post" action="{% url 'sync:job_run' job.pk %}">
               {% csrf_token %}
               <button type="submit" class="btn btn-primary btn-sm btn-gradient-shift" style="width:100%;justify-content:space-between">
                 <span>📥 {{ job.name_ar }}</span>
-                <span style="font-size:11px;opacity:0.85">{% trans "جلب الآن" %}</span>
+                <span style="font-size:11px;opacity:0.85">{{ job.interval_seconds }}s · {% trans "تشغيل" %}</span>
               </button>
             </form>
           {% endfor %}
@@ -142,25 +133,29 @@
   </section>
 
 {% elif tab == 'jobs' %}
+  <div class="card" style="padding:14px;margin-bottom:var(--sp-4);background:var(--surface-2);font-size:13px">
+    ⏱️ <strong>{% trans "تشغيل الجدولة التلقائية كل 60 ثانية (LiveScore):" %}</strong>
+    <code style="direction:ltr;display:inline-block;padding:2px 8px;border-radius:6px;background:var(--surface)">python manage.py run_scheduler --sleep 60</code>
+  </div>
   <div class="table-wrap">
     <table class="data-table responsive-cards">
       <thead><tr><th>{% trans "المهمة" %}</th><th>{% trans "المزوّد" %}</th><th>{% trans "التكرار" %}</th><th>{% trans "آخر تشغيل" %}</th><th>{% trans "الحالة" %}</th><th>{% trans "إجراء" %}</th></tr></thead>
       <tbody>
         {% for job in jobs %}
           <tr>
-            <td data-label="{% trans 'المهمة' %}"><strong>{{ job.name_ar }}</strong><div class="num" style="font-size:11px;color:var(--muted)">{{ job.key }}</div></td>
+            <td data-label="{% trans 'المهمة' %}"><strong>{{ job.name_ar }}</strong><div style="font-size:11px;color:var(--muted)">{{ job.key }}</div></td>
             <td data-label="{% trans 'المزوّد' %}"><span class="badge badge-teal">{{ job.provider }}</span></td>
             <td data-label="{% trans 'التكرار' %}" class="num">{{ job.interval_seconds }}s</td>
-            <td data-label="{% trans 'آخر تشغيل' %}" class="num" style="font-size:12px">{{ job.last_run_at|date:"Y-m-d H:i"|default:"—" }}</td>
+            <td data-label="{% trans 'آخر تشغيل' %}" class="num">{{ job.last_run_at|date:"Y-m-d H:i:s"|default:"—" }}</td>
             <td data-label="{% trans 'الحالة' %}">
-              {% if job.consecutive_failures >= 5 %}<span class="badge badge-cancelled">⚠️ {% trans "قاطع الدائرة" %}</span>
-              {% elif job.is_enabled %}<span class="badge badge-success">{% trans "مفعّلة" %}</span>
-              {% else %}<span class="badge badge-finished">{% trans "معطّلة" %}</span>{% endif %}
+              <span class="badge {% if job.is_enabled %}badge-success{% else %}badge-cancelled{% endif %}">
+                {% if job.is_enabled %}{% trans "مفعّلة" %}{% else %}{% trans "متوقفة" %}{% endif %}
+              </span>
             </td>
             <td data-label="{% trans 'إجراء' %}">
-              <div style="display:flex;gap:6px">
-                <form method="post" action="{% url 'sync:job_toggle' job.pk %}">{% csrf_token %}<button type="submit" class="btn btn-secondary btn-sm">{% if job.is_enabled %}{% trans "إيقاف" %}{% else %}{% trans "تفعيل" %}{% endif %}</button></form>
+              <div class="table-actions">
                 <form method="post" action="{% url 'sync:job_run' job.pk %}">{% csrf_token %}<button type="submit" class="btn btn-primary btn-sm">{% trans "تشغيل الآن" %}</button></form>
+                <form method="post" action="{% url 'sync:job_toggle' job.pk %}">{% csrf_token %}<button type="submit" class="btn btn-secondary btn-sm">{% if job.is_enabled %}{% trans "إيقاف" %}{% else %}{% trans "تفعيل" %}{% endif %}</button></form>
               </div>
             </td>
           </tr>
@@ -169,155 +164,69 @@
     </table>
   </div>
 
-{% elif tab == 'runs' %}
+{% else %}
   <div class="table-wrap">
     <table class="data-table responsive-cards">
-      <thead><tr><th>{% trans "الوقت (UTC)" %}</th><th>{% trans "المهمة" %}</th><th>{% trans "الحالة" %}</th><th>{% trans "جديد / محدَّث / فاشل" %}</th><th>{% trans "المدة" %}</th><th>{% trans "تفاصيل ما تم جلبه" %}</th></tr></thead>
+      <thead><tr><th>{% trans "الوقت (UTC)" %}</th><th>{% trans "المهمة" %}</th><th>{% trans "الحالة" %}</th><th>{% trans "جديد / محدَّث / فاشل" %}</th><th>{% trans "المدة" %}</th><th>{% trans "التفاصيل" %}</th></tr></thead>
       <tbody>
-        {% for r in runs %}
+        {% for run in runs %}
           <tr>
-            <td data-label="{% trans 'الوقت' %}" class="num" style="font-size:12px">{{ r.started_at|date:"Y-m-d H:i:s" }}</td>
-            <td data-label="{% trans 'المهمة' %}"><strong>{{ r.job.name_ar }}</strong></td>
-            <td data-label="{% trans 'الحالة' %}"><span class="badge {% if r.status == 'success' %}badge-success{% elif r.status == 'plan_restricted' %}badge-postponed{% elif r.status == 'failed' %}badge-cancelled{% else %}badge-teal{% endif %}">{{ r.get_status_display }}</span></td>
-            <td data-label="{% trans 'النتائج' %}" class="num">{{ r.created_count }} / {{ r.updated_count }} / {{ r.failed_count }}</td>
-            <td data-label="{% trans 'المدة' %}" class="num">{{ r.duration_seconds|default:"—" }}s</td>
-            <td data-label="{% trans 'التفاصيل' %}" style="font-size:12px;color:{% if r.error_text %}var(--danger){% else %}var(--muted){% endif %}">
-              {% if r.error_text %}{{ r.error_text }}{% elif r.summary_payload.description %}{{ r.summary_payload.description }}{% else %}—{% endif %}
-              <a href="?tab=runs&run={{ r.pk }}" style="margin-inline-start:6px;font-weight:700">{% trans "عرض التقرير" %}</a>
+            <td data-label="{% trans 'الوقت' %}" class="num">{{ run.started_at|date:"Y-m-d H:i:s" }}</td>
+            <td data-label="{% trans 'المهمة' %}"><strong>{{ run.job.name_ar }}</strong></td>
+            <td data-label="{% trans 'الحالة' %}">
+              <span class="badge {% if run.status == 'success' %}badge-success{% elif run.status == 'running' %}badge-live{% else %}badge-cancelled{% endif %}">
+                {{ run.get_status_display }} ({{ run.progress_pct }}%)
+              </span>
+            </td>
+            <td data-label="{% trans 'النتائج' %}" class="num">+{{ run.created_count }} / ~{{ run.updated_count }} / ✕{{ run.failed_count }}</td>
+            <td data-label="{% trans 'المدة' %}" class="num">{{ run.duration_seconds|default:"—" }}s</td>
+            <td data-label="{% trans 'التفاصيل' %}" style="font-size:12px;max-width:340px">
+              {% if run.error_text %}<span style="color:var(--danger)">{{ run.error_text }}</span>{% else %}{{ run.summary_payload.description|default:run.current_step|default:"—" }}{% endif %}
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="6" style="text-align:center;color:var(--muted)">{% trans "لم يتم تشغيل أي مهمة بعد." %}</td></tr>
+          <tr><td colspan="6">{% include "components/empty_state.html" with icon_name="cpu" title="لا توجد عمليات جلب مسجلة بعد" %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-
-{% elif tab == 'pending' %}
-  {% if pending_mappings %}
-    <!-- شريط التحديد المتعدد والإجراءات الجماعية (Bulk Actions) -->
-    <form method="post" action="{% url 'sync:pending_bulk_resolve' %}" id="bulk-pending-form" class="card" style="position:sticky;top:10px;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 18px;border:1.5px solid var(--primary)">
-      {% csrf_token %}
-      <label style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:800;font-size:13px">
-        <input type="checkbox" id="pending-select-all" style="width:18px;height:18px;accent-color:var(--primary);cursor:pointer">
-        <span>{% trans "تحديد الكل" %}</span>
-        <span class="badge badge-teal num" id="pending-selected-count">0 / {{ pending_mappings|length }}</span>
-      </label>
-
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button type="submit" name="action" value="link_best" class="btn btn-primary btn-sm">🔗 {% trans "ربط المحدد بأفضل مرشّح" %}</button>
-        <button type="submit" name="action" value="create_new" class="btn btn-secondary btn-sm">➕ {% trans "إنشاء المحدد كجديد" %}</button>
-        <button type="submit" name="action" value="ignore" class="btn btn-danger btn-sm">🚫 {% trans "تجاهل المحدد" %}</button>
-        <span style="opacity:0.3">|</span>
-        <button type="submit" name="action" value="create_new" onclick="this.form.querySelector('#bulk-apply-all').value='1'; return confirm('إنشاء جميع المطابقات المعلّقة ({{ pending_mappings|length }}) كسجلات جديدة؟');" class="btn btn-ghost btn-sm">⚡ {% trans "إنشاء الكل" %}</button>
-        <button type="submit" name="action" value="ignore" onclick="this.form.querySelector('#bulk-apply-all').value='1'; return confirm('تجاهل جميع المطابقات المعلّقة ({{ pending_mappings|length }})؟');" class="btn btn-ghost btn-sm" style="color:var(--danger)">🧹 {% trans "تجاهل الكل" %}</button>
-        <input type="hidden" name="apply_all" id="bulk-apply-all" value="0">
-      </div>
-    </form>
-
-    <div style="display:flex;flex-direction:column;gap:12px">
-      {% for pm in pending_mappings %}
-        <article class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-          <label style="display:inline-flex;align-items:center;gap:10px;cursor:pointer">
-            <input type="checkbox" name="selected_ids" value="{{ pm.pk }}" form="bulk-pending-form" class="pending-item-cb" style="width:18px;height:18px;accent-color:var(--primary);cursor:pointer">
-            <span class="badge badge-gold">{{ pm.entity_type }} · {{ pm.provider }}</span>
-            <strong>{{ pm.payload.name|default:pm.external_id }}</strong>
-            <span class="badge badge-teal num">{{ pm.best_score }}%</span>
-          </label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            {% for cand in pm.candidates %}
-              <form method="post" action="{% url 'sync:pending_resolve' pm.pk %}">
-                {% csrf_token %}<input type="hidden" name="action" value="link"><input type="hidden" name="target_id" value="{{ cand.id }}">
-                <button type="submit" class="btn btn-primary btn-sm">{% trans "اربط بـ" %} {{ cand.name }} ({{ cand.score }}%)</button>
-              </form>
-            {% endfor %}
-            <form method="post" action="{% url 'sync:pending_resolve' pm.pk %}">{% csrf_token %}<input type="hidden" name="action" value="create_new"><button type="submit" class="btn btn-secondary btn-sm">{% trans "أنشئ جديداً" %}</button></form>
-            <form method="post" action="{% url 'sync:pending_resolve' pm.pk %}">{% csrf_token %}<input type="hidden" name="action" value="ignore"><button type="submit" class="btn btn-ghost btn-sm">{% trans "تجاهل" %}</button></form>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-
-    <script>
-    (function () {
-      var selectAll = document.getElementById("pending-select-all");
-      var badge = document.getElementById("pending-selected-count");
-      var boxes = Array.prototype.slice.call(document.querySelectorAll(".pending-item-cb"));
-      function updateCount() {
-        var checked = boxes.filter(function (cb) { return cb.checked; }).length;
-        if (badge) badge.textContent = checked + " / " + boxes.length;
-        if (selectAll) selectAll.checked = boxes.length > 0 && checked === boxes.length;
-      }
-      if (selectAll) {
-        selectAll.addEventListener("change", function () {
-          boxes.forEach(function (cb) { cb.checked = selectAll.checked; });
-          updateCount();
-        });
-      }
-      boxes.forEach(function (cb) { cb.addEventListener("change", updateCount); });
-    })();
-    </script>
-  {% else %}
-    {% include "components/empty_state.html" with icon_name="check" title="لا توجد مطابقات معلّقة حالياً" subtitle="جميع الكيانات متطابقة بنجاح." %}
-  {% endif %}
-
-{% else %}
-  <section class="card">
-    <div class="card-header">
-      <div>
-        <h3 class="card-title">{% trans "مصفوفة أولويات المصادر (Source of Truth — للقراءة فقط)" %}</h3>
-        <p class="card-subtitle">{% trans "التعديل اليدوي المقفل 🔒 له الأولوية القصوى دائماً، والمصدر الأقل يملأ الحقول الفارغة فقط." %}</p>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead><tr><th>{% trans "نوع البيانات" %}</th><th>{% trans "ترتيب الأولوية (الأول هو المرجع)" %}</th></tr></thead>
-        <tbody>
-          {% for row in source_matrix %}
-            <tr><td><strong>{{ row.data_type }}</strong></td><td><span class="badge badge-teal">{{ row.order }}</span></td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
 {% endif %}
 
-{% if active_run %}
 <script>
-(function () {
-  var panel = document.getElementById("live-run-panel");
+(() => {
+  const panel = document.getElementById('live-run-panel');
   if (!panel) return;
-  var url = panel.getAttribute("data-progress-url");
-  if (!url) return;
+  const url = panel.dataset.progressUrl;
+  let timer = null;
 
-  function syncCounters(root) {
-    var sec = root.querySelector("[data-run-status]");
-    if (!sec) return null;
-    ["leagues", "teams", "players", "matches", "standings"].forEach(function (key) {
-      var el = document.getElementById("stat-db-" + key);
-      var val = sec.getAttribute("data-db-" + key);
-      if (el && val !== null) el.textContent = val;
-    });
-    return sec.getAttribute("data-run-status");
+  async function poll() {
+    const inner = panel.querySelector('[data-run-status]');
+    if (!inner || inner.dataset.runStatus !== 'running') {
+      if (timer) clearInterval(timer);
+      return;
+    }
+    try {
+      const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      if (!res.ok) return;
+      panel.innerHTML = await res.text();
+      const updated = panel.querySelector('[data-run-status]');
+      if (updated) {
+        const stats = {
+          leagues: updated.dataset.dbLeagues, teams: updated.dataset.dbTeams,
+          players: updated.dataset.dbPlayers, matches: updated.dataset.dbMatches,
+          standings: updated.dataset.dbStandings,
+        };
+        Object.entries(stats).forEach(([k, v]) => {
+          const el = document.getElementById(`stat-db-${k}`);
+          if (el && v !== undefined) el.textContent = v;
+        });
+        if (updated.dataset.runStatus !== 'running' && timer) clearInterval(timer);
+      }
+    } catch { /* retry next tick */ }
   }
-
-  var initialStatus = syncCounters(panel);
-  if (initialStatus !== "running") return;
-
-  var timer = setInterval(function () {
-    fetch(url, { credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" } })
-      .then(function (resp) { return resp.ok ? resp.text() : null; })
-      .then(function (html) {
-        if (!html) return;
-        panel.innerHTML = html;
-        var st = syncCounters(panel);
-        if (st && st !== "running") {
-          clearInterval(timer);
-        }
-      })
-      .catch(function () {});
-  }, 700);
+  if (panel.querySelector('[data-run-status]')?.dataset.runStatus === 'running') {
+    timer = setInterval(poll, 700);
+  }
 })();
 </script>
-{% endif %}
 {% endblock %}

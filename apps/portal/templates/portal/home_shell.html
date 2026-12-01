@@ -1,0 +1,46 @@
+{% extends "portal/base_portal.html" %}
+{% load portal_ads %}
+
+{% block portal_content %}
+<section class="pt-hero-card">
+  <div class="pt-hero-badge">✅ المرحلة 0 مكتملة — التأسيس المشترك للموقع العام</div>
+  <h1 class="pt-hero-title">أهلاً بك في بوابة <span class="pt-accent">هزازي سبورت</span> العامة</h1>
+  <p class="pt-muted" style="max-width:680px;line-height:1.8;margin:0 auto 20px">
+    تم تجهيز الهيكل الأساسي المشترك بالكامل: الهيدر الزجاجي، قائمة البطولات الـ 7، شريط الأخبار العاجلة، الوضع الليلي والنهاري، شريط الموبايل السفلي، نظام المفضلة، الكاش السريع لـ Neon، ومواضع إعلانات Adsterra / AdSense.
+  </p>
+
+  <div class="pt-status-grid">
+    <div class="pt-stat-box">
+      <div class="pt-stat-num">{{ portal_live_count }}</div>
+      <div class="pt-stat-lbl">🔴 مباريات مباشرة الآن</div>
+    </div>
+    <div class="pt-stat-box">
+      <div class="pt-stat-num">{{ portal_competition_groups|length }}</div>
+      <div class="pt-stat-lbl">🏆 أقسام البطولات الجاهزة</div>
+    </div>
+    <div class="pt-stat-box">
+      <div class="pt-stat-num">{{ portal_breaking_news|length }}</div>
+      <div class="pt-stat-lbl">⚡ أخبار عاجلة نشطة</div>
+    </div>
+    <div class="pt-stat-box">
+      <div class="pt-stat-num">{% if portal_ads_enabled %}مفعّل{% else %}متوقف{% endif %}</div>
+      <div class="pt-stat-lbl">📢 محرك الإعلانات</div>
+    </div>
+  </div>
+</section>
+
+<section style="margin-top:22px">
+  <h2 class="pt-sec-title">🏆 أقسام البطولات الـ 7 (متصلة مباشرة بقاعدة البيانات)</h2>
+  <div class="pt-cards-7">
+    {% for grp in portal_competition_groups %}
+      <div class="pt-cat-card">
+        <span class="pt-cat-emoji">{{ grp.icon }}</span>
+        <strong>{{ grp.label }}</strong>
+        <span class="pt-cat-count">{{ grp.count }} بطولة</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div style="margin-top:22px">{% render_ad "between_matches" %}</div>
+{% endblock %}

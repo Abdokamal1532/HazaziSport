@@ -10,7 +10,7 @@ from apps.core.models import AuditedModel, ExternalIdsMixin, SyncTrackedMixin
 
 
 def classify_league_category(name: str, name_ar: str = "") -> str:
-    """Automatically classify any league/tournament into its tier/category from EN+AR names."""
+    """Automatically classify any league/tournament into its 7 clean categories from EN+AR names."""
     text = f"{name or ''} {name_ar or ''}".lower()
     if any(k in text for k in ("women", "feminine", "feminin", "frauen", "damer", "سيدات", "نسائ")):
         return "women"
@@ -21,9 +21,18 @@ def classify_league_category(name: str, name_ar: str = "") -> str:
     if any(
         k in text
         for k in (
-            "champions league", "europa", "conference league", "libertadores", "sudamericana",
-            "world cup", "nations league", "afcon", "asian cup", "euro ", "copa america",
-            "أبطال أوروبا", "أبطال أفريقيا", "أبطال آسيا", "كأس العالم", "الدوري الأوروبي", "دوري الأمم",
+            "world cup", "nations league", "afcon", "africa cup of nations", "asian cup",
+            "european championship", "euro ", "copa america", "arab cup", "gold cup",
+            "كأس العالم", "أمم أفريقيا", "أمم أوروبا", "دوري الأمم", "كأس آسيا", "كأس العرب",
+        )
+    ):
+        return "national"
+    if any(
+        k in text
+        for k in (
+            "champions league", "europa", "conference league", "confederation cup",
+            "libertadores", "sudamericana", "super cup", "club world",
+            "أبطال أوروبا", "أبطال أفريقيا", "أبطال آسيا", "الدوري الأوروبي", "الكونفيدرالية", "السوبر الأوروبي", "السوبر الأفريقي",
         )
     ):
         return "continental"
@@ -34,7 +43,7 @@ def classify_league_category(name: str, name_ar: str = "") -> str:
         for k in (
             "championship", "league one", "league two", "serie b", "serie c", "ligue 2",
             "laliga 2", "la liga 2", "2. bundesliga", "segunda", "eerste", "division 2",
-            "الدرجة الثانية", "دوري 2", "القسم الثاني", "الثانية",
+            "الدرجة الثانية", "دوري 2", "القسم الثاني", "الثانية", "الدرجة الأولى",
         )
     ):
         return "second_tier"
@@ -48,12 +57,13 @@ class League(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
         INTERNATIONAL = "international", _("International")
 
     class CategoryChoices(models.TextChoices):
-        FIRST_TIER = "first_tier", _("الدرجة الأولى / الممتاز")
+        FIRST_TIER = "first_tier", _("الدوريات الممتازة")
         SECOND_TIER = "second_tier", _("الدرجة الثانية والأدنى")
-        CONTINENTAL = "continental", _("البطولات القارية والدولية")
-        CUP = "cup", _("الكؤوس")
-        YOUTH = "youth", _("الشباب والناشئين")
+        CUP = "cup", _("الكؤوس المحلية والسوبر")
+        CONTINENTAL = "continental", _("البطولات القارية للأندية")
+        NATIONAL = "national", _("بطولات المنتخبات")
         WOMEN = "women", _("كرة السيدات")
+        YOUTH = "youth", _("الشباب والناشئين")
 
     name = models.CharField(_("Name"), max_length=160, db_index=True)
     name_ar = models.CharField(_("Arabic Name"), max_length=160, blank=True)

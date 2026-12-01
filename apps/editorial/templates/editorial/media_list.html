@@ -1,0 +1,73 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n ui_tags %}
+
+{% block title %}{% trans "مكتبة الوسائط — هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% trans "مكتبة الوسائط" %}</span>{% endblock %}
+
+{% block content %}
+<div class="page-header pro-anim">
+  <div>
+    <h1 class="page-title">🖼️ {% trans "مكتبة الوسائط والصور" %}</h1>
+    <p class="page-subtitle">{% trans "رفع متعدد بضغطة واحدة مع تحويل وضغط تلقائي إلى WebP ونسخ الرابط مباشرة للأخبار والإعلانات." %}</p>
+  </div>
+</div>
+
+<!-- منطقة الرفع البسيطة -->
+<section class="pro-filter-card pro-anim" style="border-style:dashed;border-color:var(--primary)">
+  <form method="post" action="{% url 'editorial:media_upload' %}" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:12px">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:10px;align-items:center">
+      <input type="file" name="files" multiple accept="image/*" required class="input" style="padding:10px">
+      <select name="folder" class="select">
+        {% for val, lbl in folders %}<option value="{{ val }}">{% trans "مجلد:" %} {{ lbl }}</option>{% endfor %}
+      </select>
+      <input type="text" name="tags" class="input" placeholder="{% trans 'وسوم اختيارية (ديربي، شعار...)' %}">
+      <button type="submit" class="btn btn-primary btn-gradient-shift">📤 {% trans "رفع وضغط WebP" %}</button>
+    </div>
+    <input type="hidden" name="to_webp" value="1">
+  </form>
+</section>
+
+<section class="pro-filter-card pro-anim">
+  <form method="get" class="pro-search-row">
+    <div class="pro-search-box">
+      <span class="pro-search-icon">{% ui_icon "search" 17 %}</span>
+      <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم الصورة أو الوسم...' %}">
+    </div>
+    <select name="folder" class="select" style="width:auto;min-width:150px;min-height:44px">
+      <option value="">{% trans "كل المجلدات" %}</option>
+      {% for val, lbl in folders %}<option value="{{ val }}" {% if request.GET.folder == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+    {% if request.GET.q or request.GET.folder %}<a href="{% url 'editorial:media_list' %}" class="btn btn-secondary">✕ {% trans "مسح" %}</a>{% endif %}
+  </form>
+</section>
+
+{% if assets %}
+  <section class="pro-stagger" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:var(--sp-4)">
+    {% for a in assets %}
+      <article class="pro-card" style="padding:12px">
+        <div style="height:145px;border-radius:10px;overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center">
+          <img src="{{ a.file.url }}" alt="{{ a.alt_text|default:a.title }}" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:14px">{{ a.title|truncatechars:32 }}</div>
+          <div class="num" style="font-size:11px;color:var(--muted)">
+            {{ a.get_folder_display }} · {{ a.width }}×{{ a.height }} · {{ a.file_size_kb }} KB
+          </div>
+          {% if a.used_articles or a.used_ads %}
+            <div style="font-size:11px;color:var(--primary);margin-top:3px">🔗 {% trans "مستخدمة في:" %} {{ a.used_articles }} {% trans "خبر" %} · {{ a.used_ads }} {% trans "إعلان" %}</div>
+          {% endif %}
+        </div>
+        <div style="display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--border-subtle)">
+          <button type="button" class="btn btn-secondary btn-sm" style="flex:1" onclick="navigator.clipboard.writeText('{{ a.file.url }}');this.textContent='✔ تم النسخ'">📋 {% trans "نسخ الرابط" %}</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger)" data-confirm-delete="{% url 'editorial:media_delete' a.pk %}" data-confirm-text="{% if a.used_articles or a.used_ads %}⚠ تحذير: هذه الصورة مستخدمة حالياً! {% endif %}{% trans 'حذف الصورة:' %} {{ a.title }}">{% ui_icon "trash-2" 15 %}</button>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+  {% include "components/pagination.html" %}
+{% else %}
+  {% include "components/empty_state.html" with icon_name="image" title="مكتبة الوسائط فارغة — ارفع أول صورة بالأعلى" %}
+{% endif %}
+{% endblock %}

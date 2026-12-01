@@ -6,15 +6,28 @@ from typing import Any
 
 from django.utils import timezone
 
-from apps.matches.models import Lineup, LineupChange, LineupPlayer, Match, MatchEvent
-from apps.players.models import Player
-from apps.sync.mappings.positions import map_position
+from apps.matches.models import Lineup, LineupPlayer, Match
 from apps.sync.matching.similarity import name_similarity
 from apps.sync.providers.base import ProviderError
 from apps.sync.providers.sofascore import SofaScoreProvider
-from apps.sync.services.espn_summary import _grid_for_index
-from apps.teams.models import Team
+from apps.sync.services.sofascore_incidents import (
+    apply_sofascore_incidents,
+    get_or_create_sofa_player,
+)
 from apps.teams.services.squad_enrich import clean_club_name
+
+
+def _grid_for_index(idx: int, formation: str) -> tuple[int, int]:
+    """Map 0-based starter index to (row, col) on a 5-row pitch grid."""
+    if idx == 0:
+        return 1, 3
+    lines, cursor = [int(x) for x in formation.split("-") if x.isdigit()] or [4, 3, 3], 1
+    for row_i, count in enumerate(lines, start=2):
+        if idx < cursor + count:
+            return min(5, row_i), max(1, min(5, round(1 + (idx - cursor + 0.5) * 4 / max(1, count))))
+        cursor += count
+    return 5, 3
+
 
 SOFA_STAT_LABELS: dict[str, str] = {
     "ballPossession": "الاستحواذ (%)", "expectedGoals": "الأهداف المتوقعة (xG)",
@@ -36,8 +49,12 @@ def _match_teams_score(match: Match, ev: dict[str, Any]) -> float:
 
 
 def find_sofascore_event_for_match(provider: SofaScoreProvider, match: Match) -> dict[str, Any] | None:
-    """Locate the SofaScore event dict matching a DB Match by sofascore_id, live feed, or date."""
+    """Locate the FULL SofaScore event dict (with status, score & time) by sofascore_id, live feed, or date."""
     if match.sofascore_id:
+        with suppress(ProviderError):
+            ev = (provider.fetch_event(match.sofascore_id) or {}).get("event")
+            if isinstance(ev, dict) and ev.get("id"):
+                return ev
         return {"id": match.sofascore_id}
     candidates: list[dict[str, Any]] = []
     with suppress(ProviderError):
@@ -48,11 +65,8 @@ def find_sofascore_event_for_match(provider: SofaScoreProvider, match: Match) ->
     sched: list[dict[str, Any]] = []
     with suppress(ProviderError):
         sched = provider.fetch_scheduled_events(match.kickoff_at.strftime("%Y-%m-%d")).get("events") or []
-    best, best_sc = None, 0.0
-    for ev in sched:
-        sc = _match_teams_score(match, ev)
-        if sc > best_sc:
-            best_sc, best = sc, ev
+    scored = [(_match_teams_score(match, ev), ev) for ev in sched]
+    best_sc, best = max(scored, key=lambda pair: pair[0], default=(0.0, None))
     return best if best and best_sc >= 72.0 else None
 
 
@@ -71,38 +85,55 @@ def apply_sofascore_header(match: Match, ev: dict[str, Any]) -> bool:
             match.status = new_st
             dirty.append("status")
         period_ts = (ev.get("time") or {}).get("currentPeriodStartTimestamp")
-        if period_ts:
-            minute = min(90, max(1, int((time.time() - int(period_ts)) / 60)) + (45 if "2nd" in st_desc else 0))
+        if new_st == Match.StatusChoices.HALFTIME:
+            if match.clock_display != "HT":
+                match.clock_display = "HT"
+                dirty.append("clock_display")
+        elif "penalt" in st_desc:
+            ph, pa = (ev.get("homeScore") or {}).get("penalties"), (ev.get("awayScore") or {}).get("penalties")
+            clk = f"PEN|{ph}-{pa}" if ph is not None and pa is not None else "PEN"
+            if match.clock_display != clk:
+                match.clock_display = clk
+                dirty.append("clock_display")
+        elif period_ts:
+            offset = 90 if "extra" in st_desc else (45 if "2nd" in st_desc else 0)
+            elapsed = max(1, int((time.time() - int(period_ts)) / 60))
+            base_cap = 45 if offset == 0 else (90 if offset == 45 else 120)
+            raw_min = offset + elapsed
+            if raw_min > base_cap:
+                clk = f"{base_cap}+{raw_min - base_cap}'"
+                minute = base_cap
+            else:
+                clk = f"{raw_min}'"
+                minute = raw_min
             if match.minute != minute:
                 match.minute = minute
                 dirty.append("minute")
-    elif st_type == "finished" and match.status != Match.StatusChoices.FINISHED:
-        match.status, match.minute = Match.StatusChoices.FINISHED, 90
-        dirty.extend(["status", "minute"])
+            if match.clock_display != clk:
+                match.clock_display = clk
+                dirty.append("clock_display")
+    elif st_type == "finished":
+        ph, pa = (ev.get("homeScore") or {}).get("penalties"), (ev.get("awayScore") or {}).get("penalties")
+        if "penalt" in st_desc or (ph is not None and pa is not None):
+            clk = f"AP|{ph}-{pa}" if ph is not None and pa is not None else "AP"
+        elif "extra" in st_desc:
+            clk = "AET"
+        else:
+            clk = "FT"
+        if match.status != Match.StatusChoices.FINISHED:
+            match.status, match.minute = Match.StatusChoices.FINISHED, 90
+            dirty.extend(["status", "minute"])
+        if match.clock_display != clk:
+            match.clock_display = clk
+            dirty.append("clock_display")
     for attr, val in (("home_score", h_score), ("away_score", a_score)):
         if val is not None and getattr(match, attr) != int(val):
             setattr(match, attr, int(val))
             dirty.append(attr)
-    if dirty:
-        match.save(update_fields=[*dict.fromkeys(dirty), "updated_at"])
-        return True
-    return False
-
-
-def _get_or_create_player(team: Team, p_info: dict[str, Any], shirt: int | None = None) -> Player | None:
-    clean = (p_info.get("name") or p_info.get("shortName") or "").strip()[:160]
-    if not clean:
-        return None
-    ext_id, ar = str(p_info.get("id") or ""), ((p_info.get("fieldTranslations") or {}).get("nameTranslation") or {}).get("ar") or ""
-    if ext_id and (found := Player.objects.filter(sofascore_id=ext_id).first()):
-        return found
-    if existing := Player.objects.filter(team=team, name__iexact=clean).first():
-        if ext_id and not existing.sofascore_id and not Player.objects.filter(sofascore_id=ext_id).exists():
-            existing.sofascore_id = ext_id
-            existing.save(update_fields=["sofascore_id", "updated_at"])
-        return existing
-    use_ext = ext_id if ext_id and not Player.objects.filter(sofascore_id=ext_id).exists() else None
-    return Player.objects.create(name=clean, name_ar=ar[:160], team=team, position=map_position(str(p_info.get("position") or "")), shirt_number=shirt, sofascore_id=use_ext, source="sofascore")
+    if not dirty:
+        return False
+    match.save(update_fields=[*dict.fromkeys(dirty), "updated_at"])
+    return True
 
 
 def apply_sofascore_lineups(match: Match, raw: dict[str, Any]) -> int:
@@ -119,26 +150,22 @@ def apply_sofascore_lineups(match: Match, raw: dict[str, Any]) -> int:
             defaults={"formation": formation, "is_confirmed": bool(raw.get("confirmed", True)), "fetched_at": timezone.now()},
         )
         lineup.players.all().delete()
-        batch: list[LineupPlayer] = []
-        starter_idx = 0
+        batch, starter_idx = [], 0
         for item in players_raw:
             p_info = item.get("player") or {}
             jersey = str(item.get("shirtNumber") or item.get("jerseyNumber") or "")
             shirt = int(jersey) if jersey.isdigit() else None
-            player = _get_or_create_player(team, p_info, shirt)
-            if not player:
+            if not (player := get_or_create_sofa_player(team, p_info, shirt)):
                 continue
             is_sub = bool(item.get("substitute"))
             row, col = (None, None) if is_sub else _grid_for_index(starter_idx, formation)
-            if not is_sub:
-                starter_idx += 1
+            starter_idx += 0 if is_sub else 1
             raw_rating = (item.get("statistics") or {}).get("rating")
-            rating = float(raw_rating) if raw_rating is not None else None
             batch.append(LineupPlayer(
                 lineup=lineup, player=player,
                 role=LineupPlayer.RoleChoices.BENCH if is_sub else LineupPlayer.RoleChoices.STARTER,
                 shirt_number=shirt, position=str(item.get("position") or p_info.get("position") or "")[:8],
-                grid_row=row, grid_col=col, rating=rating,
+                grid_row=row, grid_col=col, rating=float(raw_rating) if raw_rating is not None else None,
             ))
         if batch:
             LineupPlayer.objects.bulk_create(batch, ignore_conflicts=True)
@@ -149,66 +176,10 @@ def apply_sofascore_lineups(match: Match, raw: dict[str, Any]) -> int:
     return saved
 
 
-def apply_sofascore_incidents(match: Match, raw: dict[str, Any]) -> int:
-    """Apply goals, assists, cards, VAR & substitutions (syncing subbed_in/out on LineupPlayer)."""
-    saved = 0
-    for inc in raw.get("incidents") or []:
-        itype, minute = (inc.get("incidentType") or "").lower(), int(inc.get("time") or 0)
-        if minute <= 0 and itype != "period":
-            continue
-        team = match.home_team if inc.get("isHome") else match.away_team
-        if itype == "goal":
-            cls = inc.get("incidentClass") or ""
-            ev_type = MatchEvent.EventType.OWN_GOAL if cls == "ownGoal" else (MatchEvent.EventType.PENALTY if cls == "penalty" else MatchEvent.EventType.GOAL)
-            MatchEvent.objects.get_or_create(
-                match=match, team=team, minute=minute, type=ev_type, player=_get_or_create_player(team, inc.get("player") or {}),
-                defaults={"related_player": _get_or_create_player(team, inc.get("assist1") or {}), "detail": str(cls or "Goal")[:160]},
-            )
-            saved += 1
-        elif itype == "card":
-            cls = (inc.get("incidentClass") or "").lower()
-            MatchEvent.objects.get_or_create(
-                match=match, team=team, minute=minute,
-                type=MatchEvent.EventType.RED if "red" in cls else MatchEvent.EventType.YELLOW,
-                player=_get_or_create_player(team, inc.get("player") or {}),
-                defaults={"detail": str(inc.get("reason") or cls)[:160]},
-            )
-            saved += 1
-        elif itype == "substitution":
-            out_info, in_info = inc.get("playerOut") or {}, inc.get("playerIn") or {}
-            out_p, in_p = _get_or_create_player(team, out_info), _get_or_create_player(team, in_info)
-            out_n, in_n = out_info.get("name") or "", in_info.get("name") or ""
-            MatchEvent.objects.get_or_create(
-                match=match, team=team, minute=minute, type=MatchEvent.EventType.SUBST, player=out_p,
-                defaults={"related_player": in_p, "detail": f"تبديل: خروج {out_n} · دخول {in_n}"[:160]},
-            )
-            if out_p:
-                LineupPlayer.objects.filter(lineup__match=match, lineup__team=team, player=out_p).update(subbed_out_minute=minute)
-            if in_p:
-                LineupPlayer.objects.filter(lineup__match=match, lineup__team=team, player=in_p).update(subbed_in_minute=minute)
-            LineupChange.objects.get_or_create(
-                match=match, team=team, field=LineupChange.FieldChoices.PLAYER, minute=minute,
-                defaults={"old_value": out_n[:160], "new_value": in_n[:160]},
-            )
-            saved += 1
-        elif itype == "vardecision":
-            MatchEvent.objects.get_or_create(
-                match=match, team=team, minute=minute, type=MatchEvent.EventType.VAR,
-                player=_get_or_create_player(team, inc.get("player") or {}),
-                defaults={"detail": str(inc.get("incidentClass") or "VAR")[:160]},
-            )
-            saved += 1
-    return saved
-
-
 def apply_sofascore_statistics(match: Match, raw: dict[str, Any]) -> int:
     """Apply ALL + per-period (1ST/2ND) statistics including xG, passes & big chances."""
-    periods = raw.get("statistics") or []
-    if not periods:
-        return 0
     by_period: dict[str, list[dict[str, str]]] = {}
-    for p in periods:
-        p_name = str(p.get("period") or "ALL")
+    for p in raw.get("statistics") or []:
         rows = [
             {"label": SOFA_STAT_LABELS[item["key"]], "home": str(item.get("home") or "0"), "away": str(item.get("away") or "0")}
             for grp in p.get("groups") or []
@@ -216,13 +187,12 @@ def apply_sofascore_statistics(match: Match, raw: dict[str, Any]) -> int:
             if item.get("key") in SOFA_STAT_LABELS
         ]
         if rows:
-            by_period[p_name] = rows
-    if by_period:
-        match.stats = by_period.get("ALL") or next(iter(by_period.values()))
-        match.period_stats = by_period
-        match.save(update_fields=["stats", "period_stats", "updated_at"])
-        return 1
-    return 0
+            by_period[str(p.get("period") or "ALL")] = rows
+    if not by_period:
+        return 0
+    match.stats, match.period_stats = by_period.get("ALL") or next(iter(by_period.values())), by_period
+    match.save(update_fields=["stats", "period_stats", "updated_at"])
+    return 1
 
 
 def sync_match_from_sofascore(match: Match, event: dict[str, Any] | None = None, include_lineups: bool = True) -> dict[str, int]:
@@ -233,18 +203,30 @@ def sync_match_from_sofascore(match: Match, event: dict[str, Any] | None = None,
         return {"score": 0, "lineups": 0, "events": 0, "stats": 0, "graph": 0}
     ev_id = ev["id"]
     res = {"score": 1 if apply_sofascore_header(match, ev) else 0, "lineups": 0, "events": 0, "stats": 0, "graph": 0}
-    tasks: list[tuple[str, Any, Any]] = [("events", provider.fetch_incidents, apply_sofascore_incidents), ("stats", provider.fetch_statistics, apply_sofascore_statistics)]
+    tasks: list[tuple[str, Any, Any]] = [
+        ("events", provider.fetch_incidents, apply_sofascore_incidents),
+        ("stats", provider.fetch_statistics, apply_sofascore_statistics),
+    ]
     if include_lineups:
         tasks.insert(0, ("lineups", provider.fetch_lineups, apply_sofascore_lineups))
     for key, fn, applier in tasks:
         with suppress(ProviderError):
-            payload = fn(ev_id)
-            if payload:
+            if payload := fn(ev_id):
                 res[key] = applier(match, payload)
     with suppress(ProviderError):
-        graph = provider.fetch_graph(ev_id)
-        if graph and graph.get("graphPoints"):
+        if (graph := provider.fetch_graph(ev_id)) and graph.get("graphPoints"):
             match.momentum_graph = graph
             match.save(update_fields=["momentum_graph", "updated_at"])
             res["graph"] = 1
     return res
+
+
+__all__ = [
+    "SOFA_STAT_LABELS",
+    "apply_sofascore_header",
+    "apply_sofascore_incidents",
+    "apply_sofascore_lineups",
+    "apply_sofascore_statistics",
+    "find_sofascore_event_for_match",
+    "sync_match_from_sofascore",
+]

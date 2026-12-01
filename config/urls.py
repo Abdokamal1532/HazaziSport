@@ -6,7 +6,10 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from apps.editorial.views.api import PublicAdsTxtView
+
 urlpatterns = [
+    path("ads.txt", PublicAdsTxtView.as_view(), name="ads_txt"),
     path("django-admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
     path(
@@ -20,7 +23,9 @@ urlpatterns = [
     path("dashboard/players/", include("apps.players.urls")),
     path("dashboard/", include("apps.matches.urls")),
     path("dashboard/sync/", include("apps.sync.urls")),
+    path("dashboard/editorial/", include("apps.editorial.urls")),
     path("", include("apps.core.urls")),
+    path("", include("apps.portal.urls")),
 ]
 
 if settings.DEBUG:

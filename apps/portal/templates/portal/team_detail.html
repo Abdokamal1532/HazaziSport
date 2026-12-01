@@ -1,0 +1,239 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}{{ team.name_ar|default:team.name }} — المباريات، اللاعبون والأخبار | هزازي سبورت{% endblock %}
+{% block meta_description %}تابع مباريات نادي {{ team.name_ar|default:team.name }}، قائمة اللاعبين، الترتيب في البطولات، وأحدث الأخبار على هزازي سبورت.{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+<style>
+  .tm-hero {
+    background:linear-gradient(135deg,var(--pt-surface),color-mix(in srgb,var(--pt-primary) 12%,var(--pt-surface)));
+    border:1px solid var(--pt-border); border-radius:20px; padding:20px; margin-bottom:18px;
+    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .tm-left { display:flex; align-items:center; gap:14px; }
+  .tm-crest {
+    width:64px; height:64px; border-radius:18px; background:var(--pt-surface-2); border:2px solid var(--pt-border);
+    display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:var(--pt-primary);
+  }
+  .tm-title { margin:0; font-size:clamp(20px,2.5vw,28px); font-weight:900; }
+  .tm-meta { font-size:12px; color:var(--pt-muted); font-weight:700; margin-top:4px; display:flex; gap:12px; flex-wrap:wrap; }
+  .tm-form-row { display:flex; gap:5px; align-items:center; margin-top:8px; }
+  .tm-form-dot {
+    width:24px; height:24px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:900; color:#fff;
+  }
+  .tm-form-W { background:#10b981; }
+  .tm-form-D { background:#f59e0b; color:#111827; }
+  .tm-form-L { background:#ef4444; }
+  .tm-squad-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:10px; margin-bottom:16px; }
+  .tm-player-card {
+    display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px;
+    background:var(--pt-surface-2); border:1px solid var(--pt-border); transition:border-color .16s, transform .16s;
+  }
+  .tm-player-card:hover { border-color:var(--pt-primary); transform:translateY(-1px); }
+  .tm-p-num {
+    width:32px; height:32px; border-radius:10px; background:var(--pt-surface); border:1px solid var(--pt-border);
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12px; color:var(--pt-primary); flex-shrink:0;
+  }
+</style>
+{% endblock %}
+
+{% block portal_content %}
+<section class="tm-hero">
+  <div class="tm-left">
+    <div class="tm-crest">{{ team.name|slice:":2"|upper }}</div>
+    <div>
+      <h1 class="tm-title">{{ team.name_ar|default:team.name }}</h1>
+      <div class="tm-meta">
+        <span>🌍 {{ team.country|default:"—" }}</span>
+        {% if team.venue %}<span>🏟️ {{ team.venue.name }}{% if team.venue.city %} ({{ team.venue.city }}){% endif %}</span>{% endif %}
+        <span>👥 {{ players_total }} لاعب</span>
+      </div>
+      {% if form_badges %}
+        <div class="tm-form-row">
+          <span class="pt-muted" style="font-size:11px;font-weight:800;margin-left:4px">آخر 5 مباريات:</span>
+          {% for f in form_badges %}<span class="tm-form-dot tm-form-{{ f }}">{{ f }}</span>{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <button type="button" class="hm-fav-btn" data-fav-team="{{ team.pk }}" style="padding:9px 16px;border-radius:12px;border:1px solid var(--pt-border);background:var(--pt-surface-2);font-size:13px;font-weight:800">☆ متابعة النادي</button>
+</section>
+
+<div class="hm-layout">
+  <div class="hm-main-col">
+    <section class="hm-card">
+      <div class="hm-tabs" style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--pt-border)">
+        <button type="button" class="hm-tab active" data-hm-tab="matches">⚽ المباريات ({{ upcoming_matches|length }})</button>
+        <button type="button" class="hm-tab" data-hm-tab="results">✅ النتائج ({{ recent_results|length }})</button>
+        <button type="button" class="hm-tab" data-hm-tab="squad">👥 اللاعبون ({{ players_total }})</button>
+        <button type="button" class="hm-tab" data-hm-tab="standings">🏆 الترتيب ({{ standings|length }})</button>
+        <button type="button" class="hm-tab" data-hm-tab="news">📰 الأخبار ({{ team_news|length }})</button>
+      </div>
+
+      <!-- 1. المباريات القادمة -->
+      <div class="hm-tab-panel active" data-hm-panel="matches">
+        {% if upcoming_matches %}
+          <div class="hm-matches-list">
+            {% for m in upcoming_matches %}
+              <div class="hm-match-row {% if m.is_live_now %}is-live{% endif %}" data-match-id="{{ m.pk }}">
+                <button type="button" class="hm-fav-btn" data-fav-match="{{ m.pk }}">☆</button>
+                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-home">
+                  <span class="hm-team-name">{{ m.home_team.name_ar|default:m.home_team.name }}</span>
+                  <span class="hm-team-mono">{{ m.home_team.name|slice:":2"|upper }}</span>
+                </a>
+                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-center">
+                  {% if m.status == 'scheduled' %}
+                    <span class="hm-kickoff" data-utc-time="{{ m.kickoff_at|date:'c' }}">{{ m.kickoff_at|date:"H:i" }}</span>
+                    <span class="hm-status-sub">{{ m.kickoff_at|date:"m-d" }}</span>
+                  {% else %}
+                    <div class="hm-score-box"><span data-home-score>{{ m.home_score|default:0 }}</span>-<span data-away-score>{{ m.away_score|default:0 }}</span></div>
+                    <span class="hm-clock-pill live" data-clock-badge>{{ m.clock_badge_text }}</span>
+                  {% endif %}
+                </a>
+                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-away">
+                  <span class="hm-team-mono">{{ m.away_team.name|slice:":2"|upper }}</span>
+                  <span class="hm-team-name">{{ m.away_team.name_ar|default:m.away_team.name }}</span>
+                </a>
+                <div>{% if m.has_lineups %}📋{% endif %}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty"><span>⚽</span><div>لا توجد مباريات قادمة مجدولة لهذا النادي حالياً.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 2. النتائج السابقة -->
+      <div class="hm-tab-panel" data-hm-panel="results">
+        {% if recent_results %}
+          <div class="hm-matches-list">
+            {% for m in recent_results %}
+              <div class="hm-match-row" data-match-id="{{ m.pk }}">
+                <button type="button" class="hm-fav-btn" data-fav-match="{{ m.pk }}">☆</button>
+                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-home">
+                  <span class="hm-team-name">{{ m.home_team.name_ar|default:m.home_team.name }}</span>
+                  <span class="hm-team-mono">{{ m.home_team.name|slice:":2"|upper }}</span>
+                </a>
+                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-center">
+                  <div class="hm-score-box"><span>{{ m.home_score|default:0 }}</span>-<span>{{ m.away_score|default:0 }}</span></div>
+                  <span class="hm-status-sub">{{ m.kickoff_at|date:"Y-m-d" }}</span>
+                </a>
+                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-away">
+                  <span class="hm-team-mono">{{ m.away_team.name|slice:":2"|upper }}</span>
+                  <span class="hm-team-name">{{ m.away_team.name_ar|default:m.away_team.name }}</span>
+                </a>
+                <div>{% if m.has_lineups %}📋{% endif %}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty"><span>✅</span><div>لا توجد نتائج سابقة مسجلة.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 3. قائمة اللاعبين -->
+      <div class="hm-tab-panel" data-hm-panel="squad">
+        {% if squad_groups %}
+          {% for grp in squad_groups %}
+            <h4 style="margin:0 0 10px;font-size:14px;font-weight:900">{{ grp.label }} ({{ grp.players|length }})</h4>
+            <div class="tm-squad-grid">
+              {% for p in grp.players %}
+                <a href="{% url 'portal:player_detail' p.pk %}" class="tm-player-card">
+                  <span class="tm-p-num">{{ p.shirt_number|default:"—" }}</span>
+                  <div style="min-width:0">
+                    <div style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name_ar|default:p.name }}</div>
+                    <div class="hm-meta-mini">{{ p.position|default:"لاعب" }}{% if p.nationality %} · {{ p.nationality }}{% endif %}</div>
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="hm-empty"><span>👥</span><div>لم يتم جلب قائمة لاعبي هذا النادي بعد.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 4. الترتيب -->
+      <div class="hm-tab-panel" data-hm-panel="standings">
+        {% if standings %}
+          <table class="hm-stand-table">
+            <thead><tr><th>البطولة</th><th>الموسم</th><th>المركز</th><th>لعب</th><th>+/-</th><th>نقاط</th></tr></thead>
+            <tbody>
+              {% for st in standings %}
+                <tr>
+                  <td class="hm-stand-team"><a href="{% url 'portal:league_detail' st.season.league.slug %}" style="color:var(--pt-primary)">{{ st.season.league.name_ar|default:st.season.league.name }}</a></td>
+                  <td>{{ st.season.label }}</td>
+                  <td><span class="hm-rank top">{{ st.rank }}</span></td>
+                  <td>{{ st.played }}</td>
+                  <td>{% if st.goal_diff > 0 %}+{% endif %}{{ st.goal_diff }}</td>
+                  <td><strong>{{ st.points }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="hm-empty"><span>🏆</span><div>لا توجد صفوف ترتيب مسجلة لهذا النادي.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 5. أخبار النادي -->
+      <div class="hm-tab-panel" data-hm-panel="news">
+        {% if team_news %}
+          <div class="hm-news-grid">
+            {% for art in team_news %}
+              <a href="{% url 'portal:article_detail' art.slug %}" class="hm-news-card">
+                <div class="hm-news-media">
+                  {% if art.cover_url %}<img src="{{ art.cover_url }}" alt="{{ art.title }}" loading="lazy">{% else %}<div class="hm-news-placeholder">⚽ هزازي سبورت</div>{% endif %}
+                </div>
+                <div class="hm-news-body">
+                  <h4 class="hm-news-title">{{ art.title|truncatechars:74 }}</h4>
+                  <div class="hm-meta-mini">⏱ {{ art.reading_time_minutes }} د · 👁 {{ art.views_count }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty"><span>📰</span><div>لا توجد أخبار مرتبطة بهذا النادي بعد.</div></div>
+        {% endif %}
+      </div>
+    </section>
+
+    <div>{% render_ad "between_matches" %}</div>
+  </div>
+
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+    {% if team.venue %}
+    <section class="hm-card">
+      <h3 class="hm-card-title" style="margin-bottom:8px">🏟️ ملعب النادي</h3>
+      <div style="font-size:13px;display:flex;flex-direction:column;gap:5px">
+        <strong>{{ team.venue.name }}</strong>
+        {% if team.venue.city %}<span class="pt-muted">📍 {{ team.venue.city }}{% if team.venue.country %}, {{ team.venue.country }}{% endif %}</span>{% endif %}
+        {% if team.venue.capacity %}<span class="pt-muted">👥 السعة: {{ team.venue.capacity }} متفرج</span>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'js/portal/home_live.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.HazaziFavs) return;
+  const btn = document.querySelector('[data-fav-team]');
+  if (!btn) return;
+  const sync = () => {
+    const ok = window.HazaziFavs.has('teams', btn.dataset.favTeam);
+    btn.classList.toggle('active', ok);
+    btn.textContent = ok ? '★ متابَع' : '☆ متابعة النادي';
+  };
+  btn.addEventListener('click', () => { window.HazaziFavs.toggle('teams', btn.dataset.favTeam); sync(); });
+  sync();
+});
+</script>
+{% endblock %}

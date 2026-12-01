@@ -8,7 +8,11 @@ from apps.players.models import Player
 
 
 def filter_players(params: dict[str, Any]) -> QuerySet[Player]:
-    qs = Player.objects.select_related("team")
+    qs = Player.objects.select_related("team").only(
+        "id", "name", "name_ar", "position", "position_detail",
+        "shirt_number", "nationality", "source", "is_manual",
+        "team__id", "team__name", "team__name_ar", "team__colors",
+    )
     q = (params.get("q") or "").strip()
     team_id = (params.get("team") or "").strip()
     pos = (params.get("position") or "").strip()

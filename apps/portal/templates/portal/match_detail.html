@@ -1,0 +1,320 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}{{ match.home_team.name_ar|default:match.home_team.name }} × {{ match.away_team.name_ar|default:match.away_team.name }} — هزازي سبورت{% endblock %}
+{% block meta_description %}بث مباشر لنتيجة وإحصائيات وتشكيلة مباراة {{ match.home_team.name_ar|default:match.home_team.name }} ضد {{ match.away_team.name_ar|default:match.away_team.name }} في {{ match.league.name_ar|default:match.league.name }} لحظة بلحظة.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+<link rel="stylesheet" href="{% static 'css/portal/match_detail.css' %}">
+{% endblock %}
+
+{% block seo_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SportsEvent",
+  "name": "{{ match.home_team.name_ar|default:match.home_team.name }} vs {{ match.away_team.name_ar|default:match.away_team.name }}",
+  "startDate": "{{ match.kickoff_at|date:'c' }}",
+  "homeTeam": {"@type": "SportsTeam", "name": "{{ match.home_team.name_ar|default:match.home_team.name }}"},
+  "awayTeam": {"@type": "SportsTeam", "name": "{{ match.away_team.name_ar|default:match.away_team.name }}"}
+}
+</script>
+{% endblock %}
+
+{% block portal_content %}
+<!-- ═══ بطاقة المباراة العلوية (Match Hero) ═══ -->
+<section class="md-hero" data-match-id="{{ match.pk }}">
+  <div class="md-hero-top">
+    <a href="{% url 'portal:league_detail' match.league.slug %}" class="md-league-pill">🏆 {{ match.league.name_ar|default:match.league.name }}{% if match.season %} · {{ match.season.label }}{% endif %}</a>
+    <button type="button" class="hm-fav-btn md-fav-pill" data-fav-match="{{ match.pk }}">☆ متابعة المباراة</button>
+  </div>
+
+  <div class="md-scoreboard">
+    <a href="{% url 'portal:team_detail' match.home_team.pk %}" class="md-side">
+      <div class="md-crest">{{ match.home_team.name|slice:":2"|upper }}</div>
+      <h1 class="md-team-title">{{ match.home_team.name_ar|default:match.home_team.name }}</h1>
+      {% if home_lineup and home_lineup.formation %}<span class="md-form-badge">{{ home_lineup.formation }}</span>{% endif %}
+    </a>
+
+    <div class="md-score-center">
+      {% if match.status == 'scheduled' %}
+        <div class="md-vs">VS</div>
+        <div class="hm-kickoff" data-utc-time="{{ match.kickoff_at|date:'c' }}">{{ match.kickoff_at|date:"H:i" }}</div>
+        <div class="md-date-sub">{{ match.kickoff_at|date:"Y-m-d" }}</div>
+      {% else %}
+        <div class="md-big-score {% if match.is_live_now %}live{% endif %}">
+          <span data-home-score>{{ match.home_score|default:0 }}</span>
+          <span style="opacity:.45">-</span>
+          <span data-away-score>{{ match.away_score|default:0 }}</span>
+        </div>
+        <span class="md-clock-badge {% if match.is_live_now %}live{% endif %}" data-clock-badge>
+          {% if match.is_live_now %}<span class="pt-live-dot"></span>{% endif %}
+          {{ match.clock_badge_text }}
+        </span>
+        {% if match.penalty_summary %}<span class="hm-pen-pill">{{ match.penalty_summary }}</span>{% endif %}
+      {% endif %}
+    </div>
+
+    <a href="{% url 'portal:team_detail' match.away_team.pk %}" class="md-side">
+      <div class="md-crest">{{ match.away_team.name|slice:":2"|upper }}</div>
+      <h2 class="md-team-title">{{ match.away_team.name_ar|default:match.away_team.name }}</h2>
+      {% if away_lineup and away_lineup.formation %}<span class="md-form-badge">{{ away_lineup.formation }}</span>{% endif %}
+    </a>
+  </div>
+
+  <div class="md-hero-meta">
+    <span>📅 {{ match.kickoff_at|date:"Y-m-d" }}</span>
+    {% if match.venue %}<span>🏟️ {{ match.venue.name }}{% if match.venue.city %} ({{ match.venue.city }}){% endif %}</span>{% endif %}
+    {% if match.referee %}<span>🧑‍⚖️ الحكم: {{ match.referee }}</span>{% endif %}
+  </div>
+</section>
+
+<!-- ═══ التخطيط الرئيسي: 6 تبويبات + الشريط الجانبي ═══ -->
+<div class="hm-layout" style="margin-top:18px">
+  <div class="hm-main-col">
+    <section class="hm-card">
+      <div class="hm-tabs md-tabs-bar" role="tablist">
+        <button type="button" class="hm-tab active" data-hm-tab="events">⚡ الأحداث ({{ events|length }})</button>
+        <button type="button" class="hm-tab" data-hm-tab="lineups">👕 التشكيلة والملعب</button>
+        <button type="button" class="hm-tab" data-hm-tab="stats">📊 الإحصائيات</button>
+        <button type="button" class="hm-tab" data-hm-tab="standings">🏆 الترتيب</button>
+        <button type="button" class="hm-tab" data-hm-tab="h2h">⚔️ المواجهات ({{ h2h.total }})</button>
+        <button type="button" class="hm-tab" data-hm-tab="news">📰 الأخبار ({{ related_news|length }})</button>
+      </div>
+
+      <!-- 1. الأحداث والخط الزمني -->
+      <div class="hm-tab-panel active" data-hm-panel="events">
+        {% if events %}
+          <div class="md-timeline">
+            {% for ev in events %}
+              <div class="md-ev-row {% if ev.team_id == match.home_team_id %}is-home{% else %}is-away{% endif %}">
+                <div class="md-ev-side md-ev-home">
+                  {% if ev.team_id == match.home_team_id %}
+                    <strong>{% if ev.player %}{{ ev.player.name_ar|default:ev.player.name }}{% else %}{{ ev.detail|default:ev.get_type_display }}{% endif %}</strong>
+                    {% if ev.related_player %}<small>← {{ ev.related_player.name_ar|default:ev.related_player.name }}</small>{% endif %}
+                  {% endif %}
+                </div>
+                <div class="md-ev-mid">
+                  <span class="md-ev-min">{{ ev.minute }}{% if ev.extra_minute %}+{{ ev.extra_minute }}{% endif %}'</span>
+                  <span class="md-ev-icon">
+                    {% if ev.type == 'goal' %}⚽{% elif ev.type == 'penalty' %}🥅{% elif ev.type == 'own_goal' %}🔴⚽{% elif ev.type == 'yellow' %}🟨{% elif ev.type == 'red' %}🟥{% elif ev.type == 'subst' %}🔄{% elif ev.type == 'var' %}📺{% else %}•{% endif %}
+                  </span>
+                </div>
+                <div class="md-ev-side md-ev-away">
+                  {% if ev.team_id != match.home_team_id %}
+                    <strong>{% if ev.player %}{{ ev.player.name_ar|default:ev.player.name }}{% else %}{{ ev.detail|default:ev.get_type_display }}{% endif %}</strong>
+                    {% if ev.related_player %}<small>← {{ ev.related_player.name_ar|default:ev.related_player.name }}</small>{% endif %}
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty"><span>⚡</span><div>لا توجد أحداث مسجلة لهذه المباراة حتى الآن.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 2. التشكيلة والملعب + دكة البدلاء + التغييرات التكتيكية -->
+      <div class="hm-tab-panel" data-hm-panel="lineups">
+        {% if home_lineup or away_lineup %}
+          <div class="md-lineup-heads">
+            <div class="md-lu-card">
+              <strong>{{ match.home_team.name_ar|default:match.home_team.name }}</strong>
+              <span class="md-form-badge">{{ home_lineup.formation|default:"—" }}</span>
+              {% if home_lineup.is_confirmed %}<span class="md-confirmed">✔ مؤكدة</span>{% endif %}
+              {% if home_lineup.coach_name %}<small class="pt-muted">المدرب: {{ home_lineup.coach_name }}</small>{% endif %}
+            </div>
+            <div class="md-lu-card">
+              <strong>{{ match.away_team.name_ar|default:match.away_team.name }}</strong>
+              <span class="md-form-badge">{{ away_lineup.formation|default:"—" }}</span>
+              {% if away_lineup.is_confirmed %}<span class="md-confirmed">✔ مؤكدة</span>{% endif %}
+              {% if away_lineup.coach_name %}<small class="pt-muted">المدرب: {{ away_lineup.coach_name }}</small>{% endif %}
+            </div>
+          </div>
+
+          <!-- الملعب التفاعلي -->
+          <div class="md-pitch">
+            <div class="md-pitch-half">
+              <div class="md-pitch-label">{{ match.home_team.name_ar|default:match.home_team.name }}</div>
+              <div class="md-players-grid">
+                {% for lp in home_starters %}
+                  <a href="{% url 'portal:player_detail' lp.player.pk %}" class="md-p-node">
+                    <span class="md-p-num">{{ lp.shirt_number|default:"•" }}</span>
+                    {% if lp.rating %}<span class="md-p-rate {% if lp.rating >= 7.5 %}high{% elif lp.rating >= 6.5 %}mid{% endif %}">{{ lp.rating|floatformat:"1u" }}</span>{% endif %}
+                    <span class="md-p-name">{{ lp.player.name_ar|default:lp.player.name }}</span>
+                    {% if lp.subbed_out_minute %}<small class="md-sub-out">↓ {{ lp.subbed_out_minute }}'</small>{% endif %}
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="md-pitch-line"></div>
+            <div class="md-pitch-half">
+              <div class="md-pitch-label">{{ match.away_team.name_ar|default:match.away_team.name }}</div>
+              <div class="md-players-grid">
+                {% for lp in away_starters %}
+                  <a href="{% url 'portal:player_detail' lp.player.pk %}" class="md-p-node away">
+                    <span class="md-p-num">{{ lp.shirt_number|default:"•" }}</span>
+                    {% if lp.rating %}<span class="md-p-rate {% if lp.rating >= 7.5 %}high{% elif lp.rating >= 6.5 %}mid{% endif %}">{{ lp.rating|floatformat:"1u" }}</span>{% endif %}
+                    <span class="md-p-name">{{ lp.player.name_ar|default:lp.player.name }}</span>
+                    {% if lp.subbed_out_minute %}<small class="md-sub-out">↓ {{ lp.subbed_out_minute }}'</small>{% endif %}
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- دكة البدلاء -->
+          <div class="md-bench-grid">
+            <div>
+              <h4 class="md-sub-title">🪑 بدلاء {{ match.home_team.name_ar|default:match.home_team.name }}</h4>
+              {% for lp in home_bench %}
+                <div class="md-bench-row">
+                  <span class="md-b-num">{{ lp.shirt_number|default:"-" }}</span>
+                  <span>{{ lp.player.name_ar|default:lp.player.name }}</span>
+                  {% if lp.subbed_in_minute %}<span class="md-sub-in">↑ {{ lp.subbed_in_minute }}'</span>{% endif %}
+                  {% if lp.rating %}<span class="md-p-rate">{{ lp.rating|floatformat:"1u" }}</span>{% endif %}
+                </div>
+              {% empty %}<div class="pt-muted" style="font-size:12px">لا توجد بيانات بدلاء.</div>{% endfor %}
+            </div>
+            <div>
+              <h4 class="md-sub-title">🪑 بدلاء {{ match.away_team.name_ar|default:match.away_team.name }}</h4>
+              {% for lp in away_bench %}
+                <div class="md-bench-row">
+                  <span class="md-b-num">{{ lp.shirt_number|default:"-" }}</span>
+                  <span>{{ lp.player.name_ar|default:lp.player.name }}</span>
+                  {% if lp.subbed_in_minute %}<span class="md-sub-in">↑ {{ lp.subbed_in_minute }}'</span>{% endif %}
+                  {% if lp.rating %}<span class="md-p-rate">{{ lp.rating|floatformat:"1u" }}</span>{% endif %}
+                </div>
+              {% empty %}<div class="pt-muted" style="font-size:12px">لا توجد بيانات بدلاء.</div>{% endfor %}
+            </div>
+          </div>
+
+          {% if lineup_changes %}
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--pt-border)">
+              <h4 class="md-sub-title">🔄 سجل التغييرات التكتيكية في التشكيلة</h4>
+              {% for ch in lineup_changes %}
+                <div class="md-bench-row">
+                  <span class="md-ev-min">{% if ch.minute %}{{ ch.minute }}'{% else %}•{% endif %}</span>
+                  <strong>{{ ch.team.name_ar|default:ch.team.name }}</strong>:
+                  <span class="pt-muted">{{ ch.old_value }} ← {{ ch.new_value }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% else %}
+          <div class="hm-empty"><span>👕</span><div>لم تُعلن التشكيلة الرسمية لهذه المباراة بعد.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 3. الإحصائيات -->
+      <div class="hm-tab-panel" data-hm-panel="stats">
+        {% if stats_rows %}
+          <div class="md-stats-list">
+            {% for st in stats_rows %}
+              <div class="md-stat-row">
+                <div class="md-stat-top">
+                  <strong>{{ st.home }}</strong>
+                  <span class="pt-muted">{{ st.label }}</span>
+                  <strong>{{ st.away }}</strong>
+                </div>
+                <div class="md-stat-bars">
+                  <div class="md-bar-home" style="width:{{ st.home_pct }}%"></div>
+                  <div class="md-bar-away" style="width:{{ st.away_pct }}%"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty"><span>📊</span><div>إحصائيات المباراة ستظهر فور انطلاق اللقاء.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 4. جدول الترتيب -->
+      <div class="hm-tab-panel" data-hm-panel="standings">
+        {% if standings %}
+          <table class="hm-stand-table">
+            <thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>نقاط</th></tr></thead>
+            <tbody>
+              {% for row in standings %}
+                <tr class="{% if row.team_id == match.home_team_id or row.team_id == match.away_team_id %}md-highlight-row{% endif %}">
+                  <td><span class="hm-rank {% if row.rank <= 4 %}top{% endif %}">{{ row.rank }}</span></td>
+                  <td class="hm-stand-team">{{ row.team.name_ar|default:row.team.name }}</td>
+                  <td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.drawn }}</td><td>{{ row.lost }}</td>
+                  <td>{% if row.goal_diff > 0 %}+{% endif %}{{ row.goal_diff }}</td>
+                  <td><strong>{{ row.points }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="hm-empty"><span>🏆</span><div>لا يوجد جدول ترتيب مسجل لهذه البطولة.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 5. المواجهات المباشرة (H2H) -->
+      <div class="hm-tab-panel" data-hm-panel="h2h">
+        {% if h2h.total %}
+          <div class="md-h2h-summary">
+            <div class="pt-stat-box"><div class="pt-stat-num">{{ h2h.home_wins }}</div><div class="pt-stat-lbl">فوز {{ match.home_team.name_ar|default:match.home_team.name }}</div></div>
+            <div class="pt-stat-box"><div class="pt-stat-num">{{ h2h.draws }}</div><div class="pt-stat-lbl">تعادل</div></div>
+            <div class="pt-stat-box"><div class="pt-stat-num">{{ h2h.away_wins }}</div><div class="pt-stat-lbl">فوز {{ match.away_team.name_ar|default:match.away_team.name }}</div></div>
+          </div>
+          <div class="hm-matches-list" style="margin-top:12px">
+            {% for r in h2h.matches %}
+              <a href="{% url 'portal:match_detail' r.id %}" class="md-h2h-row">
+                <span class="pt-muted" style="font-size:11px">{{ r.kickoff_at|date:"Y-m-d" }}</span>
+                <strong>{{ r.home_team__name_ar|default:r.home_team__name }}</strong>
+                <span class="hm-score-box">{{ r.home_score }} - {{ r.away_score }}</span>
+                <strong>{{ r.away_team__name_ar|default:r.away_team__name }}</strong>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty"><span>⚔️</span><div>لا توجد مواجهات مباشرة سابقة مسجلة بين الفريقين.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 6. أخبار المباراة -->
+      <div class="hm-tab-panel" data-hm-panel="news">
+        {% if related_news %}
+          <div class="hm-news-grid">
+            {% for art in related_news %}
+              <a href="{% url 'portal:article_detail' art.slug %}" class="hm-news-card">
+                <div class="hm-news-media">
+                  {% if art.cover_url %}<img src="{{ art.cover_url }}" alt="{{ art.title }}" loading="lazy">{% else %}<div class="hm-news-placeholder">⚽ هزازي سبورت</div>{% endif %}
+                </div>
+                <div class="hm-news-body">
+                  <h3 class="hm-news-title">{{ art.title|truncatechars:78 }}</h3>
+                  <div class="hm-meta-mini">⏱ {{ art.reading_time_minutes }} د · 👁 {{ art.views_count }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty"><span>📰</span><div>لا توجد أخبار مرتبطة بهذه المباراة بعد.</div></div>
+        {% endif %}
+      </div>
+    </section>
+
+    <div>{% render_ad "between_matches" %}</div>
+  </div>
+
+  <!-- الشريط الجانبي -->
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+    {% if match.venue %}
+    <section class="hm-card">
+      <h3 class="hm-card-title" style="margin-bottom:8px">🏟️ بطاقة الملعب</h3>
+      <div style="font-size:13px;display:flex;flex-direction:column;gap:5px">
+        <div><strong>{{ match.venue.name }}</strong></div>
+        {% if match.venue.city %}<div class="pt-muted">📍 {{ match.venue.city }}{% if match.venue.country %}, {{ match.venue.country }}{% endif %}</div>{% endif %}
+        {% if match.venue.capacity %}<div class="pt-muted">👥 السعة: {{ match.venue.capacity }} متفرج</div>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script defer src="{% static 'js/portal/home_live.js' %}"></script>{% endblock %}

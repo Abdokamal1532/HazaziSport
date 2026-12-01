@@ -8,8 +8,12 @@ from apps.teams.models import Team
 
 
 def filter_teams(params: dict[str, Any]) -> QuerySet[Team]:
-    """Return an optimized QuerySet of teams filtered by search, country, or featured."""
-    qs = Team.objects.select_related("venue")
+    """Return a lightweight QuerySet fetching ONLY visible team text columns."""
+    qs = Team.objects.select_related("venue").only(
+        "id", "name", "name_ar", "short_name", "country", "founded",
+        "coach_name", "coach_name_ar", "colors", "source", "is_manual", "is_featured",
+        "venue__id", "venue__name",
+    )
     q = (params.get("q") or "").strip()
     country = (params.get("country") or "").strip()
     source = (params.get("source") or "").strip()

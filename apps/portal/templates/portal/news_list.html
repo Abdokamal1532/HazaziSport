@@ -1,0 +1,135 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}مركز الأخبار الرياضية — هزازي سبورت{% endblock %}
+{% block meta_description %}أحدث الأخبار الرياضية العربية والعالمية، أخبار الانتقالات، التحليلات الفنية، وتغطية المباريات لحظة بلحظة على هزازي سبورت.{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+<style>
+  .nw-head { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+  .nw-title { margin:0; font-size:clamp(20px,2.5vw,28px); font-weight:900; }
+  .nw-search { display:flex; gap:6px; min-width:240px; flex:1; max-width:390px; }
+  .nw-search input {
+    flex:1; padding:9px 13px; border-radius:12px; border:1px solid var(--pt-border);
+    background:var(--pt-surface-2); color:var(--pt-text); font-family:inherit; font-size:13px; outline:none;
+  }
+  .nw-search input:focus { border-color:var(--pt-primary); }
+  .nw-top-item {
+    display:flex; gap:10px; align-items:flex-start; padding:9px 0;
+    border-bottom:1px solid var(--pt-border);
+  }
+  .nw-top-item:last-child { border-bottom:none; }
+  .nw-top-num {
+    width:26px; height:26px; border-radius:8px; flex-shrink:0;
+    background:color-mix(in srgb,var(--pt-primary) 16%,var(--pt-surface-2));
+    color:var(--pt-primary); display:inline-flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:12px;
+  }
+  .nw-pager { display:flex; justify-content:center; gap:8px; align-items:center; margin-top:18px; }
+</style>
+{% endblock %}
+
+{% block portal_content %}
+<div class="nw-head">
+  <div>
+    <h1 class="nw-title">📰 مركز الأخبار والتقارير الرياضية</h1>
+    <div class="pt-muted" style="font-size:13px;font-weight:700;margin-top:3px">
+      تغطية حصرية وعاجلة للبطولات العربية والأوروبية{% if active_tag %} · وسم: #{{ active_tag }}{% endif %}
+    </div>
+  </div>
+  <form method="get" class="nw-search">
+    {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+    <input type="search" name="q" value="{{ search_q }}" placeholder="🔍 ابحث في الأخبار والانتقالات...">
+    <button type="submit" class="pt-btn-primary">بحث</button>
+  </form>
+</div>
+
+<!-- شريط التصنيفات -->
+<section class="hm-card" style="margin-bottom:18px;padding:12px 14px">
+  <div class="hm-tabs">
+    <a href="{% url 'portal:news_list' %}{% if search_q %}?q={{ search_q|urlencode }}{% endif %}" class="hm-tab {% if not active_category %}active{% endif %}">🌐 كل الأخبار</a>
+    {% for val, lbl in categories %}
+      <a href="?category={{ val }}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}" class="hm-tab {% if active_category == val %}active{% endif %}">{{ lbl }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="hm-layout">
+  <div class="hm-main-col">
+    {% if articles %}
+      <div class="hm-news-grid">
+        {% for art in articles %}
+          <a href="{% url 'portal:article_detail' art.slug %}" class="hm-news-card">
+            <div class="hm-news-media">
+              {% if art.cover_url %}
+                <img src="{{ art.cover_url }}" alt="{{ art.title }}" loading="lazy">
+              {% else %}
+                <div class="hm-news-placeholder">⚽ هزازي سبورت</div>
+              {% endif %}
+              <span class="hm-news-cat">{% if art.is_breaking %}🔴 {% endif %}{{ art.get_category_display }}</span>
+            </div>
+            <div class="hm-news-body">
+              <h2 class="hm-news-title">{{ art.title|truncatechars:82 }}</h2>
+              {% if art.excerpt %}<p class="hm-news-excerpt">{{ art.excerpt|truncatechars:105 }}</p>{% endif %}
+              <div class="hm-meta-mini" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <span>⏱ {{ art.reading_time_minutes }} د · 👁 {{ art.views_count }}</span>
+                {% if art.league %}<span>🏆 {{ art.league.name_ar|default:art.league.name }}</span>{% endif %}
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <div class="nw-pager">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}" class="hm-tab">← السابق</a>
+          {% endif %}
+          <span class="pt-muted" style="font-size:13px;font-weight:800">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}" class="hm-tab">التالي →</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <section class="hm-card">
+        <div class="hm-empty"><span>📰</span><div>لا توجد أخبار مطابقة حالياً — جرّب تصنيفاً أو بحثاً آخر.</div></div>
+      </section>
+    {% endif %}
+
+    <div>{% render_ad "between_matches" %}</div>
+  </div>
+
+  <!-- الشريط الجانبي: إعلان + الأكثر قراءة + البطولات الـ 7 -->
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+
+    {% if top_articles %}
+    <section class="hm-card">
+      <h3 class="hm-card-title" style="margin-bottom:10px">🔥 الأكثر قراءة</h3>
+      {% for top in top_articles %}
+        <a href="{% url 'portal:article_detail' top.slug %}" class="nw-top-item">
+          <span class="nw-top-num">{{ forloop.counter }}</span>
+          <div style="min-width:0;flex:1">
+            <div style="font-size:13px;font-weight:800;line-height:1.4">{{ top.title|truncatechars:70 }}</div>
+            <div class="hm-meta-mini">👁 {{ top.views_count }} مشاهدة · ⏱ {{ top.reading_time_minutes }} د</div>
+          </div>
+        </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="hm-card">
+      <h3 class="hm-card-title" style="margin-bottom:10px">🏆 البطولات الـ 7</h3>
+      <div class="hm-side-cats">
+        {% for grp in portal_competition_groups %}
+          <a href="{% url 'portal:competitions_category' grp.code %}" class="hm-side-cat-row">
+            <span>{{ grp.icon }} <strong>{{ grp.label }}</strong></span>
+            <span class="hm-tab-num">{{ grp.count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

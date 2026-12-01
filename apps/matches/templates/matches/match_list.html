@@ -6,10 +6,10 @@
 {% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% trans "إدارة المباريات" %}</span>{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header pro-anim">
   <div>
     <h1 class="page-title">{% trans "إدارة المباريات" %}</h1>
-    <p class="page-subtitle">{% trans "تحديث حي كل 30 ثانية للمباريات الجارية، حماية التعديلات اليدوية بقفل 🔒، وإجراءات جماعية." %}</p>
+    <p class="page-subtitle">{% trans "تحديث حي تلقائي كل 60 ثانية للمباريات الجارية، حماية التعديلات اليدوية بقفل 🔒، وبحث وفلاتر متقدمة." %}</p>
   </div>
   <div class="page-header-actions">
     <div class="segmented">
@@ -21,31 +21,45 @@
   </div>
 </div>
 
-<!-- شريط المباريات المباشرة يتحدث تلقائياً عبر Partial كل 30 ثانية -->
-<section data-live-partial-url="{% url 'matches:live_partial' %}">
+<!-- شريط المباريات المباشرة يتحدث تلقائياً كل 60 ثانية -->
+<section class="pro-anim" data-live-partial-url="{% url 'matches:live_partial' %}">
   {% include "matches/partials/live_strip.html" %}
 </section>
 
-<!-- الفلاتر (GET) -->
-<section class="card" style="padding:var(--sp-4)">
+<!-- شريط البحث والفلاتر الاحترافي -->
+<section class="pro-filter-card pro-anim">
   <form method="get" style="display:flex;flex-direction:column;gap:12px">
     <input type="hidden" name="view" value="{{ view_mode }}">
+    {% if request.GET.per_page %}<input type="hidden" name="per_page" value="{{ request.GET.per_page }}">{% endif %}
     {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
-    <div class="date-pills-bar">
-      <a href="?{% query_transform date='' %}" class="date-pill {% if not request.GET.date %}active{% endif %}">{% trans "كل الأيام" %}</a>
-      <a href="?{% query_transform date='yesterday' %}" class="date-pill {% if request.GET.date == 'yesterday' %}active{% endif %}">{% trans "أمس" %}</a>
-      <a href="?{% query_transform date='today' %}" class="date-pill {% if request.GET.date == 'today' %}active{% endif %}">{% trans "اليوم" %}</a>
-      <a href="?{% query_transform date='tomorrow' %}" class="date-pill {% if request.GET.date == 'tomorrow' %}active{% endif %}">{% trans "غداً" %}</a>
-      <a href="?{% query_transform status='live' %}" class="date-pill {% if request.GET.status == 'live' %}active{% endif %}" style="border-color:rgba(255,77,94,0.4)">🔴 {% trans "مباشر الآن" %}</a>
+
+    <div class="pro-search-row">
+      <div class="pro-search-box">
+        <span class="pro-search-icon">{% ui_icon "search" 17 %}</span>
+        <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم الفريق (عربي أو إنجليزي) أو البطولة...' %}">
+      </div>
+      <button type="submit" class="btn btn-primary">{% trans "بحث وتصفية" %}</button>
+      {% if request.GET.q or request.GET.league or request.GET.team or request.GET.status or request.GET.date or request.GET.category or request.GET.source %}
+        <a href="{% url 'matches:list' %}?view={{ view_mode }}" class="btn btn-secondary">✕ {% trans "مسح الفلاتر" %}</a>
+      {% endif %}
     </div>
+
     <div class="date-pills-bar">
-      <a href="?{% query_transform category='' %}" class="date-pill {% if not request.GET.category %}active{% endif %}">{% trans "كل التصنيفات" %}</a>
+      <a href="?{% query_transform date='' page='' %}" class="date-pill {% if not request.GET.date %}active{% endif %}">{% trans "كل الأيام" %}</a>
+      <a href="?{% query_transform date='yesterday' page='' %}" class="date-pill {% if request.GET.date == 'yesterday' %}active{% endif %}">{% trans "أمس" %}</a>
+      <a href="?{% query_transform date='today' page='' %}" class="date-pill {% if request.GET.date == 'today' %}active{% endif %}">{% trans "اليوم" %}</a>
+      <a href="?{% query_transform date='tomorrow' page='' %}" class="date-pill {% if request.GET.date == 'tomorrow' %}active{% endif %}">{% trans "غداً" %}</a>
+      <a href="?{% query_transform status='live' page='' %}" class="date-pill {% if request.GET.status == 'live' %}active{% endif %}" style="border-color:rgba(255,77,94,0.45)">🔴 {% trans "مباشر الآن" %}</a>
+    </div>
+
+    <div class="date-pills-bar">
+      <a href="?{% query_transform category='' page='' %}" class="date-pill {% if not request.GET.category %}active{% endif %}">{% trans "كل التصنيفات" %}</a>
       {% for cat_val, cat_lbl in categories %}
-        <a href="?{% query_transform category=cat_val %}" class="date-pill {% if request.GET.category == cat_val %}active{% endif %}">{{ cat_lbl }}</a>
+        <a href="?{% query_transform category=cat_val page='' %}" class="date-pill {% if request.GET.category == cat_val %}active{% endif %}">{{ cat_lbl }}</a>
       {% endfor %}
     </div>
-    <div style="display:grid;grid-template-columns:1.4fr repeat(4,1fr) auto;gap:var(--sp-2)">
-      <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'بحث بالفريق أو الدوري...' %}">
+
+    <div class="pro-filter-grid">
       <select name="league" class="select">
         <option value="">{% trans "كل الدوريات" %}</option>
         {% for lg in leagues %}<option value="{{ lg.pk }}" {% if request.GET.league == lg.pk|stringformat:"s" %}selected{% endif %}>{{ lg }}</option>{% endfor %}
@@ -62,49 +76,59 @@
         <option value="">{% trans "كل المصادر" %}</option>
         {% for val, lbl in sources %}<option value="{{ val }}" {% if request.GET.source == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
       </select>
-      <button type="submit" class="btn btn-secondary">{% trans "تصفية" %}</button>
     </div>
   </form>
 </section>
 
 {% if matches %}
   {% if view_mode == 'cards' %}
-    <div class="matches-cards-grid">
+    <div class="matches-cards-grid pro-stagger">
       {% for m in matches %}
-        <article class="card card-hover" style="padding:var(--sp-4);display:flex;flex-direction:column;gap:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:12px;color:var(--muted)">{{ m.league }}</span>
-            <span class="badge {% if m.is_live_now %}badge-live{% else %}badge-finished{% endif %}">{% if m.is_live_now %}<span class="live-dot"></span> {% endif %}{{ m.get_status_display }}</span>
+        <article class="pro-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <span style="font-size:12px;color:var(--muted);font-weight:700">{{ m.league }}</span>
+            <span class="badge {% if m.is_live_now %}badge-live{% elif m.status == 'scheduled' %}badge-upcoming{% else %}badge-finished{% endif %}">
+              {% if m.is_live_now %}<span class="live-dot"></span> {% endif %}{{ m.clock_badge_text }}
+            </span>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800">
-            <span>{{ m.home_team }}</span>
-            <span class="score-num" style="font-size:20px">{% if m.home_score is not None %}{{ m.home_score }} - {{ m.away_score }}{% else %}VS{% endif %}</span>
-            <span>{{ m.away_team }}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800">
+            <span style="display:inline-flex;align-items:center;gap:8px">
+              <span class="pro-mono" style="--mono-c:{{ m.home_team.primary_color|default:'#0EA5E9' }}">{{ m.home_team.short_name|default:m.home_team.name|slice:":3"|upper }}</span>
+              <span>{{ m.home_team }}</span>
+            </span>
+            <span class="match-score-pill">{% if m.home_score is not None %}{{ m.home_score }} - {{ m.away_score }}{% else %}VS{% endif %}</span>
+            <span style="display:inline-flex;align-items:center;gap:8px">
+              <span>{{ m.away_team }}</span>
+              <span class="pro-mono" style="--mono-c:{{ m.away_team.primary_color|default:'#F59E0B' }}">{{ m.away_team.short_name|default:m.away_team.name|slice:":3"|upper }}</span>
+            </span>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding-top:8px;border-top:1px solid var(--border-subtle)">
             <span class="num">{{ m.kickoff_at|jordan_time }} الأردن · {{ m.kickoff_at|date:"H:i" }} UTC</span>
-            <a href="{% url 'matches:detail' m.pk %}" class="btn btn-secondary btn-sm">{% trans "التفاصيل" %}</a>
+            <div style="display:flex;gap:6px">
+              <a href="{% url 'matches:detail' m.pk %}" class="btn btn-secondary btn-sm">{% trans "التفاصيل" %}</a>
+              <a href="{% url 'matches:edit' m.pk %}" class="btn btn-ghost btn-sm">{% ui_icon "edit-3" 14 %}</a>
+            </div>
           </div>
         </article>
       {% endfor %}
     </div>
   {% elif view_mode == 'calendar' %}
     {% regroup matches by kickoff_at.date as matches_by_day %}
-    <div class="calendar-days-grid">
+    <div class="calendar-days-grid pro-stagger">
       {% for group in matches_by_day %}
         <div class="calendar-day-col">
-          <strong class="num" style="color:var(--primary)">{{ group.grouper }} ({{ group.list|length }})</strong>
+          <strong class="num" style="color:var(--primary)">📅 {{ group.grouper }} ({{ group.list|length }})</strong>
           {% for m in group.list %}
             <a href="{% url 'matches:detail' m.pk %}" style="padding:10px;border-radius:10px;background:var(--surface-2);display:flex;justify-content:space-between;font-size:13px;font-weight:700">
               <span>{{ m.home_team }} × {{ m.away_team }}</span>
-              <span class="score-num" style="color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }}-{{ m.away_score }}{% else %}{{ m.kickoff_at|jordan_time:"%H:%M" }} الأردن{% endif %}</span>
+              <span class="score-num" style="color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }}-{{ m.away_score }}{% else %}{{ m.kickoff_at|jordan_time:"%H:%M" }}{% endif %}</span>
             </a>
           {% endfor %}
         </div>
       {% endfor %}
     </div>
   {% else %}
-    <form method="post" action="{% url 'matches:bulk' %}">
+    <form method="post" action="{% url 'matches:bulk' %}" class="pro-anim">
       {% csrf_token %}
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
         <select name="action" class="select" style="width:auto;min-height:36px">
@@ -136,20 +160,20 @@
                 <td data-label="{% trans 'الدوري' %}" style="font-weight:700;font-size:13px">{{ m.league }}</td>
                 <td data-label="{% trans 'المباراة' %}">
                   <a href="{% url 'matches:detail' m.pk %}" class="match-teams-cell">
-                    {% include "components/team_crest.html" with team=m.home_team %}
+                    <span class="pro-mono" style="--mono-c:{{ m.home_team.primary_color|default:'#0EA5E9' }}">{{ m.home_team.short_name|default:m.home_team.name|slice:":3"|upper }}</span>
                     <strong>{{ m.home_team }}</strong>
                     <span class="match-score-pill">{% if m.home_score is not None %}{{ m.home_score }} - {{ m.away_score }}{% else %}VS{% endif %}</span>
                     <strong>{{ m.away_team }}</strong>
-                    {% include "components/team_crest.html" with team=m.away_team %}
+                    <span class="pro-mono" style="--mono-c:{{ m.away_team.primary_color|default:'#F59E0B' }}">{{ m.away_team.short_name|default:m.away_team.name|slice:":3"|upper }}</span>
                   </a>
                 </td>
                 <td data-label="{% trans 'الموعد' %}" class="num" style="font-size:12px">
-              <div><strong>{{ m.kickoff_at|jordan_time }}</strong> <span style="font-size:10px;color:var(--primary)">الأردن</span></div>
-              <div style="font-size:11px;color:var(--muted)">{{ m.kickoff_at|date:"H:i" }} UTC</div>
-            </td>
+                  <div><strong>{{ m.kickoff_at|jordan_time }}</strong> <span style="font-size:10px;color:var(--primary)">الأردن</span></div>
+                  <div style="font-size:11px;color:var(--muted)">{{ m.kickoff_at|date:"H:i" }} UTC</div>
+                </td>
                 <td data-label="{% trans 'الحالة' %}">
                   <span class="badge {% if m.is_live_now %}badge-live{% elif m.status == 'scheduled' %}badge-upcoming{% elif m.status == 'postponed' %}badge-postponed{% elif m.status == 'cancelled' %}badge-cancelled{% else %}badge-finished{% endif %}">
-                    {% if m.is_live_now %}<span class="live-dot"></span> {{ m.minute|default:45 }}' {% endif %}{{ m.get_status_display }}
+                    {% if m.is_live_now %}<span class="live-dot"></span> {% endif %}{{ m.clock_badge_text }}
                   </span>
                 </td>
                 <td data-label="{% trans 'المصدر' %}">

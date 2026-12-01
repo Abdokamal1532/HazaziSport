@@ -1,0 +1,22 @@
+<div class="ed-picker"
+     data-async-picker
+     data-kind="{{ kind }}"
+     data-url="{% url 'editorial:api_lookup' kind %}"
+     data-input-id="{{ input_id }}"
+     data-placeholder="{{ placeholder }}"
+     data-initial-label="{{ initial_label|default:'' }}">
+  {{ field }}
+  <div class="ed-picker-trigger" tabindex="0">
+    <div class="ed-picker-value">
+      <span class="ed-picker-placeholder">{{ placeholder }}</span>
+    </div>
+    <span style="opacity:.6;font-size:12px">▾</span>
+  </div>
+  <div class="ed-picker-panel">
+    <div class="ed-picker-search-wrap">
+      <span class="ed-picker-search-icon">🔍</span>
+      <input type="text" class="ed-picker-search" placeholder="ابحث بالاسم (يجلب 10 عناصر تلقائياً)...">
+    </div>
+    <div class="ed-picker-list"></div>
+  </div>
+</div>

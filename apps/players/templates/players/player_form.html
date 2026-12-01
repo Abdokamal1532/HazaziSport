@@ -8,27 +8,31 @@
 {% endblock %}
 
 {% block content %}
-<section class="card" style="max-width:920px">
-  <div class="card-header">
+<section class="pro-form-card">
+  <div class="card-header" style="margin-bottom:18px">
     <div>
-      <h1 class="card-title">{% if object %}{% trans "تعديل بيانات اللاعب" %}{% else %}{% trans "إضافة لاعب جديد" %}{% endif %}</h1>
-      <p class="card-subtitle">{% trans "يشمل جميع الحقول الأساسية والتفصيلية وروابط الصور والنبذة التعريفية." %}</p>
+      <h1 class="card-title">✏️ {% if object %}{% trans "تعديل كافة بيانات اللاعب" %}{% else %}{% trans "إضافة لاعب جديد" %}{% endif %}</h1>
+      <p class="card-subtitle">{% trans "يشمل جميع الحقول الأساسية والتفصيلية والقيمة السوقية والإصابات والنبذة التعريفية." %}</p>
     </div>
+    {% if object %}<a href="{% url 'players:detail' object.pk %}" class="btn btn-secondary btn-sm">{% trans "ملف اللاعب" %}</a>{% endif %}
   </div>
-  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:var(--sp-4)">
+  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:18px">
     {% csrf_token %}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-4)">
+    {% if form.non_field_errors %}
+      <div class="pro-alert-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="pro-form-grid">
       {% for field in form %}
-        <div class="form-group" {% if field.name == 'bio' %}style="grid-column:1 / -1"{% endif %}>
+        <div class="form-group {% if field.name == 'bio' %}full{% endif %}">
           <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
           {{ field }}
           {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
         </div>
       {% endfor %}
     </div>
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+    <div class="pro-form-footer">
       <a href="{% if object %}{% url 'players:detail' object.pk %}{% else %}{% url 'players:list' %}{% endif %}" class="btn btn-secondary">{% trans "إلغاء" %}</a>
-      <button type="submit" class="btn btn-primary btn-gradient-shift">{% trans "حفظ البيانات" %}</button>
+      <button type="submit" class="btn btn-primary btn-gradient-shift">💾 {% trans "حفظ البيانات" %}</button>
     </div>
   </form>
 </section>

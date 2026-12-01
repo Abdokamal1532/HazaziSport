@@ -1,0 +1,39 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "تعديل دوري" %} — {% trans "هزازي سبورت" %}{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'leagues:list' %}">{% trans "الدوريات والترتيب" %}</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ object }}</span>
+{% endblock %}
+
+{% block content %}
+<section class="pro-form-card">
+  <div class="card-header" style="margin-bottom:18px">
+    <div>
+      <h1 class="card-title">✏️ {% trans "تعديل بيانات الدوري" %}</h1>
+      <p class="card-subtitle">{% trans "تعديل الاسم العربي والإنجليزي والتصنيف والدولة وحالة التفعيل." %}</p>
+    </div>
+    <a href="{% url 'leagues:standings' object.pk %}" class="btn btn-secondary btn-sm">{% trans "جدول الترتيب" %}</a>
+  </div>
+  <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:18px">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="pro-alert-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="pro-form-grid">
+      {% for field in form %}
+        <div class="form-group {% if field.name == 'description' %}full{% endif %}">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="pro-form-footer">
+      <a href="{% url 'leagues:list' %}" class="btn btn-secondary">{% trans "إلغاء" %}</a>
+      <button type="submit" class="btn btn-primary btn-gradient-shift">💾 {% trans "حفظ التعديلات" %}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

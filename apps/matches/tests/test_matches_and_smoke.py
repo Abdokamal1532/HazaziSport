@@ -42,7 +42,7 @@ def test_all_six_sports_pages_smoke_after_seed(client) -> None:
         resp = client.get(url)
         assert resp.status_code == 200, f"Failed {url}: {resp.status_code}"
 
-    # Verify all 5 providers appear on the Sync Center page
+    # Verify ONLY SofaScore and LiveScore appear on the refactored Sync Center page
     sync_html = client.get(reverse("sync:center")).content.decode("utf-8")
-    for name in ("TheSportsDB", "Football-Data.org", "ESPN Public", "API-Football v3", "Sportmonks v3"):
+    for name in ("SofaScore", "LiveScore"):
         assert name in sync_html

@@ -53,55 +53,59 @@ class PlayerDeleteView(DashboardPermissionMixin, View):
 
 
 class PlayerEnrichFromApiView(DashboardPermissionMixin, View):
-    """Fetch real cutout/portrait photo & full verbatim API profile from TheSportsDB for one player."""
+    """Refresh full player profile & cached portrait photo directly from SofaScore."""
 
     permission_required = "players.change_player"
 
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        from apps.sync.mappers.thesportsdb import map_players
-        from apps.sync.matching.resolver import _enrich_player_fields
+        from apps.sync.mappings.positions import map_country_iso, map_position
         from apps.sync.providers.base import ProviderError
-        from apps.sync.providers.thesportsdb import TheSportsDBProvider
+        from apps.sync.providers.sofascore import SofaScoreProvider, cache_sofascore_image
+        from apps.sync.tasks.sofascore_bootstrap import _ar, _ts_to_date
 
         player = get_object_or_404(Player, pk=pk)
+        if not player.sofascore_id or not str(player.sofascore_id).isdigit():
+            messages.warning(request, _("اللاعب غير مرتبط بمعرّف SofaScore بعد — شغّل الجلب الشامل أولاً."))
+            return redirect("players:detail", pk=player.pk)
+
+        pid = int(player.sofascore_id)
         try:
-            raw = TheSportsDBProvider().search_player(player.name)
+            raw = SofaScoreProvider().fetch_player(pid)
         except ProviderError as exc:
-            messages.error(request, f"تعذّر الاتصال بـ TheSportsDB: {exc.ui_message}")
+            messages.error(request, f"تعذّر الاتصال بـ SofaScore: {exc.ui_message}")
             return redirect("players:detail", pk=player.pk)
 
-        dtos = map_players(raw)
-        soccer_dtos = [d for d in dtos if str(d.raw_api_data.get("strSport", "")).lower() in ("soccer", "")]
-        chosen = soccer_dtos[0] if soccer_dtos else (dtos[0] if dtos else None)
-        if not chosen:
-            messages.warning(request, _("لم يتم العثور على سجل مطابق للاعب في TheSportsDB."))
+        p = raw.get("player") or {}
+        if not p:
+            messages.warning(request, _("لم تُرجع SofaScore تفاصيل إضافية لهذا اللاعب."))
             return redirect("players:detail", pk=player.pk)
 
-        if not player.thesportsdb_id:
-            player.thesportsdb_id = chosen.external_id
-            player.save(update_fields=["thesportsdb_id", "updated_at"])
-        provider = TheSportsDBProvider()
-        full = provider.lookup_player(player.thesportsdb_id)
-        full_dtos = map_players({"player": full.get("players") or []})
-        _enrich_player_fields(player, full_dtos[0] if full_dtos else chosen)
-        extras: dict[str, object] = {}
-        for key, fetch, field in (
-            ("honours", provider.lookup_honours, "honours"),
-            ("former_teams", provider.lookup_former_teams, "formerteams"),
-            ("milestones", provider.lookup_milestones, "milestones"),
-            ("contracts", provider.lookup_contracts, "contracts"),
-        ):
-            try:
-                rows = fetch(player.thesportsdb_id).get(field) or []
-            except ProviderError:
-                rows = []
-            if rows:
-                extras[key] = rows
-        if extras:
-            player.raw_api_data = {**(player.raw_api_data or {}), **extras}
-            player.save(update_fields=["raw_api_data", "updated_at"])
+        cache_sofascore_image("player", pid)
+        mv_raw = p.get("proposedMarketValueRaw") or {}
+        mv_val = mv_raw.get("value") or p.get("proposedMarketValue")
+        inj = p.get("injury") or {}
+        jersey = str(p.get("jerseyNumber") or p.get("shirtNumber") or "")
+        player.name = str(p.get("name") or player.name)[:160]
+        player.name_ar = _ar(p)[:160] or player.name_ar
+        player.short_name = str(p.get("shortName") or player.short_name)[:80]
+        player.position = map_position(str(p.get("position") or "")) or player.position
+        player.positions_detailed = list(p.get("positionsDetailed") or player.positions_detailed or [])
+        player.shirt_number = int(jersey) if jersey.isdigit() else player.shirt_number
+        player.height = f"{p['height']} cm" if p.get("height") else player.height
+        player.preferred_foot = str(p.get("preferredFoot") or player.preferred_foot)[:32]
+        player.birth_date = _ts_to_date(p.get("dateOfBirthTimestamp")) or player.birth_date
+        player.nationality = map_country_iso(str((p.get("country") or {}).get("alpha2") or "")) or player.nationality
+        player.market_value = int(mv_val) if mv_val is not None else player.market_value
+        player.market_value_currency = str(mv_raw.get("currency") or "EUR")[:8] if mv_val else player.market_value_currency
+        player.contract_until = _ts_to_date(p.get("contractUntilTimestamp")) or player.contract_until
+        player.injury_reason = str(inj.get("reason") or "")[:160]
+        player.injury_status = str(inj.get("status") or "")[:60]
+        player.injury_expected_return = _ts_to_date(inj.get("endDateTimestamp"))
+        player.thumb = f"/dashboard/sync/sofa-img/player/{pid}/"
+        player.raw_api_data = p
+        player.save()
         messages.success(
             request,
-            _("تم جلب الصورة والبيانات الكاملة للاعب %(name)s من TheSportsDB بنجاح ✔") % {"name": player.name},
+            _("تم تحديث صورة وبيانات اللاعب %(name)s من SofaScore بنجاح ✔") % {"name": player.name},
         )
         return redirect("players:detail", pk=player.pk)

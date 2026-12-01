@@ -1,31 +1,77 @@
 {% load i18n ui_tags %}
-{% if is_paginated %}
-  <div class="table-pagination">
-    <div>
-      {% trans "صفحة" %} <strong class="num">{{ page_obj.number }}</strong>
-      {% trans "من" %} <strong class="num">{{ page_obj.paginator.num_pages }}</strong>
-      (<span class="num">{{ page_obj.paginator.count }}</span> {% trans "سجل" %})
-    </div>
-    <div class="pagination-pages">
-      {% if page_obj.has_previous %}
-        <a href="?{% query_transform page=page_obj.previous_page_number %}" class="page-btn">{% trans "السابق" %}</a>
-      {% else %}
-        <button type="button" class="page-btn" disabled>{% trans "السابق" %}</button>
-      {% endif %}
+{% if page_obj %}
+<div class="pro-pagination pro-anim">
+  <div class="pro-page-info">
+    <span>
+      {% trans "عرض" %}
+      <strong class="num">{{ page_obj.start_index }}</strong> - <strong class="num">{{ page_obj.end_index }}</strong>
+      {% trans "من أصل" %}
+      <strong class="num" style="color:var(--primary)">{{ page_obj.paginator.count }}</strong>
+      {% trans "سجل" %}
+    </span>
+    {% if per_page_options %}
+      <form method="get" class="pro-per-page">
+        {% for k, v in request.GET.items %}
+          {% if k != 'per_page' and k != 'page' %}
+            <input type="hidden" name="{{ k }}" value="{{ v }}">
+          {% endif %}
+        {% endfor %}
+        <label for="per-page-select">{% trans "عدد السجلات بالصفحة:" %}</label>
+        <select id="per-page-select" name="per_page" onchange="this.form.submit()">
+          {% for opt in per_page_options %}
+            <option value="{{ opt }}" {% if current_per_page == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    {% endif %}
+  </div>
 
-      {% for num in page_obj.paginator.page_range %}
-        {% if num == page_obj.number %}
-          <span class="page-btn active">{{ num }}</span>
-        {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
-          <a href="?{% query_transform page=num %}" class="page-btn">{{ num }}</a>
+  {% if is_paginated %}
+  <div class="pro-page-controls">
+    {% if page_obj.has_previous %}
+      <a href="?{% query_transform page=1 %}" class="pro-page-btn" title="{% trans 'الصفحة الأولى' %}">«</a>
+      <a href="?{% query_transform page=page_obj.previous_page_number %}" class="pro-page-btn">{% trans "السابق" %}</a>
+    {% else %}
+      <button type="button" class="pro-page-btn" disabled>«</button>
+      <button type="button" class="pro-page-btn" disabled>{% trans "السابق" %}</button>
+    {% endif %}
+
+    {% if page_obj.number > 3 %}
+      <a href="?{% query_transform page=1 %}" class="pro-page-btn num">1</a>
+      {% if page_obj.number > 4 %}<span class="pro-page-ellipsis">…</span>{% endif %}
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if num == page_obj.number %}
+        <span class="pro-page-btn active num">{{ num }}</span>
+      {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+        <a href="?{% query_transform page=num %}" class="pro-page-btn num">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.number < page_obj.paginator.num_pages|add:"-2" %}
+      {% if page_obj.number < page_obj.paginator.num_pages|add:"-3" %}<span class="pro-page-ellipsis">…</span>{% endif %}
+      <a href="?{% query_transform page=page_obj.paginator.num_pages %}" class="pro-page-btn num">{{ page_obj.paginator.num_pages }}</a>
+    {% endif %}
+
+    {% if page_obj.has_next %}
+      <a href="?{% query_transform page=page_obj.next_page_number %}" class="pro-page-btn">{% trans "التالي" %}</a>
+      <a href="?{% query_transform page=page_obj.paginator.num_pages %}" class="pro-page-btn" title="{% trans 'الصفحة الأخيرة' %}">»</a>
+    {% else %}
+      <button type="button" class="pro-page-btn" disabled>{% trans "التالي" %}</button>
+      <button type="button" class="pro-page-btn" disabled>»</button>
+    {% endif %}
+
+    <form method="get" class="pro-jump-form" title="{% trans 'الانتقال لصفحة محددة' %}">
+      {% for k, v in request.GET.items %}
+        {% if k != 'page' %}
+          <input type="hidden" name="{{ k }}" value="{{ v }}">
         {% endif %}
       {% endfor %}
-
-      {% if page_obj.has_next %}
-        <a href="?{% query_transform page=page_obj.next_page_number %}" class="page-btn">{% trans "التالي" %}</a>
-      {% else %}
-        <button type="button" class="page-btn" disabled>{% trans "التالي" %}</button>
-      {% endif %}
-    </div>
+      <input type="number" name="page" min="1" max="{{ page_obj.paginator.num_pages }}" value="{{ page_obj.number }}" aria-label="{% trans 'رقم الصفحة' %}">
+      <button type="submit" class="pro-page-btn">{% trans "انتقال" %}</button>
+    </form>
   </div>
+  {% endif %}
+</div>
 {% endif %}

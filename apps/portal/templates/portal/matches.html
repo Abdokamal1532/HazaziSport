@@ -1,0 +1,139 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}جدول مباريات اليوم والمباشر — هزازي سبورت{% endblock %}
+{% block meta_description %}تابع جدول مباريات اليوم، أمس، وغداً بث مباشر لحظة بلحظة مع التصفية حسب البطولات السبع والنتائج الحية على هزازي سبورت.{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+<style>
+  .mc-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .mc-title { margin:0; font-size:clamp(20px,2.4vw,26px); font-weight:900; }
+  .mc-date-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .mc-date-btn {
+    padding:7px 14px; border-radius:12px; border:1px solid var(--pt-border);
+    background:var(--pt-surface-2); color:var(--pt-text-2); font-size:12px; font-weight:800;
+    display:inline-flex; flex-direction:column; align-items:center; min-width:68px;
+    transition:all .18s ease;
+  }
+  .mc-date-btn:hover { border-color:var(--pt-primary); color:var(--pt-primary); }
+  .mc-date-btn.active { background:linear-gradient(135deg,var(--pt-primary),var(--pt-primary-2)); border-color:transparent; color:#fff; }
+  .mc-date-btn small { font-size:10px; opacity:.8; }
+  .mc-date-picker {
+    padding:9px 12px; border-radius:12px; border:1px solid var(--pt-border);
+    background:var(--pt-surface-2); color:var(--pt-text); font-family:inherit; font-size:12px; font-weight:700;
+  }
+  .mc-filter-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .mc-search-form { display:flex; gap:6px; flex:1; min-width:220px; max-width:380px; }
+  .mc-search-in {
+    flex:1; padding:8px 12px; border-radius:11px; border:1px solid var(--pt-border);
+    background:var(--pt-surface-2); color:var(--pt-text); font-family:inherit; font-size:13px; outline:none;
+  }
+  .mc-search-in:focus { border-color:var(--pt-primary); }
+  .mc-cat-strip { display:flex; gap:6px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--pt-border); }
+</style>
+{% endblock %}
+
+{% block portal_content %}
+<div class="mc-header">
+  <div>
+    <h1 class="mc-title">⚽ مركز المباريات الحية والجدول اليومي</h1>
+    <div class="hm-sync-sub"><span class="pt-live-dot"></span> تحديث تلقائي كل 20 ثانية · {{ matches_total }} مباراة معروضة</div>
+  </div>
+</div>
+
+<!-- شريط التواريخ والفلاتر -->
+<section class="hm-card" style="margin-bottom:18px">
+  <div class="mc-date-bar">
+    {% for d in date_strip %}
+      <a href="?date={{ d.iso }}&status={% if active_status == 'live' %}all{% else %}{{ active_status }}{% endif %}{% if active_category %}&category={{ active_category }}{% endif %}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}"
+         class="mc-date-btn {% if d.active %}active{% endif %}">
+        <span>{{ d.label }}</span>
+        <small>{{ d.sub }}</small>
+      </a>
+    {% endfor %}
+    <form method="get" style="display:inline-flex;align-items:center;gap:6px">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+      {% if search_q %}<input type="hidden" name="q" value="{{ search_q }}">{% endif %}
+      <input type="date" name="date" value="{{ selected_date }}" class="mc-date-picker" onchange="this.form.submit()" aria-label="اختر تاريخاً">
+    </form>
+  </div>
+
+  <div class="mc-filter-row">
+    <div class="hm-tabs">
+      <a href="?date={{ selected_date }}&status=all{% if active_category %}&category={{ active_category }}{% endif %}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}" class="hm-tab {% if active_status == 'all' %}active{% endif %}">الكل</a>
+      <a href="?status=live{% if active_category %}&category={{ active_category }}{% endif %}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}" class="hm-tab {% if active_status == 'live' %}active{% endif %}">🔴 مباشر الآن <span class="hm-tab-num">{{ portal_live_count }}</span></a>
+      <a href="?date={{ selected_date }}&status=scheduled{% if active_category %}&category={{ active_category }}{% endif %}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}" class="hm-tab {% if active_status == 'scheduled' %}active{% endif %}">🕒 قادمة</a>
+      <a href="?date={{ selected_date }}&status=finished{% if active_category %}&category={{ active_category }}{% endif %}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}" class="hm-tab {% if active_status == 'finished' %}active{% endif %}">✅ انتهت</a>
+      <button type="button" class="hm-tab" id="btn-only-favs">★ مفضلتي</button>
+    </div>
+
+    <form method="get" class="mc-search-form">
+      <input type="hidden" name="date" value="{{ selected_date }}">
+      <input type="hidden" name="status" value="{{ active_status }}">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+      <input type="search" name="q" value="{{ search_q }}" class="mc-search-in" placeholder="🔍 ابحث باسم النادي أو البطولة...">
+      <button type="submit" class="pt-btn-primary">بحث</button>
+    </form>
+  </div>
+
+  <!-- فلتر أقسام البطولات الـ 7 -->
+  <div class="mc-cat-strip">
+    <a href="?date={{ selected_date }}&status={{ active_status }}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}" class="hm-tab {% if not active_category %}active{% endif %}">🌐 كل الأقسام</a>
+    {% for grp in portal_competition_groups %}
+      <a href="?date={{ selected_date }}&status={{ active_status }}&category={{ grp.code }}{% if search_q %}&q={{ search_q|urlencode }}{% endif %}"
+         class="hm-tab {% if active_category == grp.code %}active{% endif %}">
+        {{ grp.icon }} {{ grp.label }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- قائمة المباريات + الشريط الجانبي -->
+<div class="hm-layout">
+  <div class="hm-main-col">
+    <section class="hm-card" id="mc-matches-wrap">
+      {% include "portal/_match_groups.html" with groups=match_groups empty_text="لا توجد مباريات مطابقة للفلتر المحدد — جرّب تاريخاً آخر أو قسماً آخر." %}
+    </section>
+    <div>{% render_ad "between_matches" %}</div>
+  </div>
+
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+    <section class="hm-card">
+      <h3 class="hm-card-title" style="margin-bottom:10px">🏆 تصفية سريعة بالبطولات الـ 7</h3>
+      <div class="hm-side-cats">
+        {% for grp in portal_competition_groups %}
+          <a href="?date={{ selected_date }}&status={{ active_status }}&category={{ grp.code }}" class="hm-side-cat-row">
+            <span>{{ grp.icon }} <strong>{{ grp.label }}</strong></span>
+            <span class="hm-tab-num">{{ grp.count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'js/portal/home_live.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const favBtn = document.getElementById('btn-only-favs');
+  if (!favBtn) return;
+  let onlyFavs = false;
+  favBtn.addEventListener('click', () => {
+    onlyFavs = !onlyFavs;
+    favBtn.classList.toggle('active', onlyFavs);
+    document.querySelectorAll('#mc-matches-wrap .hm-match-row').forEach((row) => {
+      const id = row.dataset.matchId;
+      const keep = !onlyFavs || (window.HazaziFavs && window.HazaziFavs.has('matches', id));
+      row.style.display = keep ? '' : 'none';
+    });
+    document.querySelectorAll('#mc-matches-wrap .hm-league-block').forEach((blk) => {
+      const visible = Array.from(blk.querySelectorAll('.hm-match-row')).some((r) => r.style.display !== 'none');
+      blk.style.display = visible ? '' : 'none';
+    });
+  });
+});
+</script>
+{% endblock %}

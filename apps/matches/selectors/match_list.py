@@ -15,17 +15,28 @@ def count_live_matches() -> int:
     ).count()
 
 
-def get_live_matches() -> QuerySet[Match]:
+_MATCH_LIST_ONLY = (
+    "id", "kickoff_at", "status", "minute", "clock_display",
+    "home_score", "away_score", "source", "is_manual", "is_hidden", "is_featured",
+    "league__id", "league__name", "league__name_ar",
+    "home_team__id", "home_team__name", "home_team__name_ar", "home_team__short_name", "home_team__colors",
+    "away_team__id", "away_team__name", "away_team__name_ar", "away_team__short_name", "away_team__colors",
+    "venue__id", "venue__name",
+)
+
+
+def get_live_matches(limit: int = 30) -> QuerySet[Match]:
     return (
         Match.objects.filter(status__in=[Match.StatusChoices.LIVE, Match.StatusChoices.HALFTIME])
-        .select_related("league", "home_team", "away_team", "venue")
-        .order_by("kickoff_at")
+        .select_related("league", "home_team", "away_team")
+        .only(*_MATCH_LIST_ONLY[:-2])
+        .order_by("kickoff_at")[:limit]
     )
 
 
 def filter_matches(params: dict[str, Any]) -> QuerySet[Match]:
-    """Return an optimized QuerySet of matches filtered by GET parameters."""
-    qs = Match.objects.select_related("league", "home_team", "away_team", "venue")
+    """Return a lightweight QuerySet fetching ONLY visible match text columns."""
+    qs = Match.objects.select_related("league", "home_team", "away_team", "venue").only(*_MATCH_LIST_ONLY)
     q = (params.get("q") or "").strip()
     date_preset = (params.get("date") or "").strip()
     date_from = (params.get("date_from") or "").strip()

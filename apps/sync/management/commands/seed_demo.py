@@ -36,11 +36,8 @@ class Command(BaseCommand):
 
     def _seed_providers_and_jobs(self) -> None:
         providers = [
-            ("thesportsdb", "TheSportsDB", True),
-            ("football_data", "Football-Data.org", True),
-            ("espn", "ESPN Public", True),
-            ("api_football", "API-Football v3", True),
-            ("sportmonks", "Sportmonks v3", True),
+            ("sofascore", "SofaScore (محلي شامل)", True),
+            ("livescore", "LiveScore Public (مجدول 60 ثانية)", True),
         ]
         for key, label, enabled in providers:
             ProviderConfig.objects.get_or_create(
@@ -48,16 +45,9 @@ class Command(BaseCommand):
             )
 
         jobs = [
-            ("tsdb_teams_venues", "جلب الأندية والملاعب", "thesportsdb", "fetch_teams", True, 1209600),
-            ("tsdb_players_photos", "جلب اللاعبين وصورهم", "thesportsdb", "fetch_players", True, 1209600),
-            ("fd_major_matches", "مباريات البطولات الـ 12 الكبرى", "football_data", "fetch_fixtures", True, 600),
-            ("fd_standings", "جداول الترتيب الكبرى", "football_data", "fetch_standings", True, 3600),
-            ("espn_arab_matches", "مباريات الدوريات العربية", "espn", "fetch_fixtures", True, 60),
-            ("af_daily_fixtures", "مباريات اليوم لكل العالم", "api_football", "fetch_fixtures", True, 86400),
-            ("af_featured_lineups", "التشكيلات للمباريات المميّزة", "api_football", "fetch_lineups", True, 600),
-            ("af_live_events", "الأحداث المباشرة والتبديلات", "api_football", "fetch_events", True, 180),
-            ("sm_plan_sync", "دوريات ومباريات وترتيب Sportmonks", "sportmonks", "fetch_fixtures", False, 3600),
-            ("sm_lineups_events", "تشكيلات وأحداث Sportmonks", "sportmonks", "fetch_lineups", False, 600),
+            ("livescore_live_60s", "تحديث النتائج المباشرة كل 60 ثانية (LiveScore)", "livescore", "live_60s", True, 60),
+            ("sofascore_initial_bootstrap", "جلب شامل محلي من SofaScore (5 دوريات لكل دفعة)", "sofascore", "initial_bootstrap", False, 86400),
+            ("sofascore_history_15y", "أرشيف 15 سنة والمباريات القادمة (SofaScore)", "sofascore", "history_15y", False, 604800),
         ]
         for key, name_ar, prov, task, enabled, interval in jobs:
             SyncJob.objects.get_or_create(

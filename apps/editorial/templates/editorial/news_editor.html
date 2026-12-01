@@ -1,0 +1,246 @@
+{% extends "layouts/dashboard.html" %}
+{% load static i18n %}
+
+{% block title %}{% if object %}{% trans "تعديل الخبر" %}{% else %}{% trans "إنشاء خبر جديد" %}{% endif %} — {% trans "هزازي سبورت" %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/editorial.css' %}">{% endblock %}
+
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'editorial:news_list' %}">{% trans "الأخبار" %}</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% if object %}{{ object.title|truncatechars:36 }}{% else %}{% trans "خبر جديد" %}{% endif %}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header pro-anim">
+  <div>
+    <h1 class="page-title">✍️ {% if object %}{% trans "تعديل الخبر الرياضي" %}{% else %}{% trans "إنشاء خبر رياضي احترافي" %}{% endif %}</h1>
+    <p class="page-subtitle">{% trans "محرر كتل مرن — أضف فقرات وصوراً ومعرضاً واربط بالدوريات والأندية والمباريات واللاعبين بالبحث السريع." %}</p>
+  </div>
+  <div class="ed-live-stats">
+    <span class="ed-stat-pill num" id="ed-word-count">0 كلمة</span>
+    <span class="ed-stat-pill num" id="ed-read-time">1 د قراءة</span>
+    <a href="{% url 'editorial:news_list' %}" class="btn btn-secondary btn-sm">→ {% trans "كل الأخبار" %}</a>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" id="news-editor-form">
+  {% csrf_token %}
+  {{ form.body }}
+  {{ form.blocks_json }}
+  {{ form.gallery_json }}
+
+  {% if form.errors %}
+    <div class="pro-alert-errors" style="margin-bottom:16px">
+      <strong>{% trans "يرجى مراجعة الحقول التالية:" %}</strong>
+      {{ form.non_field_errors }}
+      {% for field in form %}{% if field.errors %}<div>• {{ field.label }}: {{ field.errors.0 }}</div>{% endif %}{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="ed-layout">
+    <!-- ═══ العمود الرئيسي: العنوان + محرر الكتل + معرض الصور + الربط الرياضي + SEO ═══ -->
+    <div style="display:flex;flex-direction:column;gap:18px">
+
+      <!-- 1. العنوان والمقدمة -->
+      <div class="ed-card">
+        <div class="ed-card-header">
+          <h3 class="ed-card-title">📰 {% trans "عنوان ومقدمة الخبر" %}</h3>
+          <span class="badge badge-teal">{% trans "الأساسيات" %}</span>
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">{{ form.title.label }} *</label>
+          {{ form.title }}
+        </div>
+        <div class="pro-form-grid" style="margin-bottom:12px">
+          <div class="form-group"><label class="form-label">{{ form.subtitle.label }}</label>{{ form.subtitle }}</div>
+          <div class="form-group"><label class="form-label">{{ form.slug.label }}</label>{{ form.slug }}</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.excerpt.label }}</label>
+          {{ form.excerpt }}
+        </div>
+      </div>
+
+      <!-- 2. محرر الكتل المتعدد (فقرات متعددة + صور + عناوين + اقتباسات + فيديو) -->
+      <div class="ed-card"
+           data-block-builder
+           data-upload-url="{% url 'editorial:api_upload_inline' %}"
+           data-initial-blocks="{{ initial_blocks_json }}">
+        <div class="ed-card-header">
+          <h3 class="ed-card-title">🧩 {% trans "محتوى الخبر (فقرات وكتل متعددة)" %}</h3>
+          <span style="font-size:12px;color:var(--text-3)">{% trans "أضف أي عدد من الفقرات والصور ورتبها بسهولة" %}</span>
+        </div>
+
+        <div class="ed-blocks-list"></div>
+
+        <div class="ed-add-bar">
+          <span style="font-size:12px;font-weight:800;color:var(--text-2);margin-left:4px">{% trans "إضافة كتلة:" %}</span>
+          <button type="button" class="ed-add-btn primary" data-add-block="paragraph">＋ {% trans "فقرة جديدة" %}</button>
+          <button type="button" class="ed-add-btn" data-add-block="image">＋ 🖼️ {% trans "صورة" %}</button>
+          <button type="button" class="ed-add-btn" data-add-block="heading">＋ 🏷️ {% trans "عنوان فرعي" %}</button>
+          <button type="button" class="ed-add-btn" data-add-block="quote">＋ ❝ {% trans "اقتباس" %}</button>
+          <button type="button" class="ed-add-btn" data-add-block="embed">＋ ▶ {% trans "يوتيوب / X" %}</button>
+        </div>
+      </div>
+
+      <!-- 3. صورة الغلاف + معرض الصور المتعدد -->
+      <div class="ed-card">
+        <div class="ed-card-header">
+          <h3 class="ed-card-title">🖼️ {% trans "صورة الغلاف ومعرض صور الخبر" %}</h3>
+          <span class="badge badge-neutral">{% trans "ضغط WebP تلقائي" %}</span>
+        </div>
+
+        <div class="pro-form-grid" style="margin-bottom:14px">
+          <div class="form-group">
+            <label class="form-label">{% trans "رفع صورة غلاف (سحب وإفلات)" %}</label>
+            <div class="ed-dropzone" data-file-dropzone>
+              {{ form.cover_image }}
+              <div class="ed-dropzone-preview {% if object and object.cover_url %}has-img{% endif %}" id="cover-dropzone-preview">
+                <img src="{% if object and object.cover_url %}{{ object.cover_url }}{% endif %}" alt="" id="cover-dropzone-img">
+                <span class="ed-dropzone-badge">🔄 {% trans "اضغط أو اسحب لتغيير الغلاف" %}</span>
+              </div>
+              <div class="ed-dropzone-empty" {% if object and object.cover_url %}style="display:none"{% endif %}>
+                <span class="ed-dropzone-icon">☁️</span>
+                <div class="ed-dropzone-title">{% trans "اسحب صورة الغلاف هنا أو اضغط للاختيار" %}</div>
+                <div class="ed-dropzone-sub">PNG / JPG / WebP — {% trans "معاينة فورية" %}</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="form-group">
+              <label class="form-label">{% trans "أو اختر من مكتبة الوسائط (بحث + 10 عناصر)" %}</label>
+              {% include "editorial/_async_picker.html" with kind="media" field=form.cover_media input_id="id_cover_media" placeholder="ابحث في مكتبة الوسائط..." initial_label=picked.cover_media %}
+            </div>
+            <div class="form-group"><label class="form-label">{{ form.image_alt.label }}</label>{{ form.image_alt }}</div>
+            <div class="form-group"><label class="form-label">{{ form.image_credit.label }}</label>{{ form.image_credit }}</div>
+          </div>
+        </div>
+
+        <!-- معرض الصور المتعددة -->
+        <div data-gallery-builder
+             data-upload-url="{% url 'editorial:api_upload_inline' %}"
+             data-initial-gallery="{{ initial_gallery_json }}"
+             style="padding-top:12px;border-top:1px solid var(--border)">
+          <label class="form-label" style="margin-bottom:8px;display:block">📸 {% trans "معرض صور إضافية للخبر (يمكنك رفع أكثر من صورة دفعة واحدة)" %}</label>
+          <div class="ed-dropzone" style="padding:14px">
+            <input type="file" multiple accept="image/*" class="ed-file-hidden">
+            <span class="ed-dropzone-icon" style="font-size:20px;margin-bottom:2px">＋🖼️</span>
+            <div class="ed-dropzone-title">{% trans "اضغط أو اسحب صورة أو عدة صور لإضافتها للمعرض" %}</div>
+          </div>
+          <div class="ed-gallery-grid"></div>
+        </div>
+      </div>
+
+      <!-- 4. الربط بالكيانات الرياضية (بحث فوري + جلب 10 فقط + تحميل تلقائي عند التمرير) -->
+      <div class="ed-card">
+        <div class="ed-card-header">
+          <h3 class="ed-card-title">🔗 {% trans "الربط بالدوري والنادي والمباراة واللاعب" %}</h3>
+          <span class="badge badge-teal">{% trans "بحث ذكي · 10 عناصر عند التمرير" %}</span>
+        </div>
+        <div class="pro-form-grid">
+          <div class="form-group">
+            <label class="form-label">🏆 {% trans "ربط بدوري" %}</label>
+            {% include "editorial/_async_picker.html" with kind="league" field=form.league input_id="id_league" placeholder="ابحث عن دوري (عربي أو إنجليزي)..." initial_label=picked.league %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">🛡️ {% trans "ربط بنادي" %}</label>
+            {% include "editorial/_async_picker.html" with kind="team" field=form.team input_id="id_team" placeholder="ابحث عن نادي..." initial_label=picked.team %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">🏟️ {% trans "ربط بمباراة" %}</label>
+            {% include "editorial/_async_picker.html" with kind="match" field=form.match input_id="id_match" placeholder="ابحث باسم الفريق أو الدوري..." initial_label=picked.match %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">⚽ {% trans "ربط بلاعب" %}</label>
+            {% include "editorial/_async_picker.html" with kind="player" field=form.player input_id="id_player" placeholder="ابحث عن لاعب..." initial_label=picked.player %}
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. إعدادات SEO ومعاينة جوجل المباشرة -->
+      <details class="ed-card" style="padding:16px 20px">
+        <summary style="cursor:pointer;font-weight:800;font-size:14px">🔍 {% trans "إعدادات SEO ومعاينة Google المباشرة (اختياري)" %}</summary>
+        <div style="margin-top:14px">
+          <div class="ed-seo-preview">
+            <div class="ed-seo-url">https://hazazisport.com/news/...</div>
+            <div class="ed-seo-title" id="seo-preview-title"></div>
+            <div class="ed-seo-desc" id="seo-preview-desc"></div>
+          </div>
+          <div class="pro-form-grid">
+            <div class="form-group"><label class="form-label">{{ form.focus_keyword.label }}</label>{{ form.focus_keyword }}</div>
+            <div class="form-group"><label class="form-label">{{ form.meta_title.label }}</label>{{ form.meta_title }}</div>
+            <div class="form-group full"><label class="form-label">{{ form.meta_description.label }}</label>{{ form.meta_description }}</div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ═══ العمود الجانبي: النشر والجدولة ومدة البقاء في الرئيسية ═══ -->
+    <div style="display:flex;flex-direction:column;gap:14px;position:sticky;top:16px">
+      <div class="ed-card">
+        <div class="ed-card-header">
+          <h3 class="ed-card-title">🚀 {% trans "النشر والجدولة والمدة" %}</h3>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="form-group"><label class="form-label">{{ form.category.label }}</label>{{ form.category }}</div>
+          <div class="form-group"><label class="form-label">{{ form.status.label }}</label>{{ form.status }}</div>
+          <div class="form-group"><label class="form-label">{{ form.published_at.label }}</label>{{ form.published_at }}</div>
+
+          <div class="form-group">
+            <label class="form-label">{{ form.homepage_until.label }}</label>
+            {{ form.homepage_until }}
+            <div class="ed-chips-row">
+              <button type="button" class="ed-chip" data-add-hours="24">⏱ +24 ساعة</button>
+              <button type="button" class="ed-chip" data-add-hours="72">📅 +3 أيام</button>
+              <button type="button" class="ed-chip" data-add-hours="168">🗓 +أسبوع</button>
+            </div>
+          </div>
+
+          <label class="ed-toggle-row">
+            <span class="ed-toggle-label">
+              <strong>🔴 {% trans "خبر عاجل" %}</strong>
+              <small>{% trans "يظهر في الشريط المتحرك أعلى الموقع" %}</small>
+            </span>
+            <span class="ed-switch danger">
+              {{ form.is_breaking }}
+              <span class="ed-switch-track"></span>
+              <span class="ed-switch-thumb"></span>
+            </span>
+          </label>
+
+          <label class="ed-toggle-row">
+            <span class="ed-toggle-label">
+              <strong>★ {% trans "تثبيت في الصفحة الرئيسية" %}</strong>
+              <small>{% trans "يبقى في صدارة الأخبار الرئيسية" %}</small>
+            </span>
+            <span class="ed-switch">
+              {{ form.is_pinned }}
+              <span class="ed-switch-track"></span>
+              <span class="ed-switch-thumb"></span>
+            </span>
+          </label>
+
+          <div class="form-group"><label class="form-label">{{ form.tags.label }}</label>{{ form.tags }}</div>
+
+          <button type="submit" class="btn btn-primary btn-gradient-shift" style="width:100%;justify-content:center;padding:12px;font-size:14px;font-weight:800">
+            💾 {% trans "حفظ ونشر الخبر" %}
+          </button>
+        </div>
+      </div>
+
+      {% if revisions %}
+        <div class="ed-card" style="padding:14px">
+          <div style="font-size:12px;font-weight:800;margin-bottom:8px">🕒 {% trans "آخر التعديلات المحفوظة" %}</div>
+          {% for r in revisions %}
+            <div style="font-size:11px;color:var(--text-2);padding:5px 0;border-bottom:1px solid var(--border)">
+              <strong>{{ r.saved_by_name|default:"محرر" }}</strong> · <span class="num">{{ r.created_at|date:"m-d H:i" }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}<script defer src="{% static 'js/editorial/pro_editor.js' %}"></script>{% endblock %}

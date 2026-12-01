@@ -21,7 +21,13 @@
         </form>
       {% endif %}
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      {% if match.is_live_now %}
+        <span class="live-countdown-pill" title="{% trans 'يتم التحديث تلقائياً كل 60 ثانية' %}">
+          <span class="live-dot"></span>
+          {% trans "تحديث تلقائي" %} <strong class="num" data-live-countdown>60s</strong>
+        </span>
+      {% endif %}
       <form method="post" action="{% url 'matches:live_refresh' match.pk %}" style="display:inline">
         {% csrf_token %}
         <button type="submit" class="btn btn-primary btn-sm">🔄 {% trans "تحديث حي الآن" %}</button>
@@ -40,14 +46,32 @@
         {% if match.home_score is not None %}{{ match.home_score }} : {{ match.away_score }}{% else %}VS{% endif %}
       </div>
       <span class="badge {% if match.is_live_now %}badge-live{% else %}badge-upcoming{% endif %}">
-        {% if match.is_live_now %}<span class="live-dot"></span> {{ match.minute|default:45 }}' {% endif %}{{ match.get_status_display }}
+        {% if match.is_live_now %}<span class="live-dot"></span> {% endif %}{{ match.clock_badge_text }}
       </span>
+      {% if match.penalty_summary %}
+        <span class="badge badge-gold num" style="font-size:12px;padding:5px 12px">{{ match.penalty_summary }}</span>
+      {% endif %}
     </div>
     <a href="{% url 'teams:detail' match.away_team.pk %}" class="hero-team-block" style="text-decoration:none;color:inherit">
       {% include "components/team_crest.html" with team=match.away_team size="lg" %}
       <h2 style="font-size:1.3rem;font-weight:800">{{ match.away_team }}</h2>
     </a>
   </div>
+
+  {% if home_goals or away_goals %}
+  <div class="scorers-strip">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start">
+      {% for g in home_goals %}
+        <span class="badge badge-teal num">⚽ {{ g.player|default:"هدف" }} {{ g.minute }}'{% if g.extra_minute %}+{{ g.extra_minute }}{% endif %}{% if g.type == 'penalty' %} (ج){% elif g.type == 'own_goal' %} (ع){% endif %}</span>
+      {% endfor %}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">
+      {% for g in away_goals %}
+        <span class="badge badge-upcoming num">⚽ {{ g.player|default:"هدف" }} {{ g.minute }}'{% if g.extra_minute %}+{{ g.extra_minute }}{% endif %}{% if g.type == 'penalty' %} (ج){% elif g.type == 'own_goal' %} (ع){% endif %}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
 
   <div class="match-meta-strip">
     <span>📅 <strong class="num">{{ match.kickoff_at|jordan_time }} ({% trans "توقيت الأردن" %})</strong> · <span class="num" style="color:var(--muted)">{{ match.kickoff_at|date:"H:i" }} UTC</span></span>
@@ -61,17 +85,170 @@
   <a href="?tab=overview" class="tab-btn {% if tab == 'overview' %}active{% endif %}">{% trans "1. نظرة عامة" %}</a>
   <a href="?tab=lineups" class="tab-btn {% if tab == 'lineups' %}active{% endif %}">{% trans "2. التشكيلة والملعب" %}</a>
   <a href="?tab=changes" class="tab-btn {% if tab == 'changes' %}active{% endif %}">{% trans "3. تغييرات التشكيلة" %}</a>
-  <a href="?tab=events" class="tab-btn {% if tab == 'events' %}active{% endif %}">{% trans "4. الأحداث" %}</a>
+  <a href="?tab=events" class="tab-btn {% if tab == 'events' %}active{% endif %}">{% trans "4. الأحداث" %} {% if events_count %}<span class="badge badge-teal num" style="margin-inline-start:4px">{{ events_count }}</span>{% endif %}</a>
   <a href="?tab=stats" class="tab-btn {% if tab == 'stats' %}active{% endif %}">{% trans "5. الإحصائيات" %}</a>
+  <a href="?tab=h2h" class="tab-btn {% if tab == 'h2h' %}active{% endif %}">{% trans "6. المواجهات المباشرة (H2H)" %}</a>
 </nav>
 
 {% if tab == 'overview' %}
-  <section class="card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-4)">
-    <div style="padding:14px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">{% trans "الدوري" %}</div><strong>{{ match.league }}</strong></div>
-    <div style="padding:14px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">{% trans "الجولة" %}</div><strong>{{ match.round|default:"—" }}</strong></div>
-    <div style="padding:14px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">{% trans "الملعب" %}</div><strong>{{ match.venue|default:"—" }}</strong></div>
-    <div style="padding:14px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">{% trans "الحكم" %}</div><strong>{{ match.referee|default:"—" }}</strong></div>
-  </section>
+  <div style="display:flex;flex-direction:column;gap:var(--sp-4)">
+    <!-- 1. شريط تقدم المباراة الزمني + بطاقة ملخص سريعة -->
+    <section class="card ov-animate">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h3 class="card-title" style="margin:0">⚡ {% trans "مسار المباراة المباشر" %}</h3>
+        <span class="badge {% if match.is_live_now %}badge-live{% else %}badge-teal{% endif %} num">
+          {% if match.is_live_now %}🔴 {% endif %}{{ match.clock_badge_text }}
+        </span>
+      </div>
+      <div class="match-timeline-bar">
+        <div class="match-timeline-fill" style="width:{{ minute_pct }}%">
+          {% if match.is_live_now %}<span class="match-timeline-marker"></span>{% endif %}
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)" class="num">
+        <span>🏁 0' {% trans "البداية" %}</span>
+        <span>⏸️ 45' {% trans "استراحة" %}</span>
+        <span>🏁 90' {% trans "النهاية" %}</span>
+      </div>
+
+      {% if momentum_bars %}
+        <div style="margin-top:16px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px">
+            <span>📈 {% trans "ضغط وزخم المباراة" %} ({{ match.home_team }})</span>
+            <span>({{ match.away_team }})</span>
+          </div>
+          <div class="momentum-chart">
+            {% for bar in momentum_bars %}
+              <div class="momentum-col" title="{{ bar.minute }}'">
+                {% if bar.side == 'home' %}
+                  <div class="momentum-bar-home" style="height:{{ bar.height }}%"></div>
+                {% else %}
+                  <div class="momentum-bar-away" style="height:{{ bar.height }}%"></div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 2. مقارنة الفريقين (المدرب + الخطة + الترتيب + آخر 5 مباريات) -->
+    <div class="ov-grid-2 ov-animate ov-delay-1">
+      <section class="card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          {% include "components/team_crest.html" with team=match.home_team %}
+          <div>
+            <h4 style="margin:0;font-weight:800">{{ match.home_team }}</h4>
+            <div style="font-size:12px;color:var(--muted)">{% trans "المدرب:" %} <strong>{{ lineups.home.coach_name|default:match.home_team.coach_name_ar|default:match.home_team.coach_name|default:"—" }}</strong></div>
+          </div>
+          {% if lineups.home.formation %}<span class="badge badge-teal num" style="margin-inline-start:auto">{{ lineups.home.formation }}</span>{% endif %}
+        </div>
+        {% if home_standing %}
+          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;align-items:center">
+            <span class="badge badge-finished num">#{{ home_standing.rank }} {% trans "في الترتيب" %}</span>
+            <span class="badge badge-teal num">{{ home_standing.points }} {% trans "نقطة" %}</span>
+            <span class="num" style="color:var(--muted)">{% trans "لعب" %}: {{ home_standing.played }} · {% trans "فاز" %}: {{ home_standing.won }} · {% trans "خسر" %}: {{ home_standing.lost }}</span>
+          </div>
+          {% if home_standing.form %}
+            <div style="display:flex;gap:5px;margin-top:10px">
+              {% for ch in home_standing.form %}<span class="form-circle {{ ch }}">{{ ch }}</span>{% endfor %}
+            </div>
+          {% endif %}
+        {% else %}
+          <div style="font-size:12px;color:var(--muted)">{% trans "الدولة:" %} <strong>{{ match.home_team.country|default:"—" }}</strong> · {% trans "الملعب:" %} <strong>{{ match.home_team.venue|default:"—" }}</strong></div>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          {% include "components/team_crest.html" with team=match.away_team %}
+          <div>
+            <h4 style="margin:0;font-weight:800">{{ match.away_team }}</h4>
+            <div style="font-size:12px;color:var(--muted)">{% trans "المدرب:" %} <strong>{{ lineups.away.coach_name|default:match.away_team.coach_name_ar|default:match.away_team.coach_name|default:"—" }}</strong></div>
+          </div>
+          {% if lineups.away.formation %}<span class="badge badge-upcoming num" style="margin-inline-start:auto">{{ lineups.away.formation }}</span>{% endif %}
+        </div>
+        {% if away_standing %}
+          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;align-items:center">
+            <span class="badge badge-finished num">#{{ away_standing.rank }} {% trans "في الترتيب" %}</span>
+            <span class="badge badge-upcoming num">{{ away_standing.points }} {% trans "نقطة" %}</span>
+            <span class="num" style="color:var(--muted)">{% trans "لعب" %}: {{ away_standing.played }} · {% trans "فاز" %}: {{ away_standing.won }} · {% trans "خسر" %}: {{ away_standing.lost }}</span>
+          </div>
+          {% if away_standing.form %}
+            <div style="display:flex;gap:5px;margin-top:10px">
+              {% for ch in away_standing.form %}<span class="form-circle {{ ch }}">{{ ch }}</span>{% endfor %}
+            </div>
+          {% endif %}
+        {% else %}
+          <div style="font-size:12px;color:var(--muted)">{% trans "الدولة:" %} <strong>{{ match.away_team.country|default:"—" }}</strong> · {% trans "الملعب:" %} <strong>{{ match.away_team.venue|default:"—" }}</strong></div>
+        {% endif %}
+      </section>
+    </div>
+
+    <!-- 3. أبرز الإحصائيات + أحدث الأحداث -->
+    <div class="ov-grid-2 ov-animate ov-delay-2">
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">📊 {% trans "أبرز الإحصائيات" %}</h3>
+          <a href="?tab=stats" class="btn btn-secondary btn-sm">{% trans "كل الإحصائيات" %}</a>
+        </div>
+        {% if overview_stats %}
+          <div style="display:flex;flex-direction:column;gap:8px">
+            {% for st in overview_stats|slice:":6" %}
+              <div class="stat-compare-row">
+                <div style="display:flex;justify-content:space-between;font-size:13px">
+                  <strong class="score-num" style="color:var(--primary)">{{ st.home }}</strong>
+                  <span style="color:var(--muted)">{{ st.label }}</span>
+                  <strong class="score-num" style="color:var(--accent)">{{ st.away }}</strong>
+                </div>
+                <div class="stat-dual-bar">
+                  <div class="stat-bar-home" style="width:{{ st.home_pct }}%"></div>
+                  <div class="stat-bar-away" style="width:{{ st.away_pct }}%"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="font-size:13px;color:var(--muted);margin:0">{% trans "ستظهر أشرطة الاستحواذ والتسديدات و xG فور توفرها من المزوّد." %}</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">🔥 {% trans "أهم الأحداث" %} ({{ events_count }})</h3>
+          <a href="?tab=events" class="btn btn-secondary btn-sm">{% trans "كل الأحداث" %}</a>
+        </div>
+        {% if events %}
+          <div style="display:flex;flex-direction:column;gap:8px">
+            {% for ev in events|slice:":8" %}
+              <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <div style="font-size:13px">
+                  <strong class="score-num" style="color:var(--primary)">{{ ev.minute }}'{% if ev.extra_minute %}+{{ ev.extra_minute }}{% endif %}</strong>
+                  <span class="badge {% if ev.type == 'red' or ev.type == 'own_goal' %}badge-live{% elif ev.type == 'yellow' or ev.type == 'delay' %}badge-gold{% elif ev.type == 'subst' %}badge-upcoming{% elif ev.type == 'goal' or ev.type == 'penalty' %}badge-teal{% else %}badge-finished{% endif %}" style="margin-inline:6px">
+                    {% if ev.type == 'goal' %}⚽{% elif ev.type == 'penalty' %}🎯{% elif ev.type == 'own_goal' %}🔴{% elif ev.type == 'yellow' %}🟨{% elif ev.type == 'red' %}🟥{% elif ev.type == 'subst' %}🔄{% elif ev.type == 'var' %}📺{% elif ev.type == 'kickoff' %}🏁{% elif ev.type == 'halftime' %}⏸️{% elif ev.type == 'fulltime' %}🏁{% elif ev.type == 'delay' %}⏱️{% else %}📌{% endif %}
+                    {{ ev.get_type_display }}
+                  </span>
+                  <strong>{{ ev.player|default:ev.detail|default:"—" }}</strong>
+                </div>
+                <span style="font-size:11px;color:var(--muted)">{{ ev.team }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="font-size:13px;color:var(--muted);margin:0">{% trans "لا توجد أحداث مسجّلة حتى الآن — يتم التحديث تلقائياً كل 60 ثانية." %}</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <!-- 4. بطاقة بيانات المباراة التفصيلية -->
+    <section class="card ov-animate ov-delay-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--sp-3)">
+      <div style="padding:12px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">🏆 {% trans "البطولة" %}</div><strong>{{ match.league }}</strong></div>
+      <div style="padding:12px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">📌 {% trans "الجولة" %}</div><strong>{{ match.round|default:"—" }}</strong></div>
+      <div style="padding:12px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">🏟️ {% trans "الملعب" %}</div><strong>{{ match.venue|default:"—" }}</strong></div>
+      <div style="padding:12px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">⚖️ {% trans "الحكم" %}</div><strong>{{ match.referee|default:"—" }}</strong></div>
+      <div style="padding:12px;border-radius:12px;background:var(--surface-2)"><div style="font-size:11px;color:var(--muted)">🕒 {% trans "الموعد (الأردن)" %}</div><strong class="num">{{ match.kickoff_at|jordan_time }}</strong></div>
+    </section>
+  </div>
 
 {% elif tab == 'lineups' %}
   {% with current_lineup=lineups.home %}
@@ -195,17 +372,94 @@
     {% endif %}
   </section>
 
+{% elif tab == 'h2h' %}
+  <div style="display:flex;flex-direction:column;gap:var(--sp-4)">
+    <!-- ملخص المواجهات المباشرة بالأرقام والأنيميشن -->
+    <section class="card pro-anim">
+      <div class="card-header" style="flex-wrap:wrap;gap:10px">
+        <div>
+          <h3 class="card-title">⚔️ {% trans "سجل المواجهات المباشرة (Head-to-Head)" %}</h3>
+          <p class="card-subtitle">{% trans "إجمالي اللقاءات المسجّلة:" %} <strong class="num">{{ h2h_total }}</strong> ({% trans "منتهية:" %} <strong class="num">{{ h2h_finished }}</strong>)</p>
+        </div>
+        <div class="date-pills-bar">
+          <a href="?tab=h2h&h2h_scope=all" class="date-pill {% if h2h_scope == 'all' %}active{% endif %}">{% trans "كل المواجهات" %}</a>
+          <a href="?tab=h2h&h2h_scope=league" class="date-pill {% if h2h_scope == 'league' %}active{% endif %}">{% trans "نفس البطولة" %}</a>
+          <a href="?tab=h2h&h2h_scope=last5" class="date-pill {% if h2h_scope == 'last5' %}active{% endif %}">{% trans "آخر 5 مواجهات" %}</a>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
+        <div class="pro-card" style="text-align:center;border-color:rgba(25,211,197,0.45)">
+          <div style="font-size:12px;color:var(--muted)">{% trans "فوز" %} {{ match.home_team }}</div>
+          <div class="score-num" style="font-size:2.2rem;color:var(--primary)">{{ h2h_home_wins }}</div>
+          <div style="font-size:11px;color:var(--muted)" class="num">⚽ {{ h2h_home_goals }} {% trans "هدف" %} · {{ h2h_home_pct }}%</div>
+        </div>
+        <div class="pro-card" style="text-align:center;border-color:rgba(245,185,59,0.45)">
+          <div style="font-size:12px;color:var(--muted)">{% trans "التعادل" %}</div>
+          <div class="score-num" style="font-size:2.2rem;color:var(--gold)">{{ h2h_draws }}</div>
+          <div style="font-size:11px;color:var(--muted)" class="num">{{ h2h_draw_pct }}%</div>
+        </div>
+        <div class="pro-card" style="text-align:center;border-color:rgba(249,115,22,0.45)">
+          <div style="font-size:12px;color:var(--muted)">{% trans "فوز" %} {{ match.away_team }}</div>
+          <div class="score-num" style="font-size:2.2rem;color:var(--accent)">{{ h2h_away_wins }}</div>
+          <div style="font-size:11px;color:var(--muted)" class="num">⚽ {{ h2h_away_goals }} {% trans "هدف" %} · {{ h2h_away_pct }}%</div>
+        </div>
+      </div>
+
+      {% if h2h_finished %}
+        <div class="stat-dual-bar" style="height:12px">
+          <div class="stat-bar-home" style="width:{{ h2h_home_pct }}%"></div>
+          <div style="width:{{ h2h_draw_pct }}%;background:var(--gold);border-radius:var(--radius-pill)"></div>
+          <div class="stat-bar-away" style="width:{{ h2h_away_pct }}%"></div>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- قائمة جميع المواجهات السابقة بالتاريخ والوقت -->
+    <section class="card pro-anim">
+      <div class="card-header">
+        <h3 class="card-title">📅 {% trans "تاريخ جميع اللقاءات السابقة" %} ({{ h2h_total }})</h3>
+      </div>
+      {% if h2h_items %}
+        <div class="pro-stagger" style="display:flex;flex-direction:column;gap:10px">
+          {% for item in h2h_items %}
+            <a href="{% url 'matches:detail' item.id %}" class="pro-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;text-decoration:none;color:inherit;padding:12px 16px">
+              <div style="display:flex;flex-direction:column;gap:3px;min-width:170px">
+                <strong class="num" style="font-size:13px;color:var(--primary)">📅 {{ item.kickoff_at|jordan_time }} {% trans "الأردن" %}</strong>
+                <span class="num" style="font-size:11px;color:var(--muted)">{{ item.kickoff_at|date:"Y-m-d H:i" }} UTC · {{ item.league_name }}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px">
+                <span>{{ item.home_name }}</span>
+                <span class="match-score-pill" style="color:var(--primary)">{% if item.home_score is not None %}{{ item.home_score }} - {{ item.away_score }}{% else %}VS{% endif %}</span>
+                <span>{{ item.away_name }}</span>
+              </div>
+              <span class="badge {% if item.winner_side == 'home' %}badge-teal{% elif item.winner_side == 'away' %}badge-upcoming{% elif item.winner_side == 'draw' %}badge-gold{% else %}badge-finished{% endif %}">
+                {{ item.winner_label }}
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        {% include "components/empty_state.html" with icon_name="calendar" title="لا توجد مواجهات سابقة مسجّلة بين الفريقين في الأرشيف حتى الآن" %}
+      {% endif %}
+    </section>
+  </div>
+
 {% else %}
-  <section class="card">
+  <section class="card ov-animate">
     <div class="card-header"><h3 class="card-title">{% trans "إحصائيات المباراة" %}</h3></div>
-    {% if match.stats %}
+    {% if overview_stats %}
       <div style="display:flex;flex-direction:column;gap:12px">
-        {% for st in match.stats %}
+        {% for st in overview_stats %}
           <div class="stat-compare-row">
             <div style="display:flex;justify-content:space-between;font-size:14px">
               <strong class="score-num" style="color:var(--primary)">{{ st.home }}</strong>
               <span>{{ st.label }}</span>
               <strong class="score-num" style="color:var(--accent)">{{ st.away }}</strong>
+            </div>
+            <div class="stat-dual-bar">
+              <div class="stat-bar-home" style="width:{{ st.home_pct }}%"></div>
+              <div class="stat-bar-away" style="width:{{ st.away_pct }}%"></div>
             </div>
           </div>
         {% endfor %}

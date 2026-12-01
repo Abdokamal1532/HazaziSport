@@ -1,0 +1,214 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">{% endblock %}
+
+{% block portal_content %}
+  {% if breaking_cards %}
+  <!-- ═══ شريط كروت الأخبار العاجلة المتقلب تلقائياً كل 3.5 ثانية ═══ -->
+  <section class="hm-bk-carousel" id="hm-bk-carousel" aria-label="الأخبار العاجلة">
+    <div class="hm-bk-head">
+      <div class="hm-bk-label"><span class="pt-live-dot"></span> 🔴 عاجل ومباشر</div>
+      <div class="hm-bk-nav">
+        <button type="button" class="hm-bk-arrow" id="hm-bk-prev" aria-label="السابق">›</button>
+        <button type="button" class="hm-bk-arrow" id="hm-bk-next" aria-label="التالي">‹</button>
+      </div>
+    </div>
+    <div class="hm-bk-track" id="hm-bk-track">
+      {% for bk in breaking_cards %}
+        <a href="{% url 'portal:article_detail' bk.slug %}" class="hm-bk-card">
+          <div class="hm-bk-thumb">
+            {% if bk.cover_url %}
+              <img src="{{ bk.cover_url }}" alt="{{ bk.title }}" loading="lazy">
+            {% else %}
+              <span>⚡</span>
+            {% endif %}
+          </div>
+          <div class="hm-bk-info">
+            <span class="hm-bk-cat">{% if bk.is_breaking %}🔴 عاجل{% else %}{{ bk.get_category_display }}{% endif %}</span>
+            <strong class="hm-bk-title">{{ bk.title|truncatechars:62 }}</strong>
+            <small class="hm-meta-mini">⏱ {{ bk.reading_time_minutes }} د · 👁 {{ bk.views_count }}</small>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if hero_article %}
+  <!-- ═══ 1. شبكة الأخبار الرئيسية (كروت متساوية بالكامل بنفس الحجم والتنسيق) ═══ -->
+  <section class="hm-hero-uniform" id="news">
+    <a href="{% url 'portal:article_detail' hero_article.slug %}" class="hm-hero-main">
+      {% if hero_article.cover_url %}
+        <img src="{{ hero_article.cover_url }}" alt="{{ hero_article.title }}" class="hm-hero-img">
+      {% else %}
+        <div class="hm-hero-fallback"></div>
+      {% endif %}
+      <div class="hm-hero-overlay">
+        <div class="hm-badges-row">
+          {% if hero_article.is_breaking %}<span class="hm-badge-red">🔴 عاجل</span>{% endif %}
+          {% if hero_article.is_pinned %}<span class="hm-badge-gold">★ مثبت</span>{% endif %}
+          <span class="hm-badge-teal">{{ hero_article.get_category_display }}</span>
+        </div>
+        <h2 class="hm-hero-title">{{ hero_article.title }}</h2>
+        {% if hero_article.excerpt %}<p class="hm-hero-excerpt">{{ hero_article.excerpt|truncatechars:120 }}</p>{% endif %}
+        <div class="hm-meta-line">
+          <span>⏱ {{ hero_article.reading_time_minutes }} د قراءة</span>
+          <span>👁 {{ hero_article.views_count }} مشاهدة</span>
+          {% if hero_article.league %}<span>🏆 {{ hero_article.league.name_ar|default:hero_article.league.name }}</span>{% endif %}
+        </div>
+      </div>
+    </a>
+
+    {% for art in side_articles %}
+      <a href="{% url 'portal:article_detail' art.slug %}" class="hm-hero-main">
+        {% if art.cover_url %}
+          <img src="{{ art.cover_url }}" alt="{{ art.title }}" class="hm-hero-img" loading="lazy">
+        {% else %}
+          <div class="hm-hero-fallback"></div>
+        {% endif %}
+        <div class="hm-hero-overlay">
+          <div class="hm-badges-row">
+            {% if art.is_breaking %}<span class="hm-badge-red">🔴 عاجل</span>{% endif %}
+            {% if art.is_pinned %}<span class="hm-badge-gold">★ مثبت</span>{% endif %}
+            <span class="hm-badge-teal">{{ art.get_category_display }}</span>
+          </div>
+          <h2 class="hm-hero-title">{{ art.title }}</h2>
+          {% if art.excerpt %}<p class="hm-hero-excerpt">{{ art.excerpt|truncatechars:120 }}</p>{% endif %}
+          <div class="hm-meta-line">
+            <span>⏱ {{ art.reading_time_minutes }} د قراءة</span>
+            <span>👁 {{ art.views_count }} مشاهدة</span>
+            {% if art.league %}<span>🏆 {{ art.league.name_ar|default:art.league.name }}</span>{% endif %}
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <!-- ═══ 2. التخطيط الرئيسي: عمود المباريات والأخبار + الشريط الجانبي ═══ -->
+  <div class="hm-layout">
+    <!-- العمود الرئيسي -->
+    <div class="hm-main-col">
+
+      <!-- مركز مباريات اليوم والمباشر -->
+      <section class="hm-card" id="matches">
+        <div class="hm-card-head">
+          <div>
+            <h2 class="hm-card-title">⚽ مركز المباريات الحية واليوم</h2>
+            <div class="hm-sync-sub" id="hm-sync-status"><span class="pt-live-dot"></span> تحديث تلقائي كل 20 ثانية</div>
+          </div>
+          <div class="hm-tabs" role="tablist">
+            <button type="button" class="hm-tab {% if live_total %}active{% endif %}" data-hm-tab="live">
+              🔴 مباشر <span class="hm-tab-num">{{ live_total }}</span>
+            </button>
+            <button type="button" class="hm-tab {% if not live_total %}active{% endif %}" data-hm-tab="today">
+              📅 اليوم <span class="hm-tab-num">{{ today_total }}</span>
+            </button>
+            <button type="button" class="hm-tab" data-hm-tab="tomorrow">
+              ⏩ غداً <span class="hm-tab-num">{{ tomorrow_total }}</span>
+            </button>
+            <button type="button" class="hm-tab" data-hm-tab="yesterday">
+              ⏪ أمس <span class="hm-tab-num">{{ yesterday_total }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hm-tab-panel {% if live_total %}active{% endif %}" data-hm-panel="live">
+          {% include "portal/_match_groups.html" with groups=live_groups empty_text="لا توجد مباريات جارية الآن — تصفح مباريات اليوم أو غداً." %}
+        </div>
+        <div class="hm-tab-panel {% if not live_total %}active{% endif %}" data-hm-panel="today">
+          {% include "portal/_match_groups.html" with groups=today_groups empty_text="لا توجد مباريات مجدولة اليوم حالياً." %}
+        </div>
+        <div class="hm-tab-panel" data-hm-panel="tomorrow">
+          {% include "portal/_match_groups.html" with groups=tomorrow_groups empty_text="لا توجد مباريات مجدولة غداً حالياً." %}
+        </div>
+        <div class="hm-tab-panel" data-hm-panel="yesterday">
+          {% include "portal/_match_groups.html" with groups=yesterday_groups empty_text="لا توجد نتائج مسجلة لأمس." %}
+        </div>
+      </section>
+
+      <!-- إعلان بين المباريات والأخبار -->
+      <div>{% render_ad "between_matches" %}</div>
+
+      <!-- أحدث الأخبار والتقارير -->
+      <section class="hm-card">
+        <div class="hm-card-head">
+          <h2 class="hm-card-title">📰 أحدث الأخبار والتقارير</h2>
+          <span class="pt-muted" style="font-size:12px;font-weight:700">تغطية يومية مستمرة</span>
+        </div>
+        {% if latest_articles %}
+          <div class="hm-news-grid">
+            {% for art in latest_articles %}
+              <a href="{% url 'portal:article_detail' art.slug %}" class="hm-news-card">
+                <div class="hm-news-media">
+                  {% if art.cover_url %}
+                    <img src="{{ art.cover_url }}" alt="{{ art.title }}" loading="lazy">
+                  {% else %}
+                    <div class="hm-news-placeholder">⚽ هزازي سبورت</div>
+                  {% endif %}
+                  <span class="hm-news-cat">{{ art.get_category_display }}</span>
+                </div>
+                <div class="hm-news-body">
+                  <h3 class="hm-news-title">{{ art.title|truncatechars:78 }}</h3>
+                  {% if art.excerpt %}<p class="hm-news-excerpt">{{ art.excerpt|truncatechars:95 }}</p>{% endif %}
+                  <div class="hm-meta-mini">⏱ {{ art.reading_time_minutes }} د · 👁 {{ art.views_count }}</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty">
+            <span style="font-size:26px">📰</span>
+            <div>لم يتم نشر أخبار بعد — أضف أول خبر من لوحة التحكم ليظهر هنا فوراً!</div>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <!-- الشريط الجانبي (إعلان 300×250 + البطولات الـ 7 + الترتيب السريع) -->
+    <aside class="hm-side-col">
+      <div>{% render_ad "sidebar" %}</div>
+
+      <!-- البطولات والمسابقات الـ 7 -->
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:12px">🏆 البطولات والمسابقات (7 أقسام)</h3>
+        <div class="hm-side-cats">
+          {% for grp in portal_competition_groups %}
+            <a href="{% url 'portal:competitions_category' grp.code %}" class="hm-side-cat-row">
+              <span>{{ grp.icon }} <strong>{{ grp.label }}</strong></span>
+              <span class="hm-tab-num">{{ grp.count }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- جدول الترتيب السريع -->
+      {% if standings_rows %}
+      <section class="hm-card">
+        <div class="hm-card-head" style="margin-bottom:10px">
+          <h3 class="hm-card-title" style="font-size:14px">📊 الترتيب — {{ standings_league_name }}</h3>
+        </div>
+        <table class="hm-stand-table">
+          <thead>
+            <tr><th>#</th><th>الفريق</th><th>لعب</th><th>+/-</th><th>نقاط</th></tr>
+          </thead>
+          <tbody>
+            {% for row in standings_rows %}
+              <tr>
+                <td><span class="hm-rank {% if row.rank <= 4 %}top{% endif %}">{{ row.rank }}</span></td>
+                <td class="hm-stand-team">{{ row.team.name_ar|default:row.team.name }}</td>
+                <td>{{ row.played }}</td>
+                <td>{% if row.goal_diff > 0 %}+{% endif %}{{ row.goal_diff }}</td>
+                <td><strong>{{ row.points }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}
+
+{% block extra_js %}<script defer src="{% static 'js/portal/home_live.js' %}"></script>{% endblock %}

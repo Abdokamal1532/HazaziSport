@@ -25,10 +25,9 @@ def _ar(obj: dict[str, Any]) -> str:
 
 
 def _ts_to_date(ts: Any) -> date | None:
-    if not ts:
-        return None
-    with suppress(ValueError, TypeError, OSError):
-        return datetime.fromtimestamp(int(ts), tz=UTC).date()
+    if ts:
+        with suppress(ValueError, TypeError, OSError):
+            return datetime.fromtimestamp(int(ts), tz=UTC).date()
     return None
 
 
@@ -82,8 +81,7 @@ def _upsert_team_full(provider: SofaScoreProvider, tm_id: int, fallback: dict[st
     with suppress(ProviderError):
         raw_wrap = provider.fetch_team(tm_id)
     tm = raw_wrap.get("team") or fallback or {}
-    en_name = str(tm.get("name") or tm.get("fullName") or fallback.get("name") or f"Team {tm_id}")[:160]
-    mgr = tm.get("manager") or {}
+    en_name, mgr = str(tm.get("name") or tm.get("fullName") or fallback.get("name") or f"Team {tm_id}")[:160], tm.get("manager") or {}
     mgr_id, colors_obj, founded_dt = mgr.get("id"), tm.get("teamColors") or {}, _ts_to_date(tm.get("foundationDateTimestamp"))
     cache_sofascore_image("team", tm_id)
     if mgr_id:
@@ -199,13 +197,14 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
     tournaments = discover_tournaments_dynamic(provider, max_categories=int(cfg.get("max_categories", 8)))
     if not tournaments:
         raise ProviderError("forbidden", "SofaScore أعاد 403 (حماية challenge على الـ IP الحالي) — تم الإيقاف بدون التحويل لأي مزوّد آخر. أعد المحاولة لاحقاً بعد زوال التقييد عن الـ IP.", "SofaScore 403 challenge")
-    if cfg.get("max_leagues"):
-        tournaments = tournaments[: int(cfg["max_leagues"])]
+    recent_sids = set(League.objects.filter(last_synced_at__gte=timezone.now() - timedelta(hours=24)).exclude(sofascore_id__isnull=True).values_list("sofascore_id", flat=True))
+    tournaments = [ut for ut in tournaments if str(ut.get("id") or "") not in recent_sids][: max(1, int(cfg.get("max_leagues", 5)))]
+    if len(tournaments) == 0:
+        return {"created": 0, "updated": 0, "pending": 0, "description": "جميع الدوريات المكتشفة محدّثة بالفعل خلال آخر 24 ساعة ✔", "samples": []}
     total, created_all, updated_all, samples = max(1, len(tournaments)), 0, 0, []
     if on_progress:
         on_progress(1, "جلب كل المباريات المباشرة الآن أولاً...", "▶ جلب اللايف ومباريات اليوم من SofaScore", 0, 0)
-    c_m, u_m = sync_sofascore_live_and_scheduled(provider)
-    created_all, updated_all = created_all + c_m, updated_all + u_m
+    created_all, updated_all = sync_sofascore_live_and_scheduled(provider)
 
     for idx, ut in enumerate(tournaments, start=1):
         tid, en, ar = int(ut["id"]), str(ut.get("name") or f"League {ut['id']}")[:160], _ar(ut)[:160]
@@ -242,6 +241,7 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
             c_p, u_p = _sync_team_squad_sofascore(provider, team)
             created_all, updated_all, lg_players = created_all + c_p, updated_all + u_p, lg_players + c_p + u_p
         c_ev, u_ev = ingest_season_events(provider, league, season, sid, include_next=True, max_pages=15)
+        League.objects.filter(pk=league.pk).update(last_synced_at=timezone.now())
         created_all, updated_all = created_all + c_ev, updated_all + u_ev
         if len(samples) < 20:
             samples.append({"type": "دوري + فرق + مباريات", "title": label, "meta": f"{len(rows)} نادي · 👥 {lg_players} لاعب · ⚽ {c_ev} مباراة"})

@@ -328,6 +328,142 @@
 .form-circle.L { background: var(--danger); }
 .form-circle.D { background: var(--warning); color: #061320; }
 
+/* ==========================================================================
+   أنيميشن وبطاقات نظرة عامة للمباراة (Animated Rich Match Overview)
+   ========================================================================== */
+@keyframes ovFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ovBarGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes ovPulseRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 77, 94, 0); }
+}
+
+.ov-animate {
+  animation: ovFadeUp 420ms var(--ease) both;
+}
+
+.ov-delay-1 { animation-delay: 70ms; }
+.ov-delay-2 { animation-delay: 140ms; }
+.ov-delay-3 { animation-delay: 210ms; }
+
+.live-countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 77, 94, 0.14);
+  border: 1px solid rgba(255, 77, 94, 0.4);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 800;
+  animation: ovPulseRing 2s infinite;
+}
+
+.scorers-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+  padding-block: 10px;
+  border-block-start: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.match-timeline-bar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: visible;
+  margin-block: 14px 8px;
+}
+
+.match-timeline-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transform-origin: right center;
+  animation: ovBarGrow 700ms var(--ease) both;
+  position: relative;
+}
+
+.match-timeline-marker {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--danger);
+  border: 3px solid var(--surface);
+  animation: ovPulseRing 1.8s infinite;
+}
+
+.ov-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--sp-4);
+}
+
+.stat-bar-home {
+  background: linear-gradient(90deg, var(--primary), #38bdf8);
+  border-radius: var(--radius-pill);
+  transform-origin: right center;
+  animation: ovBarGrow 650ms var(--ease) both;
+}
+
+.stat-bar-away {
+  background: linear-gradient(90deg, #f59e0b, var(--accent));
+  border-radius: var(--radius-pill);
+  transform-origin: left center;
+  animation: ovBarGrow 650ms var(--ease) both;
+}
+
+.momentum-chart {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 76px;
+  padding: 8px 6px;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  position: relative;
+}
+
+.momentum-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.momentum-bar-home {
+  width: 100%;
+  background: var(--primary);
+  border-radius: 3px 3px 0 0;
+  margin-bottom: auto;
+  animation: ovFadeUp 450ms var(--ease) both;
+}
+
+.momentum-bar-away {
+  width: 100%;
+  background: var(--accent);
+  border-radius: 0 0 3px 3px;
+  margin-top: auto;
+  animation: ovFadeUp 450ms var(--ease) both;
+}
+
 @media (max-width: 640px) {
   .match-hero-scoreboard {
     gap: var(--sp-3);
@@ -335,5 +471,8 @@
   .hero-score-digits {
     padding: 8px 14px;
     font-size: 1.75rem;
+  }
+  .scorers-strip {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,8 +1,9 @@
 from typing import Any
 
+from django.core.cache import cache
 from django.views.generic import ListView, TemplateView
 
-from apps.core.mixins import DashboardPermissionMixin
+from apps.core.mixins import DashboardPermissionMixin, PerPageMixin
 from apps.leagues.models import League
 from apps.matches.forms import MatchForm
 from apps.matches.models import Match
@@ -10,7 +11,7 @@ from apps.matches.selectors.match_list import count_live_matches, filter_matches
 from apps.teams.models import Team
 
 
-class MatchListView(DashboardPermissionMixin, ListView):
+class MatchListView(DashboardPermissionMixin, PerPageMixin, ListView):
     model = Match
     template_name = "matches/match_list.html"
     context_object_name = "matches"
@@ -22,8 +23,16 @@ class MatchListView(DashboardPermissionMixin, ListView):
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         ctx = super().get_context_data(**kwargs)
-        ctx["leagues"] = League.objects.order_by("name")
-        ctx["teams"] = Team.objects.order_by("name")
+        ctx["leagues"] = cache.get_or_set(
+            "dropdown_leagues_v1",
+            lambda: list(League.objects.only("id", "name", "name_ar").order_by("name")),
+            60,
+        )
+        ctx["teams"] = cache.get_or_set(
+            "dropdown_teams_v1",
+            lambda: list(Team.objects.only("id", "name", "name_ar").order_by("name")),
+            60,
+        )
         ctx["statuses"] = Match.StatusChoices.choices
         ctx["sources"] = Match.SourceChoices.choices
         ctx["categories"] = League.CategoryChoices.choices
@@ -40,8 +49,12 @@ class LiveMatchesPartialView(DashboardPermissionMixin, TemplateView):
     permission_required = "matches.view_match"
 
     def get(self, request, *args: Any, **kwargs: Any):
+        from datetime import datetime
+
         response = super().get(request, *args, **kwargs)
-        response["X-Live-Count"] = str(count_live_matches())
+        cnt = count_live_matches()
+        response["X-Live-Count"] = str(cnt)
+        print(f"[{datetime.now().strftime('%H:%M:%S')}] 🔄 [PAGE LIVE-REFRESH 20s] تحديث شريط المباريات المباشرة ({cnt} مباشر)", flush=True)
         return response
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:

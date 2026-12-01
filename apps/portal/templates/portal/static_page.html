@@ -1,0 +1,33 @@
+{% extends "portal/base_portal.html" %}
+{% load static %}
+
+{% block title %}{{ page_cfg.title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">{% endblock %}
+
+{% block portal_content %}
+<article class="hm-card" style="max-width:840px;margin:0 auto;padding:28px 24px">
+  <h1 style="margin:0 0 8px;font-size:clamp(22px,2.8vw,30px);font-weight:900">{{ page_cfg.heading }}</h1>
+  <p class="pt-muted" style="margin:0 0 20px;font-size:14px;font-weight:700">{{ page_cfg.subtitle }}</p>
+
+  <div style="font-size:16px;line-height:1.95;color:var(--pt-text-2)">
+    {% for p in page_cfg.paragraphs %}
+      <p style="margin:0 0 16px">{{ p }}</p>
+    {% endfor %}
+  </div>
+
+  {% if page_cfg.show_form %}
+    {% if sent %}
+      <div style="padding:14px;border-radius:12px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#34d399;font-weight:800;margin-top:16px">
+        ✔ تم استلام رسالتك بنجاح — شكراً لتواصلك مع فريق هزازي سبورت!
+      </div>
+    {% endif %}
+    <form method="get" style="display:flex;flex-direction:column;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--pt-border)">
+      <input type="hidden" name="sent" value="1">
+      <input type="text" required placeholder="الاسم الكامل" style="padding:11px 14px;border-radius:12px;border:1px solid var(--pt-border);background:var(--pt-surface-2);color:var(--pt-text);font-family:inherit">
+      <input type="email" required placeholder="البريد الإلكتروني" style="padding:11px 14px;border-radius:12px;border:1px solid var(--pt-border);background:var(--pt-surface-2);color:var(--pt-text);font-family:inherit">
+      <textarea rows="4" required placeholder="اكتب رسالتك هنا..." style="padding:11px 14px;border-radius:12px;border:1px solid var(--pt-border);background:var(--pt-surface-2);color:var(--pt-text);font-family:inherit"></textarea>
+      <div><button type="submit" class="pt-btn-primary" style="padding:11px 24px">📩 إرسال الرسالة</button></div>
+    </form>
+  {% endif %}
+</article>
+{% endblock %}

@@ -19,6 +19,26 @@ class DashboardPermissionMixin(LoginRequiredMixin, PermissionRequiredMixin):
     raise_exception = False
 
 
+class PerPageMixin:
+    """Allow users to choose page size (?per_page=10|20|25|50|100) on any ListView."""
+
+    paginate_by = 20
+    allowed_per_page = (10, 20, 25, 50, 100)
+    request: HttpRequest
+
+    def get_paginate_by(self, queryset: Any) -> int:
+        raw = (self.request.GET.get("per_page") or "").strip()
+        if raw.isdigit() and int(raw) in self.allowed_per_page:
+            return int(raw)
+        return self.paginate_by
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        ctx = super().get_context_data(**kwargs)  # type: ignore[misc]
+        ctx["per_page_options"] = self.allowed_per_page
+        ctx["current_per_page"] = self.get_paginate_by(None)
+        return ctx
+
+
 class AuditedFormMixin:
     """Populates created_by and updated_by automatically on ModelForm save."""
 

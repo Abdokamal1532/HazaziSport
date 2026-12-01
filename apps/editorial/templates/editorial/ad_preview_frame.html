@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ ad.name }} — معاينة الإعلان</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b, #0f172a);
+      color: #e2e8f0;
+    }
+    .preview-stage {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 240px;
+      min-height: 70px;
+      max-width: 100%;
+      overflow: auto;
+    }
+    .preview-stage img { max-width: 100%; height: auto; display: block; border-radius: 8px; }
+    .preview-meta { font-size: 12px; opacity: 0.78; text-align: center; }
+    .preview-cta {
+      display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 999px;
+      background: #0d9488; color: #fff; text-decoration: none; font-size: 12px; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-stage">
+    {% if ad.html_code %}
+      {{ ad.html_code|safe }}
+    {% elif ad.banner_url %}
+      <div style="text-align:center">
+        <a href="{{ ad.target_url|default:'#' }}" target="_blank" rel="noopener sponsored">
+          <img src="{{ ad.banner_url }}" alt="{{ ad.name }}">
+        </a>
+        {% if ad.cta_text %}
+          <div><a class="preview-cta" href="{{ ad.target_url|default:'#' }}" target="_blank" rel="noopener">{{ ad.cta_text }}</a></div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div style="padding:18px;color:#64748b;font-size:13px">لا يوجد كود HTML أو صورة مضافة لهذا الإعلان بعد.</div>
+    {% endif %}
+  </div>
+  <div class="preview-meta">
+    {{ ad.name }} · {{ ad.get_placement_display }} ({{ ad.dimensions|default:"auto" }})
+  </div>
+</body>
+</html>

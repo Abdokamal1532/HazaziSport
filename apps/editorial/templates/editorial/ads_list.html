@@ -1,0 +1,213 @@
+{% extends "layouts/dashboard.html" %}
+{% load static i18n ui_tags %}
+
+{% block title %}{% trans "إدارة الإعلانات — هزازي سبورت" %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/editorial.css' %}">{% endblock %}
+{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{% trans "الإعلانات" %}</span>{% endblock %}
+
+{% block content %}
+<div class="page-header pro-anim">
+  <div>
+    <h1 class="page-title">📢 {% trans "إدارة الإعلانات وتحقيق الدخل" %}</h1>
+    <p class="page-subtitle">{% trans "اختر موضع الإعلان بالماوس مباشرة من الخريطة البصرية، وتابع الظهور والنقرات و ads.txt." %}</p>
+  </div>
+  <div class="page-header-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="{% url 'editorial:ads_settings' %}" style="display:inline">
+      {% csrf_token %}
+      <input type="hidden" name="kill_switch" value="1">
+      <button type="submit" class="btn {% if global_cfg.global_enabled %}btn-danger{% else %}btn-primary{% endif %} btn-sm">
+        {% if global_cfg.global_enabled %}⛔ {% trans "إيقاف كل الإعلانات" %}{% else %}✅ {% trans "تفعيل الإعلانات" %}{% endif %}
+      </button>
+    </form>
+    <a href="{% url 'editorial:ad_create' %}" class="btn btn-primary btn-gradient-shift">+ {% trans "إضافة إعلان جديد" %}</a>
+  </div>
+</div>
+
+<!-- بطاقات الأداء السريعة -->
+<section class="pro-stagger" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
+  <div class="pro-card" style="padding:14px"><div style="font-size:12px;color:var(--muted)">🟢 {% trans "الحملات النشطة" %}</div><div class="score-num" style="font-size:1.8rem;color:var(--primary)">{{ kpi_active }}</div></div>
+  <div class="pro-card" style="padding:14px"><div style="font-size:12px;color:var(--muted)">👁️ {% trans "إجمالي الظهور" %}</div><div class="score-num" style="font-size:1.8rem">{{ kpi_impressions }}</div></div>
+  <div class="pro-card" style="padding:14px"><div style="font-size:12px;color:var(--muted)">🖱️ {% trans "إجمالي النقرات" %}</div><div class="score-num" style="font-size:1.8rem;color:var(--accent)">{{ kpi_clicks }}</div></div>
+  <div class="pro-card" style="padding:14px"><div style="font-size:12px;color:var(--muted)">📈 {% trans "نسبة النقر (CTR)" %}</div><div class="score-num" style="font-size:1.8rem;color:var(--success)">{{ kpi_ctr }}%</div></div>
+  <div class="pro-card" style="padding:14px"><div style="font-size:12px;color:var(--muted)">💵 {% trans "العائد التقديري" %}</div><div class="score-num" style="font-size:1.8rem;color:var(--gold)">${{ kpi_revenue }}</div></div>
+</section>
+
+<!-- خريطة مواضع الإعلانات البصرية التفاعلية بالماوس -->
+<section class="card pro-anim">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">🗺️ {% trans "خريطة مواضع الإعلانات البصرية (اضغط بالماوس لإضافة إعلان مباشرة)" %}</h3>
+      <p class="card-subtitle">{% trans "اضغط على أي موضع في الموقع لإنشاء إعلان جاهز بنفس المقاس تلقائياً." %}</p>
+    </div>
+    <a href="{% url 'ads_txt' %}" target="_blank" class="btn btn-secondary btn-sm">📄 /ads.txt</a>
+  </div>
+  <div class="ad-wireframe">
+    {% for s in slots %}{% if s.code == 'leaderboard' %}
+      <a href="{% url 'editorial:ad_create' %}?placement={{ s.code }}" class="ad-slot-btn {% if s.active_count %}selected{% endif %}">
+        <span>{{ s.icon }} {{ s.label }}</span>
+        <span class="ad-slot-dim">{{ s.dim }} · {{ s.active_count }} {% trans "نشط" %}</span>
+      </a>
+    {% endif %}{% endfor %}
+
+    <div class="ad-wireframe-middle">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% for s in slots %}{% if s.code == 'in_article' or s.code == 'between_matches' or s.code == 'below_article' %}
+          <a href="{% url 'editorial:ad_create' %}?placement={{ s.code }}" class="ad-slot-btn {% if s.active_count %}selected{% endif %}">
+            <span>{{ s.icon }} {{ s.label }}</span>
+            <span class="ad-slot-dim">{{ s.dim }} · {{ s.active_count }} {% trans "نشط" %}</span>
+          </a>
+        {% endif %}{% endfor %}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% for s in slots %}{% if s.code == 'sidebar' or s.code == 'popup' %}
+          <a href="{% url 'editorial:ad_create' %}?placement={{ s.code }}" class="ad-slot-btn {% if s.active_count %}selected{% endif %}" style="flex:1">
+            <span>{{ s.icon }} {{ s.label }}</span>
+            <span class="ad-slot-dim">{{ s.dim }} · {{ s.active_count }} {% trans "نشط" %}</span>
+          </a>
+        {% endif %}{% endfor %}
+      </div>
+    </div>
+
+    {% for s in slots %}{% if s.code == 'mobile_sticky' %}
+      <a href="{% url 'editorial:ad_create' %}?placement={{ s.code }}" class="ad-slot-btn {% if s.active_count %}selected{% endif %}">
+        <span>{{ s.icon }} {{ s.label }}</span>
+        <span class="ad-slot-dim">{{ s.dim }} · {{ s.active_count }} {% trans "نشط" %}</span>
+      </a>
+    {% endif %}{% endfor %}
+  </div>
+</section>
+
+<!-- البحث والفلترة -->
+<section class="pro-filter-card pro-anim">
+  <form method="get" class="pro-search-row">
+    <div class="pro-search-box">
+      <span class="pro-search-icon">{% ui_icon "search" 17 %}</span>
+      <input type="search" name="q" value="{{ request.GET.q }}" class="input" placeholder="{% trans 'ابحث باسم الحملة أو المعلن أو الدولة...' %}">
+    </div>
+    <select name="ad_type" class="select" style="width:auto;min-width:160px;min-height:44px">
+      <option value="">{% trans "كل الأنواع" %}</option>
+      {% for val, lbl in ad_types %}<option value="{{ val }}" {% if request.GET.ad_type == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">{% trans "بحث" %}</button>
+    {% if request.GET.q or request.GET.placement or request.GET.ad_type %}<a href="{% url 'editorial:ads_list' %}" class="btn btn-secondary">✕ {% trans "مسح" %}</a>{% endif %}
+  </form>
+</section>
+
+{% if ads %}
+  <div class="table-wrap pro-anim">
+    <table class="data-table responsive-cards">
+      <thead>
+        <tr><th>{% trans "الحملة الإعلانية" %}</th><th>{% trans "الموضع والمقاس" %}</th><th>{% trans "النوع" %}</th><th>{% trans "الاستهداف" %}</th><th>{% trans "الأداء (CTR)" %}</th><th>{% trans "الحالة" %}</th><th>{% trans "الإجراءات" %}</th></tr>
+      </thead>
+      <tbody>
+        {% for ad in ads %}
+          <tr>
+            <td data-label="{% trans 'الحملة' %}">
+              <a href="{% url 'editorial:ad_edit' ad.pk %}" style="font-weight:800">{{ ad.name }}</a>
+              {% if ad.advertiser_name %}<div style="font-size:11px;color:var(--muted)">{{ ad.advertiser_name }}</div>{% endif %}
+            </td>
+            <td data-label="{% trans 'الموضع' %}">
+              <span class="badge badge-teal">{{ ad.get_placement_display }}</span>
+              <div class="num" style="font-size:11px;color:var(--muted)">{{ ad.dimensions }}</div>
+            </td>
+            <td data-label="{% trans 'النوع' %}">{{ ad.get_ad_type_display }}</td>
+            <td data-label="{% trans 'الاستهداف' %}" style="font-size:12px">
+              <div>📄 {{ ad.target_pages|default:"all" }}</div>
+              <div style="color:var(--muted)">🌍 {{ ad.target_countries }}</div>
+              {% if ad.target_league %}<div style="color:var(--primary)">🏆 {{ ad.target_league }}</div>{% endif %}
+            </td>
+            <td data-label="{% trans 'الأداء' %}" class="num" style="font-size:12px">
+              <div>👁️ {{ ad.impressions }} · 🖱️ {{ ad.clicks }}</div>
+              <strong style="color:var(--success)">CTR {{ ad.ctr }}%</strong>
+            </td>
+            <td data-label="{% trans 'الحالة' %}">
+              <form method="post" action="{% url 'editorial:ad_toggle' ad.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="badge {% if ad.is_active %}badge-success{% else %}badge-finished{% endif %}">
+                  {% if ad.is_active %}✅ {% trans "نشط" %}{% else %}⏸️ {% trans "متوقف" %}{% endif %}
+                </button>
+              </form>
+            </td>
+            <td data-label="{% trans 'الإجراءات' %}">
+              <div style="display:flex;gap:4px;align-items:center">
+                <button type="button" class="btn btn-ghost btn-icon" style="color:var(--primary)" title="{% trans 'معاينة الإعلان' %}" data-ad-preview-url="{% url 'editorial:ad_preview' ad.pk %}" data-ad-preview-title="{{ ad.name }} ({{ ad.dimensions|default:'auto' }})">{% ui_icon "eye" 16 %}</button>
+                <a href="{% url 'editorial:ad_edit' ad.pk %}" class="btn btn-ghost btn-icon" title="{% trans 'تعديل' %}">{% ui_icon "edit-3" 16 %}</a>
+                <button type="button" class="btn btn-ghost btn-icon" style="color:var(--danger)" title="{% trans 'حذف' %}" data-confirm-delete="{% url 'editorial:ad_delete' ad.pk %}" data-confirm-text="{% trans 'حذف الإعلان:' %} {{ ad.name }}">{% ui_icon "trash-2" 16 %}</button>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "components/pagination.html" %}
+{% else %}
+  {% include "components/empty_state.html" with icon_name="megaphone" title="لا توجد حملات إعلانية بعد — اضغط على أي موضع في الخريطة بالأعلى للبدء!" %}
+{% endif %}
+
+<!-- إعدادات ads.txt وروابط الربط المباشر -->
+<details class="card pro-anim">
+  <summary style="cursor:pointer;font-weight:800;font-size:15px">⚙️ {% trans "إعدادات ads.txt وروابط الربط المباشر (API)" %}</summary>
+  <form method="post" action="{% url 'editorial:ads_settings' %}" style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+      <label class="ed-toggle-row">
+        <span class="ed-toggle-label"><strong>⚡ {% trans "تفعيل الإعلانات على الموقع" %}</strong></span>
+        <span class="ed-switch">{{ global_form.global_enabled }}<span class="ed-switch-track"></span><span class="ed-switch-thumb"></span></span>
+      </label>
+      <label class="ed-toggle-row">
+        <span class="ed-toggle-label"><strong>🍪 {% trans "تفعيل شريط موافقة الكوكيز" %}</strong></span>
+        <span class="ed-switch">{{ global_form.cookie_consent_enabled }}<span class="ed-switch-track"></span><span class="ed-switch-thumb"></span></span>
+      </label>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ads.txt</label>
+      {{ global_form.ads_txt_content }}
+    </div>
+    <div style="font-size:12px;color:var(--muted)" class="num" dir="ltr">
+      API News: <code>/dashboard/editorial/api/news/</code> · API Ads: <code>/dashboard/editorial/api/ads/?placement=leaderboard&amp;device=mobile&amp;country=SA</code>
+    </div>
+    <div><button type="submit" class="btn btn-primary btn-sm">💾 {% trans "حفظ الإعدادات" %}</button></div>
+  </form>
+</details>
+
+<!-- نافذة معاينة الإعلان المعزولة -->
+<div class="ad-preview-backdrop" id="ad-preview-modal">
+  <div class="ad-preview-modal">
+    <div class="ad-preview-head">
+      <strong id="ad-preview-title" style="font-size:14px">👁️ {% trans "معاينة الإعلان" %}</strong>
+      <div style="display:flex;gap:8px;align-items:center">
+        <a href="#" target="_blank" rel="noopener" id="ad-preview-newtab" class="btn btn-secondary btn-sm">↗ {% trans "فتح في تبويب" %}</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="ad-preview-close">✕</button>
+      </div>
+    </div>
+    <iframe id="ad-preview-iframe" class="ad-preview-frame" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+    <div class="ad-preview-foot">
+      <span>🛡️ {% trans "معاينة معزولة (Sandbox): إذا كان لديك AdBlock فعّال في المتصفح قد يخفي إعلانات Adsterra/AdSense." %}</span>
+      <span class="num">Hazazi Ad Sandbox</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById('ad-preview-modal');
+  const iframe = document.getElementById('ad-preview-iframe');
+  const titleEl = document.getElementById('ad-preview-title');
+  const newTab = document.getElementById('ad-preview-newtab');
+  const closeBtn = document.getElementById('ad-preview-close');
+  function closeModal() { modal.classList.remove('open'); iframe.src = 'about:blank'; }
+  document.querySelectorAll('[data-ad-preview-url]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const url = btn.dataset.adPreviewUrl;
+      titleEl.textContent = '👁️ معاينة: ' + (btn.dataset.adPreviewTitle || '');
+      newTab.href = url;
+      iframe.src = url;
+      modal.classList.add('open');
+    });
+  });
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+})();
+</script>
+{% endblock %}

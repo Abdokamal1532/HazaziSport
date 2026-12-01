@@ -35,6 +35,7 @@ class Match(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
         _("Status"), max_length=16, choices=StatusChoices.choices, default=StatusChoices.SCHEDULED, db_index=True
     )
     minute = models.PositiveSmallIntegerField(_("Minute"), null=True, blank=True)
+    clock_display = models.CharField(_("Live Clock Display"), max_length=32, blank=True, default="")
     home_score = models.PositiveSmallIntegerField(_("Home Score"), null=True, blank=True)
     away_score = models.PositiveSmallIntegerField(_("Away Score"), null=True, blank=True)
     venue = models.ForeignKey(
@@ -61,3 +62,58 @@ class Match(AuditedModel, ExternalIdsMixin, SyncTrackedMixin):
     @property
     def is_live_now(self) -> bool:
         return self.status in (self.StatusChoices.LIVE, self.StatusChoices.HALFTIME)
+
+    @property
+    def penalty_summary(self) -> str:
+        """Return shootout score & winner label if match had penalties (e.g. 'AP|4-3')."""
+        clk = (self.clock_display or "").strip().upper()
+        if "|" not in clk:
+            return ""
+        tag, scores = clk.split("|", 1)
+        parts = scores.split("-")
+        if len(parts) != 2 or not parts[0].isdigit() or not parts[1].isdigit():
+            return ""
+        ph, pa = int(parts[0]), int(parts[1])
+        if tag == "PEN":
+            return f"🎯 ركلات الترجيح: {ph} - {pa}"
+        if tag == "AP":
+            if ph > pa:
+                return f"🏆 ركلات الترجيح ({ph} - {pa}) · الفائز: {self.home_team}"
+            if pa > ph:
+                return f"🏆 ركلات الترجيح ({ph} - {pa}) · الفائز: {self.away_team}"
+            return f"🎯 ركلات الترجيح ({ph} - {pa})"
+        return ""
+
+    @property
+    def clock_badge_text(self) -> str:
+        """Human-friendly Arabic clock covering regular time, stoppage (+X), HT, ET, PEN, AET, AP & FT."""
+        clk = (self.clock_display or "").strip().upper()
+        base_tag = clk.split("|", 1)[0]
+        if base_tag == "HT" or self.status == self.StatusChoices.HALFTIME:
+            return "⏸️ استراحة ما بين الشوطين (45')"
+        if base_tag in ("HT ET", "ET HT", "ET BREAK"):
+            return "⏸️ استراحة الوقت الإضافي (105')"
+        if base_tag in ("PEN", "PENS", "PENALTIES"):
+            return self.penalty_summary or "🎯 ركلات الترجيح"
+        if base_tag == "AP":
+            return "🏁 انتهت بركلات الترجيح"
+        if base_tag == "AET":
+            return "🏁 انتهت بعد وقت إضافي"
+        if base_tag in ("INT", "SUSP"):
+            return "⚠️ متوقفة مؤقتاً"
+        if base_tag == "FT" or self.status == self.StatusChoices.FINISHED:
+            return "🏁 انتهت"
+        if clk:
+            base_digits = clk.replace("'", "").split("+")[0]
+            base_num = int(base_digits) if base_digits.isdigit() else (self.minute or 0)
+            if "+" in clk:
+                label = "وقت إضافي" if base_num >= 91 else "وقت بدل ضائع"
+                return f"{clk} · {label}"
+            if base_num >= 91:
+                return f"{clk} · وقت إضافي"
+            return f"{clk} · مباشر"
+        if self.is_live_now and self.minute:
+            if self.minute >= 91:
+                return f"{self.minute}' · وقت إضافي"
+            return f"{self.minute}' · مباشر"
+        return str(self.get_status_display())

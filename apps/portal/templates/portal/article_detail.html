@@ -1,0 +1,237 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}{{ article.meta_title|default:article.title }} — هزازي سبورت{% endblock %}
+{% block meta_description %}{{ article.meta_description|default:article.excerpt|default:article.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+<style>
+  .ar-head { margin-bottom:16px; }
+  .ar-title { margin:10px 0 8px; font-size:clamp(22px,3vw,34px); font-weight:900; line-height:1.35; }
+  .ar-subtitle { margin:0 0 12px; font-size:16px; color:var(--pt-text-2); line-height:1.6; font-weight:700; }
+  .ar-meta { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--pt-muted); font-weight:700; margin-bottom:16px; }
+  .ar-cover { border-radius:18px; overflow:hidden; margin-bottom:20px; border:1px solid var(--pt-border); background:var(--pt-surface-2); }
+  .ar-cover img { width:100%; max-height:460px; object-fit:cover; display:block; }
+  .ar-cover-cap { padding:8px 14px; font-size:12px; color:var(--pt-muted); display:flex; justify-content:space-between; }
+  .ar-body { font-size:17px; line-height:1.95; color:var(--pt-text); }
+  .ar-body p { margin:0 0 18px; }
+  .ar-h2 { margin:24px 0 12px; font-size:21px; font-weight:900; color:var(--pt-primary); border-right:4px solid var(--pt-primary); padding-right:12px; }
+  .ar-quote {
+    margin:20px 0; padding:16px 20px; border-radius:14px; border-right:4px solid #f59e0b;
+    background:color-mix(in srgb,#f59e0b 10%,var(--pt-surface-2)); font-size:17px; font-weight:800;
+  }
+  .ar-quote footer { margin-top:8px; font-size:12px; color:var(--pt-muted); font-weight:700; }
+  .ar-fig { margin:20px 0; border-radius:14px; overflow:hidden; border:1px solid var(--pt-border); background:var(--pt-surface-2); }
+  .ar-fig img { width:100%; height:auto; display:block; }
+  .ar-fig figcaption { padding:8px 12px; font-size:12px; color:var(--pt-muted); text-align:center; }
+  .ar-yt { position:relative; padding-bottom:56.25%; height:0; border-radius:14px; overflow:hidden; margin:18px 0; }
+  .ar-yt iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .ar-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin:20px 0; }
+  .ar-gal-item { border-radius:12px; overflow:hidden; border:1px solid var(--pt-border); cursor:pointer; }
+  .ar-gal-item img { width:100%; height:120px; object-fit:cover; display:block; transition:transform .2s; }
+  .ar-gal-item:hover img { transform:scale(1.05); }
+  .ar-links-row { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+  .ar-share-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding-top:16px; border-top:1px solid var(--pt-border); margin-top:18px; }
+  .ar-lightbox {
+    position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.86); display:none;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .ar-lightbox.open { display:flex; }
+  .ar-lightbox img { max-width:94vw; max-height:86vh; border-radius:14px; }
+</style>
+{% endblock %}
+
+{% block seo_head %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ article.meta_title|default:article.title }}">
+<meta property="og:description" content="{{ article.meta_description|default:article.excerpt|default:article.title }}">
+{% if article.cover_url %}<meta property="og:image" content="{{ article.cover_url }}">{% endif %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": "{{ article.title|escapejs }}",
+  "datePublished": "{{ article.published_at|default:article.created_at|date:'c' }}",
+  "dateModified": "{{ article.updated_at|date:'c' }}",
+  "publisher": {"@type": "Organization", "name": "هزازي سبورت"}
+}
+</script>
+{% endblock %}
+
+{% block portal_content %}
+<div class="hm-layout">
+  <article class="hm-main-col">
+    <div class="hm-card">
+      <header class="ar-head">
+        <div class="hm-badges-row">
+          {% if article.is_breaking %}<span class="hm-badge-red">🔴 خبر عاجل</span>{% endif %}
+          <a href="{% url 'portal:news_list' %}?category={{ article.category }}" class="hm-badge-teal">{{ article.get_category_display }}</a>
+        </div>
+        <h1 class="ar-title">{{ article.title }}</h1>
+        {% if article.subtitle %}<p class="ar-subtitle">{{ article.subtitle }}</p>{% endif %}
+        <div class="ar-meta">
+          <span>✍️ {% if article.created_by %}{{ article.created_by.get_full_name|default:article.created_by.username }}{% else %}تحرير هزازي سبورت{% endif %}</span>
+          <span>📅 {{ article.published_at|default:article.created_at|date:"Y-m-d H:i" }}</span>
+          <span>⏱ {{ article.reading_time_minutes }} دقائق قراءة</span>
+          <span>👁 {{ article.views_count }} مشاهدة</span>
+        </div>
+      </header>
+
+      {% if article.cover_url %}
+        <figure class="ar-cover">
+          <img src="{{ article.cover_url }}" alt="{{ article.image_alt|default:article.title }}">
+          {% if article.image_alt or article.image_credit %}
+            <figcaption class="ar-cover-cap">
+              <span>{{ article.image_alt }}</span>
+              {% if article.image_credit %}<span>📸 {{ article.image_credit }}</span>{% endif %}
+            </figcaption>
+          {% endif %}
+        </figure>
+      {% endif %}
+
+      <!-- محتوى المقال بالكتل المتعددة + حقن إعلان in_article بعد الكتلة الثانية -->
+      <div class="ar-body">
+        {% for blk in blocks %}
+          {% if blk.type == 'heading' %}
+            <h2 class="ar-h2">{{ blk.text }}</h2>
+          {% elif blk.type == 'quote' %}
+            <blockquote class="ar-quote">
+              ❝ {{ blk.text }}
+              {% if blk.author %}<footer>— {{ blk.author }}</footer>{% endif %}
+            </blockquote>
+          {% elif blk.type == 'image' and blk.url %}
+            <figure class="ar-fig">
+              <img src="{{ blk.url }}" alt="{{ blk.caption|default:article.title }}" loading="lazy">
+              {% if blk.caption %}<figcaption>{{ blk.caption }}</figcaption>{% endif %}
+            </figure>
+          {% elif blk.type == 'embed' and blk.url %}
+            {% if blk.yt_embed %}
+              <div class="ar-yt">
+                <iframe src="{{ blk.yt_embed }}" title="YouTube video player" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+              </div>
+            {% else %}
+              <p><a href="{{ blk.url }}" target="_blank" rel="noopener" style="color:var(--pt-primary);font-weight:800">🔗 {{ blk.url }}</a></p>
+            {% endif %}
+          {% elif blk.text %}
+            <p>{{ blk.text|linebreaksbr }}</p>
+          {% endif %}
+
+          {% if forloop.counter == 2 %}
+            <div style="margin:20px 0">{% render_ad "in_article" %}</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- معرض الصور المتعددة -->
+      {% if gallery %}
+        <div style="margin-top:24px">
+          <h3 class="hm-card-title" style="margin-bottom:10px">📸 معرض صور الخبر ({{ gallery|length }})</h3>
+          <div class="ar-gallery">
+            {% for g in gallery %}
+              <div class="ar-gal-item" data-lightbox-src="{{ g.url }}">
+                <img src="{{ g.url }}" alt="{{ g.caption|default:article.title }}" loading="lazy">
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- بطاقات الربط الذكية (الدوري / المباراة / النادي / اللاعب) -->
+      {% if article.league or article.match or article.team or article.player %}
+        <div class="ar-links-row">
+          {% if article.league %}
+            <a href="{% url 'portal:league_detail' article.league.slug %}" class="hm-tab">🏆 {{ article.league.name_ar|default:article.league.name }}</a>
+          {% endif %}
+          {% if article.match %}
+            <a href="{% url 'portal:match_detail' article.match.pk %}" class="hm-tab">🏟️ {{ article.match.home_team.name_ar|default:article.match.home_team.name }} × {{ article.match.away_team.name_ar|default:article.match.away_team.name }}</a>
+          {% endif %}
+          {% if article.team %}
+            <a href="{% url 'portal:team_detail' article.team.pk %}" class="hm-tab">🛡️ {{ article.team.name_ar|default:article.team.name }}</a>
+          {% endif %}
+          {% if article.player %}
+            <a href="{% url 'portal:player_detail' article.player.pk %}" class="hm-tab">⚽ {{ article.player.name_ar|default:article.player.name }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- الوسوم -->
+      {% if tags %}
+        <div class="ar-links-row">
+          {% for t in tags %}
+            <a href="{% url 'portal:news_list' %}?tag={{ t|urlencode }}" class="hm-tab">#{{ t }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- أزرار المشاركة السريعة -->
+      <div class="ar-share-bar">
+        <strong style="font-size:13px">📤 شارك الخبر:</strong>
+        <a href="https://wa.me/?text={{ article.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener" class="hm-tab">واتساب</a>
+        <a href="https://twitter.com/intent/tweet?text={{ article.title|urlencode }}&url={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener" class="hm-tab">𝕏 تويتر</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener" class="hm-tab">فيسبوك</a>
+        <button type="button" class="hm-tab" id="btn-copy-article-url">🔗 نسخ الرابط</button>
+      </div>
+    </div>
+
+    <!-- إعلان أسفل الخبر -->
+    <div>{% render_ad "below_article" %}</div>
+
+    <!-- أخبار ذات صلة -->
+    {% if related_articles %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:14px">📰 أخبار ذات صلة</h3>
+        <div class="hm-news-grid">
+          {% for rel in related_articles %}
+            <a href="{% url 'portal:article_detail' rel.slug %}" class="hm-news-card">
+              <div class="hm-news-media">
+                {% if rel.cover_url %}<img src="{{ rel.cover_url }}" alt="{{ rel.title }}" loading="lazy">{% else %}<div class="hm-news-placeholder">⚽ هزازي سبورت</div>{% endif %}
+              </div>
+              <div class="hm-news-body">
+                <h4 class="hm-news-title">{{ rel.title|truncatechars:72 }}</h4>
+                <div class="hm-meta-mini">⏱ {{ rel.reading_time_minutes }} د · 👁 {{ rel.views_count }}</div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </article>
+
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+    <section class="hm-card">
+      <h3 class="hm-card-title" style="margin-bottom:10px">🏆 البطولات الـ 7</h3>
+      <div class="hm-side-cats">
+        {% for grp in portal_competition_groups %}
+          <a href="{% url 'portal:competitions_category' grp.code %}" class="hm-side-cat-row">
+            <span>{{ grp.icon }} <strong>{{ grp.label }}</strong></span>
+            <span class="hm-tab-num">{{ grp.count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+
+<div class="ar-lightbox" id="ar-lightbox"><img src="" alt="" id="ar-lightbox-img"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const copyBtn = document.getElementById('btn-copy-article-url');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(window.location.href); copyBtn.textContent = '✔ تم النسخ!'; setTimeout(() => { copyBtn.textContent = '🔗 نسخ الرابط'; }, 1600); } catch (_e) {}
+    });
+  }
+  const lb = document.getElementById('ar-lightbox');
+  const lbImg = document.getElementById('ar-lightbox-img');
+  document.querySelectorAll('[data-lightbox-src]').forEach((el) => {
+    el.addEventListener('click', () => { lbImg.src = el.dataset.lightboxSrc; lb.classList.add('open'); });
+  });
+  if (lb) lb.addEventListener('click', () => lb.classList.remove('open'));
+});
+</script>
+{% endblock %}

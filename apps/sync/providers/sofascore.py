@@ -1,5 +1,6 @@
 """SofaScore Public Football provider (all 11 endpoints + img.sofascore.com local image caching)."""
 
+import random
 import threading
 import time
 from contextlib import suppress
@@ -29,7 +30,7 @@ SOFASCORE_HEADERS = {
 ALLOWED_IMG_KINDS = {"team", "player", "manager", "unique-tournament"}
 _SOFA_PACE_LOCK = threading.Lock()
 _LAST_SOFA_REQ = 0.0
-SOFA_MIN_INTERVAL = 0.45
+SOFA_DELAY_RANGE = (0.8, 1.6)
 
 
 def cache_sofascore_image(kind: str, ext_id: str | int) -> Path | None:
@@ -79,7 +80,8 @@ class SofaScoreProvider(BaseProvider):
     ) -> dict[str, Any]:
         global _LAST_SOFA_REQ
         with _SOFA_PACE_LOCK:
-            wait = SOFA_MIN_INTERVAL - (time.monotonic() - _LAST_SOFA_REQ)
+            delay = random.uniform(*SOFA_DELAY_RANGE)
+            wait = delay - (time.monotonic() - _LAST_SOFA_REQ)
             if wait > 0:
                 time.sleep(wait)
             _LAST_SOFA_REQ = time.monotonic()
@@ -111,6 +113,9 @@ class SofaScoreProvider(BaseProvider):
             raise ProviderError("bad_json", "استجابة غير صالحة من SofaScore.", str(exc)) from exc
 
     # 1-6: Live & Match Details
+    def fetch_event(self, event_id: str | int) -> dict[str, Any]:
+        return self.request(f"event/{event_id}")
+
     def fetch_live_events(self) -> dict[str, Any]:
         return self.request("sport/football/events/live")
 

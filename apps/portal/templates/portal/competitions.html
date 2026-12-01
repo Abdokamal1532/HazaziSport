@@ -1,0 +1,134 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}{% if active_meta %}{{ active_meta.label }}{% else %}دليل البطولات والمسابقات الـ 7{% endif %} — هزازي سبورت{% endblock %}
+{% block meta_description %}تصفح جميع الدوريات الممتازة، دوري الأبطال والبطولات القارية، الكؤوس المحلية، بطولات المنتخبات، الدرجة الثانية، بطولات السيدات والشباب على هزازي سبورت.{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+<style>
+  .cp-hero { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+  .cp-title { margin:0; font-size:clamp(20px,2.5vw,28px); font-weight:900; }
+  .cp-search { display:flex; gap:6px; min-width:240px; flex:1; max-width:400px; }
+  .cp-search input {
+    flex:1; padding:9px 13px; border-radius:12px; border:1px solid var(--pt-border);
+    background:var(--pt-surface-2); color:var(--pt-text); font-family:inherit; font-size:13px; outline:none;
+  }
+  .cp-search input:focus { border-color:var(--pt-primary); }
+  .cp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(235px,1fr)); gap:12px; }
+  .cp-card {
+    background:var(--pt-surface-2); border:1px solid var(--pt-border); border-radius:15px;
+    padding:14px; display:flex; flex-direction:column; gap:10px;
+    transition:transform .18s ease, border-color .18s ease;
+  }
+  .cp-card:hover { transform:translateY(-2px); border-color:var(--pt-primary); }
+  .cp-card-top { display:flex; align-items:center; gap:10px; }
+  .cp-mono {
+    width:40px; height:40px; border-radius:12px; flex-shrink:0;
+    background:color-mix(in srgb,var(--pt-primary) 16%,var(--pt-surface));
+    color:var(--pt-primary); display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:13px;
+  }
+  .cp-name { font-size:14px; font-weight:800; line-height:1.35; }
+  .cp-sub { font-size:11px; color:var(--pt-muted); font-weight:700; }
+  .cp-actions { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--pt-border); }
+  .cp-link-btn {
+    padding:5px 11px; border-radius:9px; font-size:11px; font-weight:800;
+    background:color-mix(in srgb,var(--pt-primary) 15%,transparent); color:var(--pt-primary);
+  }
+  .cp-link-btn:hover { background:var(--pt-primary); color:#fff; }
+</style>
+{% endblock %}
+
+{% block portal_content %}
+<div class="cp-hero">
+  <div>
+    <h1 class="cp-title">
+      {% if active_meta %}{{ active_meta.icon }} {{ active_meta.label }}{% else %}🏆 دليل البطولات والمسابقات (7 أقسام){% endif %}
+    </h1>
+    <div class="pt-muted" style="font-size:13px;font-weight:700;margin-top:3px">
+      {{ total_leagues }} بطولة ومسّابقة متاحة ومصنّفة تلقائياً
+    </div>
+  </div>
+  <form method="get" class="cp-search">
+    <input type="search" name="q" value="{{ search_q }}" placeholder="🔍 ابحث باسم البطولة أو الدولة...">
+    <button type="submit" class="pt-btn-primary">بحث</button>
+  </form>
+</div>
+
+<!-- شريط الأقسام الـ 7 -->
+<section class="hm-card" style="margin-bottom:18px;padding:12px 14px">
+  <div class="hm-tabs">
+    <a href="{% url 'portal:competitions' %}{% if search_q %}?q={{ search_q|urlencode }}{% endif %}" class="hm-tab {% if not active_category %}active{% endif %}">🌐 كل الأقسام</a>
+    {% for grp in portal_competition_groups %}
+      <a href="{% url 'portal:competitions_category' grp.code %}{% if search_q %}?q={{ search_q|urlencode }}{% endif %}"
+         class="hm-tab {% if active_category == grp.code %}active{% endif %}">
+        {{ grp.icon }} {{ grp.label }} <span class="hm-tab-num">{{ grp.count }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="hm-layout">
+  <div class="hm-main-col">
+    {% for sec in sections %}
+      <section class="hm-card">
+        <div class="hm-card-head">
+          <h2 class="hm-card-title">{{ sec.icon }} {{ sec.label }}</h2>
+          <span class="hm-tab-num">{{ sec.leagues|length }} بطولة</span>
+        </div>
+        {% if sec.leagues %}
+          <div class="cp-grid">
+            {% for lg in sec.leagues %}
+              <div class="cp-card">
+                <div class="cp-card-top">
+                  <a href="{% url 'portal:league_detail' lg.slug %}" class="cp-mono">{{ lg.name|slice:":2"|upper }}</a>
+                  <a href="{% url 'portal:league_detail' lg.slug %}" style="min-width:0;flex:1">
+                    <div class="cp-name">{{ lg.name_ar|default:lg.name }}</div>
+                    <div class="cp-sub">{{ lg.country|default:"دولي" }} · {{ lg.name }}</div>
+                  </a>
+                  <button type="button" class="hm-fav-btn" data-fav-league="{{ lg.pk }}" title="إضافة للمفضلة">☆</button>
+                </div>
+                <div class="cp-actions">
+                  <a href="{% url 'portal:league_detail' lg.slug %}" class="cp-link-btn">📊 الترتيب والمباريات</a>
+                  <span class="cp-sub">{{ lg.get_type_display }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="hm-empty"><span>🏆</span><div>لا توجد بطولات مطابقة في هذا القسم حالياً.</div></div>
+        {% endif %}
+      </section>
+    {% empty %}
+      <section class="hm-card">
+        <div class="hm-empty"><span>🔍</span><div>لا توجد بطولات مطابقة لبحثك.</div></div>
+      </section>
+    {% endfor %}
+
+    <div>{% render_ad "between_matches" %}</div>
+  </div>
+
+  <aside class="hm-side-col">
+    <div>{% render_ad "sidebar" %}</div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.HazaziFavs) return;
+  function sync() {
+    document.querySelectorAll('[data-fav-league]').forEach((b) => {
+      const ok = window.HazaziFavs.has('leagues', b.dataset.favLeague);
+      b.classList.toggle('active', ok);
+      b.textContent = ok ? '★' : '☆';
+    });
+  }
+  document.querySelectorAll('[data-fav-league]').forEach((b) => {
+    b.addEventListener('click', () => { window.HazaziFavs.toggle('leagues', b.dataset.favLeague); sync(); });
+  });
+  sync();
+});
+</script>
+{% endblock %}
