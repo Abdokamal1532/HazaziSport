@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "cogent-splicer-500220-n9",
+  "private_key_id": "292de00871b5d0ec49dc4c598b7077459fa454dd",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCSUjR5u1J0gQaY\npfYkt13Lt4Q+AhReHncqn5sfcpHVQ5KefwXeZMOyDawXThJ+3eFaflfTTi66liH+\nbW1YMTfyABFhTvrvF7oC1DRcjgOhadzp8OnQ4cK0siMMDle6v6qQFVUkw3ywbkSH\nuf/6aO9xNsEl/pd08cMDx4+5hroeZ7lUEh9wEbC5x6SnOHm8JEN+4N131o8Ol4rO\ngfb3enYAnF+LS1a6AHViv99bimk1TADB27mGLko4h5qTPElwWYBswksPzx2qLDIr\n2B6iivq9Bg7TQ1+YnbNabR+kgbFsiZOXg00Q0fHW5gPHUaC1EH5jHwSFRABBf49b\nSGGvIKbLAgMBAAECggEABwj6yuuNwFo/xfEcz5EdamENc6nH7uqKEjuQSsfIaTeR\nghtbXeD8Y8AyiQBQ9VaXsjEm6dr1djUnt0LtofLj3LfSHhqdCAfdAqvPRK/zTrx3\nSawyob9pDCUQeFDsOOdkPP85k8XuZdE3bEsuGo0XDhty1+/QumexV6otp97pbfK+\nIvIt2paNa0c42qd3z6lBj2CpizRPJGjJ6PautnnXQL+xzMsZ1xWVPXgvlZirPR68\nHNwT7IBIS5jUitTiztHUtUNDz0mJL5rYSF/ZgzlPa4gC5BgBkvB8DIPZ+q/29VED\ntp7g/liv2NAE9EsebDmNiEPXN7YPKW7/70a5+SmTAQKBgQDBv03VpU/a6hiiBxYn\nIDbTbdVxJhOva8tzEPeHYNzp++kDebN842OVwdey53+ih+GqgJeNEZOCTWgzfMFm\nC7VLhYdrxf4ctNeLYc/KBIwpZe5p7sw70gXRiXgyWoa38AjE+jKe5M6ZB7OX6cLx\nV1JIYCKcUwlRiCbdSjwxepV8gQKBgQDBVduz6mjKiDfQggwvvrHJYjB6D3pgL9ev\nR9nrOpooHxv1F8aYlZVKn2jw60msILPs1UcI56EibyJQ74eCp8dC3p7L6Euk0O5L\nC/3wwyNoD5ADc7T+U6DR5HaiLPsVp7opt/8PukwgORGeIU8YD9T6oxZyeChptTCc\nwhsd7zKtSwKBgQCv35ulG8owe55evrYSUEDUjnhZnOnzrJNjYXyA7KG82Qq9N+WB\nsdx9XhgSc+i9vkFQiCiKSvEvMFstmcrpeilZY935LCKvJk4fXWvFA3nEPp48lSPa\nDZ1whyyP8PMn14HuZPw8lpEgAwi5Ft76O30a7AGfDBWCaGh3KmMXuyIlgQKBgQCp\n5cGEgeJE2R/zY9VBv9qMlnTzTtbD4EcyCXo/dOgzieMPpy0muYzQXvXhgWLkmHiF\nD4e1E5hOoksNxPDYqIg7A1eY6TJQTCqcWJV4FoPu1n5AClZriSIyUQrPyad8iEDY\nmJDUSWrMhlotFChlhMQs3VTEk0MwYcGugAVEcQefsQKBgCeTASpnXr45Vr+brNTL\nvTWAkg5hbIC7x3HnW4yoCDF5ZwNj6VNjm8yl5pA1YJmewt+hdy4xK3+0icwR9Zf6\n+83T0fbnSwVq0cGckHvhJ020FxDU1RPv+ZbVcZmwtIqcXLdBpCgG/zkKaRLV8IOf\nTQM9v8f66X97NNptlSVLD2ic\n-----END PRIVATE KEY-----\n",
+  "client_email": "django-dashboard-bot@cogent-splicer-500220-n9.iam.gserviceaccount.com",
+  "client_id": "105606269792341326067",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/django-dashboard-bot%40cogent-splicer-500220-n9.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
