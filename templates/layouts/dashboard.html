@@ -72,6 +72,14 @@
           </a>
         {% endfor %}
       </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">{% trans "النمو والذكاء التحليلي" %}</div>
+        <a href="{% url 'analytics:overview' %}" class="nav-item {% if '/dashboard/analytics/' in request.path %}active{% endif %}">
+          {% ui_icon "bar-chart-2" 19 %}
+          <span class="nav-item-text">{% trans "مركز التحليلات Pro" %}</span>
+        </a>
+      </div>
     </nav>
 
     <div class="sidebar-footer">

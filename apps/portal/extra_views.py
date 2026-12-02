@@ -13,6 +13,7 @@ from django.views.generic import TemplateView
 from apps.editorial.models import Article
 from apps.leagues.models import League
 from apps.matches.models import Match
+from apps.players.models import Player
 from apps.portal.context_processors import COMPETITION_GROUPS_META
 from apps.teams.models import Team
 
@@ -72,6 +73,7 @@ class PortalFavoritesApiView(View):
         team_ids = _parse_int_ids(request.GET.get("teams", ""))
         league_ids = _parse_int_ids(request.GET.get("leagues", ""))
         match_ids = _parse_int_ids(request.GET.get("matches", ""))
+        player_ids = _parse_int_ids(request.GET.get("players", ""))
 
         teams = (
             [
@@ -106,7 +108,23 @@ class PortalFavoritesApiView(View):
             if match_ids
             else []
         )
-        return JsonResponse({"ok": True, "teams": teams, "leagues": leagues, "matches": matches})
+        players = (
+            [
+                {
+                    "id": p.pk,
+                    "name": p.name_ar or p.name,
+                    "avatar": p.avatar_url,
+                    "team": (p.team.name_ar or p.team.name) if p.team else "",
+                    "url": reverse("portal:player_detail", args=[p.pk]),
+                }
+                for p in Player.objects.filter(pk__in=player_ids)
+                .select_related("team")
+                .only("id", "name", "name_ar", "sofascore_id", "photo", "thumb", "cutout_url", "team__name", "team__name_ar")
+            ]
+            if player_ids
+            else []
+        )
+        return JsonResponse({"ok": True, "teams": teams, "leagues": leagues, "matches": matches, "players": players})
 
 
 class PortalStaticPageView(TemplateView):
@@ -160,3 +178,43 @@ class PortalSitemapXmlView(View):
         xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>'
         cache.set("portal:sitemap_xml_v1", xml, 600)
         return HttpResponse(xml, content_type="application/xml; charset=utf-8")
+
+
+class PortalEnrichApiView(View):
+    """Non-blocking background AJAX endpoint to enrich missing match/team data after page render."""
+
+    def get(self, request: HttpRequest, kind: str, pk: int) -> JsonResponse:
+        from apps.players.models import Player
+        from apps.portal.on_demand import maybe_enrich_match, maybe_enrich_team
+
+        if kind == "match":
+            match = Match.objects.filter(pk=pk, is_hidden=False).first()
+            if not match:
+                return JsonResponse({"updated": False})
+            updated = maybe_enrich_match(match)
+            if updated:
+                cache.delete(f"portal:match_detail_v2:{pk}")
+            return JsonResponse({"updated": updated})
+
+        if kind == "team":
+            team = Team.objects.filter(pk=pk).first()
+            if not team:
+                return JsonResponse({"updated": False})
+            p_count = Player.objects.filter(team_id=team.pk).count()
+            updated = maybe_enrich_team(team, p_count)
+            if updated:
+                cache.delete(f"portal:team_v2:{pk}")
+            return JsonResponse({"updated": updated})
+
+        if kind == "player":
+            from apps.portal.player_enrich import maybe_enrich_player
+
+            player = Player.objects.filter(pk=pk).first()
+            if not player:
+                return JsonResponse({"updated": False})
+            updated = maybe_enrich_player(player)
+            if updated:
+                cache.delete(f"portal:player_v2:{pk}")
+            return JsonResponse({"updated": updated})
+
+        return JsonResponse({"updated": False}, status=400)

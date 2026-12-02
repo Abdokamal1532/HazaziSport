@@ -16,6 +16,7 @@ from apps.portal.entity_service import (
 )
 from apps.portal.match_service import get_match_detail_data
 from apps.portal.news_service import get_article_detail_data, get_news_list_data
+from apps.portal.players_service import get_home_stars_data
 from apps.portal.services import get_homepage_data, get_matches_page_data
 
 
@@ -27,6 +28,7 @@ class PortalHomeView(TemplateView):
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         ctx = super().get_context_data(**kwargs)
         ctx.update(get_homepage_data())
+        ctx.update(get_home_stars_data())
         return ctx
 
 
@@ -161,8 +163,15 @@ class PortalLiveScoresApiView(View):
     """15-second cached live scores JSON endpoint (500 users = 1 Neon query / 15s)."""
 
     def get(self, request: HttpRequest) -> JsonResponse:
+        import time
+
+        from apps.portal.live_trace import trace_box
+
+        t0 = time.perf_counter()
         payload = cache.get("portal:live_scores_api_v1")
+        src = "Django Memory Cache (15s TTL — 0 DB / 0 External API)"
         if payload is None:
+            src = "Neon PostgreSQL DB (0 External API — reads synced matches)"
             qs = (
                 Match.objects.filter(status__in=[Match.StatusChoices.LIVE, Match.StatusChoices.HALFTIME], is_hidden=False)
                 .select_related("home_team", "away_team", "league")
@@ -190,4 +199,12 @@ class PortalLiveScoresApiView(View):
             ]
             payload = {"ok": True, "count": len(items), "matches": items}
             cache.set("portal:live_scores_api_v1", payload, 15)
+        ms = int((time.perf_counter() - t0) * 1000)
+        sample = ", ".join(f"{m['home']} {m['home_score']}-{m['away_score']} {m['away']} ({m['clock']})" for m in payload["matches"][:3])
+        trace_box(
+            "API /api/live-scores/",
+            src,
+            [f"Live matches returned: {payload['count']} | Elapsed={ms}ms", f"Sample: {sample or 'None'}"],
+            color="cyan",
+        )
         return JsonResponse(payload)

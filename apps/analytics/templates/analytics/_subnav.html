@@ -1,0 +1,73 @@
+{% load i18n %}
+<nav class="an-ribbon" aria-label="أقسام مركز التحليلات">
+  <div class="an-ribbon-row">
+    <div class="an-tabs">
+      <a href="{% url 'analytics:overview' %}" class="an-tab {% if analytics_tab == 'overview' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>نظرة عامة</span>
+      </a>
+      <a href="{% url 'analytics:sports' %}" class="an-tab {% if analytics_tab == 'sports' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>المحتوى الرياضي</span>
+      </a>
+      <a href="{% url 'analytics:visitors' %}" class="an-tab {% if analytics_tab == 'visitors' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>الزوار والرحلات</span>
+      </a>
+      <a href="{% url 'analytics:fans' %}" class="an-tab {% if analytics_tab == 'fans' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>بروفايلات المشجعين</span>
+      </a>
+      <a href="{% url 'analytics:ga4' %}" class="an-tab {% if analytics_tab == 'ga4' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>Google Analytics 4</span>
+      </a>
+      <a href="{% url 'analytics:gsc' %}" class="an-tab {% if analytics_tab == 'gsc' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Search Console</span>
+      </a>
+      <a href="{% url 'analytics:meta' %}" class="an-tab {% if analytics_tab == 'meta' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        <span>Meta & Instagram</span>
+      </a>
+      <a href="{% url 'analytics:health' %}" class="an-tab {% if analytics_tab == 'health' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span>صحة الموقع</span>
+      </a>
+      <a href="{% url 'analytics:redirects' %}" class="an-tab {% if analytics_tab == 'redirects' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8 22 12 18 16"/><path d="M2 12h20"/></svg>
+        <span>التحويلات 301</span>
+      </a>
+    </div>
+
+    {% if show_period_controls %}
+      <div class="an-controls">
+        <div class="an-period-group" id="anPeriodGroup">
+          <button type="button" class="an-pbtn" data-period="today">اليوم</button>
+          <button type="button" class="an-pbtn {% if default_period == '7d' %}active{% endif %}" data-period="7d">7 أيام</button>
+          <button type="button" class="an-pbtn {% if default_period == '30d' %}active{% endif %}" data-period="30d">30 يوم</button>
+          <button type="button" class="an-pbtn {% if default_period == '90d' %}active{% endif %}" data-period="90d">90 يوم</button>
+        </div>
+        <div class="an-date-range">
+          <input type="date" id="anStartDate" class="an-date-input" aria-label="من تاريخ">
+          <input type="date" id="anEndDate" class="an-date-input" aria-label="إلى تاريخ">
+          <button type="button" id="anApplyDates" class="an-btn">تطبيق</button>
+        </div>
+        {% if show_live_ticker %}
+          <button type="button" id="anLiveToggle" class="an-live-pill">
+            <span class="an-live-dot"></span><span id="anLiveCountdown">حي · 30ث</span>
+          </button>
+        {% endif %}
+        <span class="an-updated-tag an-num" id="anLastUpdated">آخر تحديث: —</span>
+        <button type="button" id="anRefreshBtn" class="an-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>تحديث</span>
+        </button>
+        <button type="button" onclick="window.print()" class="an-btn">PDF</button>
+        {% if csv_kind %}
+          <a id="anCsvBtn" href="{% url 'analytics:export_csv' %}?kind={{ csv_kind }}&period={{ default_period|default:'30d' }}" class="an-btn an-btn-primary">CSV</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</nav>

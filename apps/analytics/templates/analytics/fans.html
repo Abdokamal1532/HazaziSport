@@ -1,0 +1,150 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}بروفايلات المشجعين (Fan CRM) | هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:overview' %}">مركز التحليلات</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">بروفايلات المشجعين</span>
+{% endblock %}
+
+{% block content %}
+<div class="an-shell">
+  {% include "analytics/_subnav.html" with show_period_controls=False %}
+
+  <header class="an-hero an-anim" style="--hero-c:#10b981;--an-i:0">
+    <div class="an-hero-left">
+      <div class="an-hero-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div>
+        <h1 class="an-hero-title">إدارة بروفايلات المشجعين (Zero-Login Fan CRM)</h1>
+        <p class="an-hero-sub">متابعة دائمة لكل مشجع عبر الشبكات والأجهزة، مفضلاته، عمليات بحثه، وأرشيف كامل يشمل ما حذفه المشجع من سجله</p>
+      </div>
+    </div>
+    <span class="an-badge an-badge-ok an-num">{{ total_fans }} مشجع مسجّل</span>
+  </header>
+
+  <!-- KPI Summary -->
+  <section class="an-kpi-grid">
+    <article class="an-kpi an-anim" style="--kpi-c:#10b981;--an-i:1">
+      <div class="an-kpi-top"><span>إجمالي المشجعين</span></div>
+      <div class="an-kpi-val an-num">{{ total_fans }}</div>
+      <div class="an-kpi-sub">هوية هجينة مستمرة بدون تسجيل</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f59e0b;--an-i:2">
+      <div class="an-kpi-top"><span>مشجعو VIP / عاشقو الكرة</span></div>
+      <div class="an-kpi-val an-num">{{ vip_fans }}</div>
+      <div class="an-kpi-sub">الأعلى ولاءً وتفاعلاً</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#0ea5e9;--an-i:3">
+      <div class="an-kpi-top"><span>المفضلات النشطة</span></div>
+      <div class="an-kpi-val an-num">{{ total_favs }}</div>
+      <div class="an-kpi-sub">فرق، بطولات، مباريات، أخبار</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#8b5cf6;--an-i:4">
+      <div class="an-kpi-top"><span>عمليات البحث المسجّلة</span></div>
+      <div class="an-kpi-val an-num">{{ total_searches }}</div>
+      <div class="an-kpi-sub">كنز للأفكار التحريرية</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f43f5e;--an-i:5">
+      <div class="an-kpi-top"><span>أرشيف محذوفات الزوار</span></div>
+      <div class="an-kpi-val an-num">{{ archived_deleted }}</div>
+      <div class="an-kpi-sub">محفوظة للأدمن (Soft Delete)</div>
+    </article>
+  </section>
+
+  <!-- Editorial Goldmine Insights -->
+  <section class="an-grid-3">
+    <div class="an-card">
+      <div class="an-card-head"><h2 class="an-card-title"><span>★ أكثر العناصر تفضيلاً</span></h2></div>
+      <div class="an-table-wrap">
+        <table class="an-table">
+          <thead><tr><th>العنصر</th><th>النوع</th><th>المشجعون</th></tr></thead>
+          <tbody>
+            {% for f in top_favs %}
+              <tr>
+                <td><a href="{{ f.url }}" target="_blank">{{ f.title|truncatechars:36 }}</a></td>
+                <td><span class="an-badge an-badge-info">{{ f.kind }}</span></td>
+                <td class="an-num"><strong>{{ f.fans_count }}</strong></td>
+              </tr>
+            {% empty %}<tr><td colspan="3" style="text-align:center;color:var(--an-muted)">لا توجد مفضلات بعد.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="an-card">
+      <div class="an-card-head"><h2 class="an-card-title"><span>🔍 أكثر الكلمات بحثاً</span></h2></div>
+      <div class="an-table-wrap">
+        <table class="an-table">
+          <thead><tr><th>كلمة البحث</th><th>المرات</th></tr></thead>
+          <tbody>
+            {% for s in top_searches %}
+              <tr><td>{{ s.query }}</td><td class="an-num"><strong>{{ s.hits }}</strong></td></tr>
+            {% empty %}<tr><td colspan="2" style="text-align:center;color:var(--an-muted)">لا توجد عمليات بحث بعد.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="an-card">
+      <div class="an-card-head"><h2 class="an-card-title"><span>📍 أعلى المحافظات والمدن</span></h2></div>
+      <div class="an-table-wrap">
+        <table class="an-table">
+          <thead><tr><th>الدولة / المحافظة</th><th>المشجعون</th></tr></thead>
+          <tbody>
+            {% for r in top_regions %}
+              <tr><td>{{ r.country_name }} · {{ r.region }}</td><td class="an-num"><strong>{{ r.fans_count }}</strong></td></tr>
+            {% empty %}<tr><td colspan="2" style="text-align:center;color:var(--an-muted)">تظهر المحافظات فور دخول زوار خارجيين.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filterable Fan Directory -->
+  <section class="an-card">
+    <div class="an-card-head">
+      <h2 class="an-card-title"><span>دليل جميع المشجعين</span></h2>
+      <form method="get" class="an-table-toolbar">
+        <input type="search" name="q" value="{{ q }}" class="an-input" placeholder="بحث بالاسم / كود المزامنة / المحافظة / IP...">
+        <select name="tier" class="an-input">
+          <option value="">كل الرتب</option>
+          {% for val, lbl in tier_choices %}
+            <option value="{{ val }}" {% if tier == val %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="an-btn an-btn-primary">تصفية</button>
+      </form>
+    </div>
+    <div class="an-table-wrap">
+      <table class="an-table">
+        <thead>
+          <tr><th>المشجع</th><th>الموقع (الدولة / المحافظة)</th><th>الرتبة</th><th>المفضلة</th><th>الصفحات</th><th>البحث</th><th>عدد الـ IPs</th><th>آخر ظهور</th><th>الملف</th></tr>
+        </thead>
+        <tbody>
+          {% for f in page_obj %}
+            <tr>
+              <td>
+                <strong>{{ f.display_name }}</strong>
+                <div style="font-size:11px;color:var(--an-muted);font-family:monospace">{{ f.sync_code }}</div>
+              </td>
+              <td>{{ f.flag }} {{ f.location_label }}</td>
+              <td><span class="an-badge an-badge-ok">{{ f.get_fan_tier_display }}</span></td>
+              <td class="an-num">{{ f.fav_cnt }}</td>
+              <td class="an-num">{{ f.act_cnt }}</td>
+              <td class="an-num">{{ f.search_cnt }}</td>
+              <td class="an-num">{{ f.known_ips|length }}</td>
+              <td class="an-num">{{ f.last_seen|date:"Y/m/d H:i" }}</td>
+              <td><a href="{% url 'analytics:fan_detail' f.pk %}" class="an-btn an-btn-primary">عرض الملف ←</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="9" style="text-align:center;color:var(--an-muted)">لا يوجد مشجعون مطابقون.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

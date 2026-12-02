@@ -1,7 +1,10 @@
 {% extends "portal/base_portal.html" %}
 {% load static portal_ads %}
 
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/portal/home.css' %}">{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/portal/players_stars.css' %}?v=1.0">
+{% endblock %}
 
 {% block portal_content %}
   {% if breaking_cards %}
@@ -83,6 +86,46 @@
         </div>
       </a>
     {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if stars_popular %}
+  <!-- ═══ شريط أبرز نجوم كرة القدم (3 فلاتر سريعة + نجمة المفضلة) ═══ -->
+  <section class="ps-section" aria-label="أبرز نجوم كرة القدم">
+    <div class="ps-head">
+      <div class="ps-title-wrap">
+        <h2 class="ps-title">
+          <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>أبرز النجوم</span>
+        </h2>
+        <div class="ps-tabs" role="tablist">
+          <button type="button" class="ps-tab active" data-ps-tab="popular">الأكثر شعبية</button>
+          {% if stars_valuable %}<button type="button" class="ps-tab" data-ps-tab="valuable">الأغلى قيمة</button>{% endif %}
+          {% if stars_arab %}<button type="button" class="ps-tab" data-ps-tab="arab">نجوم العرب</button>{% endif %}
+        </div>
+      </div>
+      <a href="{% url 'portal:players_list' %}" class="ps-all-link">عرض كل اللاعبين ←</a>
+    </div>
+
+    <div class="ps-panel active" data-ps-panel="popular">
+      <div class="ps-track">
+        {% for p in stars_popular %}{% include "portal/_player_star_card.html" %}{% endfor %}
+      </div>
+    </div>
+    {% if stars_valuable %}
+    <div class="ps-panel" data-ps-panel="valuable">
+      <div class="ps-track">
+        {% for p in stars_valuable %}{% include "portal/_player_star_card.html" %}{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% if stars_arab %}
+    <div class="ps-panel" data-ps-panel="arab">
+      <div class="ps-track">
+        {% for p in stars_arab %}{% include "portal/_player_star_card.html" %}{% endfor %}
+      </div>
+    </div>
+    {% endif %}
   </section>
   {% endif %}
 

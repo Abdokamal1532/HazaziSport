@@ -1,0 +1,26 @@
+<article class="ps-card">
+  <button type="button" class="ps-star-btn" data-fav-player="{{ p.id }}" title="إضافة للمفضلة" aria-label="إضافة {{ p.name }} للمفضلة">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+  </button>
+  <a href="{{ p.url }}" class="ps-card-link">
+    <div class="ps-avatar-wrap">
+      <div class="ps-avatar">
+        {% if p.avatar_url %}
+          <img src="{{ p.avatar_url }}" alt="{{ p.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+          <span style="display:none">{{ p.initials }}</span>
+        {% else %}
+          <span>{{ p.initials }}</span>
+        {% endif %}
+      </div>
+      {% if p.team_logo %}
+        <img src="{{ p.team_logo }}" alt="{{ p.team_name }}" class="ps-club-badge" loading="lazy" onerror="this.style.display='none'">
+      {% endif %}
+    </div>
+    <div class="ps-name">{{ p.name }}</div>
+    <div class="ps-team">{{ p.team_name|default:"لاعب محترف" }}</div>
+    <div class="ps-meta-row">
+      {% if p.position_label %}<span class="ps-pill">{{ p.position_label }}</span>{% endif %}
+      {% if p.market_value_fmt %}<span class="ps-pill ps-pill-val">{{ p.market_value_fmt }}</span>{% endif %}
+    </div>
+  </a>
+</article>

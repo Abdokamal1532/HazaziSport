@@ -2,91 +2,239 @@
 {% load static portal_ads %}
 
 {% block title %}{{ player.name_ar|default:player.name }} — إحصائيات ومشاركات اللاعب | هزازي سبورت{% endblock %}
-{% block meta_description %}بطاقة اللاعب {{ player.name_ar|default:player.name }}: النادي الحالي، المركز، التقييمات الحية في المباريات، الأهداف والبطاقات، وأحدث الأخبار على هزازي سبورت.{% endblock %}
+{% block meta_description %}بطاقة اللاعب {{ player.name_ar|default:player.name }}: القيمة السوقية، العقد، سجل المباريات (أساسي وبديل)، مخطط القدرات، الانتقالات، والأخبار على هزازي سبورت.{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
 <style>
   .pl-hero {
-    background:linear-gradient(135deg,var(--pt-surface),color-mix(in srgb,var(--pt-primary) 12%,var(--pt-surface)));
-    border:1px solid var(--pt-border); border-radius:20px; padding:22px; margin-bottom:18px;
-    display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap;
+    background:linear-gradient(135deg,var(--pt-surface),color-mix(in srgb,var(--pt-primary) 13%,var(--pt-surface)));
+    border:1px solid var(--pt-border); border-radius:22px; padding:22px; margin-bottom:18px;
+    display:flex; flex-direction:column; gap:18px;
   }
-  .pl-left { display:flex; align-items:center; gap:16px; }
+  .pl-hero-top { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .pl-left { display:flex; align-items:center; gap:16px; min-width:0; }
   .pl-avatar {
-    width:72px; height:72px; border-radius:20px; background:var(--pt-surface-2); border:2px solid var(--pt-border);
-    display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; color:var(--pt-primary);
-    overflow:hidden; flex-shrink:0;
+    width:86px; height:86px; border-radius:22px; background:var(--pt-surface-2);
+    border:2.5px solid color-mix(in srgb,var(--pt-primary) 50%,var(--pt-border));
+    display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; color:var(--pt-primary);
+    overflow:hidden; flex-shrink:0; box-shadow:0 10px 24px rgba(0,0,0,0.28);
   }
-  .pl-avatar img { width:100%; height:100%; object-fit:cover; }
-  .pl-title { margin:0; font-size:clamp(20px,2.5vw,28px); font-weight:900; }
-  .pl-meta { font-size:12px; color:var(--pt-muted); font-weight:700; margin-top:4px; display:flex; gap:12px; flex-wrap:wrap; }
+  .pl-avatar img { width:100%; height:100%; object-fit:cover; object-position:top center; }
+  .pl-title { margin:0; font-size:clamp(21px,2.6vw,30px); font-weight:900; line-height:1.15; }
+  .pl-club-link {
+    display:inline-flex; align-items:center; gap:8px; margin-top:7px; padding:5px 12px; border-radius:12px;
+    background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3);
+    color:var(--pt-primary); font-weight:800; font-size:13px; text-decoration:none;
+    transition:transform 0.16s ease, background 0.16s ease;
+  }
+  .pl-club-link:hover { transform:translateY(-1px); background:rgba(16,185,129,0.2); }
+  .pl-club-link img { width:22px; height:22px; object-fit:contain; }
+  .pl-hero-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .pl-highlight-box {
+    min-width:105px; padding:10px 14px; border-radius:16px; text-align:center;
+    background:var(--pt-surface-2); border:1px solid var(--pt-border);
+  }
+  .pl-highlight-val { font-size:22px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.15; }
+  .pl-highlight-lbl { font-size:11px; color:var(--pt-muted); font-weight:700; margin-top:3px; }
+  .pl-bio-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px;
+    padding-top:14px; border-top:1px solid var(--pt-border);
+  }
+  .pl-bio-item {
+    background:rgba(148,163,184,0.06); border:1px solid var(--pt-border);
+    border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:3px;
+  }
+  .pl-bio-lbl { font-size:11px; color:var(--pt-muted); font-weight:700; }
+  .pl-bio-val { font-size:13.5px; font-weight:900; color:var(--pt-text); }
+  .pl-comps-bar {
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding-top:12px; border-top:1px solid var(--pt-border);
+  }
+  .pl-comp-chip {
+    display:inline-flex; align-items:center; gap:7px; padding:5px 11px; border-radius:999px;
+    background:var(--pt-surface-2); border:1px solid var(--pt-border);
+    font-size:12px; font-weight:800; color:var(--pt-text); text-decoration:none;
+    transition:border-color 0.16s ease, transform 0.16s ease;
+  }
+  .pl-comp-chip:hover { border-color:var(--pt-primary); transform:translateY(-1px); }
+  .pl-comp-chip img { width:18px; height:18px; object-fit:contain; background:#fff; border-radius:5px; padding:2px; }
+  .pl-pill { padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.12); font-size:11.5px; font-weight:800; color:var(--pt-text); }
+  .pl-pill-green { background:rgba(16,185,129,0.15); color:#10b981; }
+  .pl-pill-sky { background:rgba(14,165,233,0.15); color:#38bdf8; }
+  .pl-pill-red { background:rgba(244,63,94,0.15); color:#fb7185; }
+  .pl-pill-gold { background:rgba(245,158,11,0.15); color:#f59e0b; }
+  .pl-match-sub { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .pl-league-tag {
+    display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px;
+    background:rgba(14,165,233,0.12); color:#38bdf8; font-size:11px; font-weight:800;
+  }
   .pl-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:10px; margin-bottom:18px; }
-  .pl-app-row {
-    display:grid; grid-template-columns:82px minmax(0,1fr) 74px 66px; align-items:center; gap:8px;
-    padding:9px 10px; border-radius:11px; background:var(--pt-surface-2); border:1px solid var(--pt-border);
-    margin-bottom:7px; font-size:12px;
+  .pl-log-row {
+    display:grid; grid-template-columns:82px minmax(0,1fr) 82px 52px 54px; align-items:center; gap:8px;
+    padding:9px 11px; border-radius:12px; background:var(--pt-surface-2); border:1px solid var(--pt-border);
+    margin-bottom:7px; font-size:12px; text-decoration:none; color:inherit; transition:border-color 0.16s ease;
   }
-  .pl-app-row:hover { border-color:var(--pt-primary); }
+  .pl-log-row:hover { border-color:var(--pt-primary); }
   .pl-rate {
-    padding:3px 8px; border-radius:999px; font-weight:900; text-align:center;
+    padding:3px 8px; border-radius:999px; font-weight:900; text-align:center; font-variant-numeric:tabular-nums;
     background:color-mix(in srgb,var(--pt-primary) 20%,transparent); color:var(--pt-primary);
+  }
+  .pl-radar-wrap { position:relative; height:250px; width:100%; }
+  .pl-badges { display:flex; flex-wrap:wrap; gap:6px; }
+  .pl-tr-row {
+    display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px;
+    border-radius:10px; background:var(--pt-surface-2); margin-bottom:6px; font-size:12px;
+  }
+  @media (max-width: 640px) {
+    .pl-log-row { grid-template-columns:minmax(0,1fr) 74px 48px; }
+    .pl-log-date, .pl-log-min { display:none; }
   }
 </style>
 {% endblock %}
 
 {% block portal_content %}
 <section class="pl-hero">
-  <div class="pl-left">
-    <div class="pl-avatar">
-      {% if player.photo %}<img src="{{ player.photo.url }}" alt="{{ player.name_ar|default:player.name }}">
-      {% elif player.thumb %}<img src="{{ player.thumb }}" alt="{{ player.name_ar|default:player.name }}">
-      {% else %}{{ player.shirt_number|default:player.name|slice:":2"|upper }}{% endif %}
-    </div>
-    <div>
-      <h1 class="pl-title">{{ player.name_ar|default:player.name }}</h1>
-      <div class="pl-meta">
-        {% if player.team %}<a href="{% url 'portal:team_detail' player.team.pk %}" style="color:var(--pt-primary)">🛡️ {{ player.team.name_ar|default:player.team.name }}</a>{% endif %}
-        <span>⚽ {{ player.get_position_display }}</span>
-        {% if player.shirt_number %}<span>#️⃣ قميص {{ player.shirt_number }}</span>{% endif %}
-        {% if player.nationality %}<span>🌍 {{ player.nationality }}</span>{% endif %}
-        {% if player.preferred_foot %}<span>🦶 {{ player.preferred_foot }}</span>{% endif %}
-        {% if player.height %}<span>📏 {{ player.height }}</span>{% endif %}
+  <div class="pl-hero-top">
+    <div class="pl-left">
+      <div class="pl-avatar">
+        {% if player.avatar_url %}
+          <img src="{{ player.avatar_url }}" alt="{{ player.name_ar|default:player.name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+          <span style="display:none">{{ player.shirt_number|default:player.name|slice:":2"|upper }}</span>
+        {% else %}
+          {{ player.shirt_number|default:player.name|slice:":2"|upper }}
+        {% endif %}
+      </div>
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h1 class="pl-title">{{ player.name_ar|default:player.name }}</h1>
+          <button type="button" class="hm-tab" data-fav-player="{{ player.pk }}" style="padding:5px 12px;font-size:12px">
+            <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>مفضلة</span>
+          </button>
+        </div>
+        {% if player.team %}
+          <a href="{% url 'portal:team_detail' player.team.pk %}" class="pl-club-link">
+            {% if player.team.logo_url %}<img src="{{ player.team.logo_url }}" alt="{{ player.team.name_ar|default:player.team.name }}">{% endif %}
+            <span>{{ player.team.name_ar|default:player.team.name }}</span>
+          </a>
+        {% endif %}
       </div>
     </div>
+
+    <div class="pl-hero-right">
+      {% if market_value_fmt %}
+        <div class="pl-highlight-box">
+          <div class="pl-highlight-val" style="color:#10b981">{{ market_value_fmt }}</div>
+          <div class="pl-highlight-lbl">القيمة السوقية</div>
+        </div>
+      {% endif %}
+      {% if avg_rating %}
+        <div class="pl-highlight-box">
+          <div class="pl-highlight-val" style="color:#38bdf8">{{ avg_rating|floatformat:"1u" }}</div>
+          <div class="pl-highlight-lbl">متوسط التقييم</div>
+        </div>
+      {% endif %}
+    </div>
   </div>
-  {% if avg_rating %}
-    <div class="pt-stat-box" style="min-width:110px;text-align:center">
-      <div class="pt-stat-num">{{ avg_rating|floatformat:"1u" }}</div>
-      <div class="pt-stat-lbl">⭐ متوسط التقييم</div>
+
+  <!-- بطاقة البيانات الشخصية المنظّمة (Grid احترافي) -->
+  <div class="pl-bio-grid">
+    <div class="pl-bio-item"><span class="pl-bio-lbl">المركز</span><span class="pl-bio-val">{{ player.get_position_display }}</span></div>
+    {% if player.shirt_number %}<div class="pl-bio-item"><span class="pl-bio-lbl">رقم القميص</span><span class="pl-bio-val">#{{ player.shirt_number }}</span></div>{% endif %}
+    {% if age %}<div class="pl-bio-item"><span class="pl-bio-lbl">العمر</span><span class="pl-bio-val">{{ age }} سنة {% if player.birth_date %}<small class="pt-muted">({{ player.birth_date|date:"Y/m/d" }})</small>{% endif %}</span></div>{% endif %}
+    {% if nationality_ar %}<div class="pl-bio-item"><span class="pl-bio-lbl">الجنسية</span><span class="pl-bio-val">{{ nationality_ar }}</span></div>{% endif %}
+    {% if foot_ar %}<div class="pl-bio-item"><span class="pl-bio-lbl">القدم المفضلة</span><span class="pl-bio-val">{{ foot_ar }}</span></div>{% endif %}
+    {% if player.height %}<div class="pl-bio-item"><span class="pl-bio-lbl">الطول</span><span class="pl-bio-val">{{ player.height }}</span></div>{% endif %}
+    {% if player.weight %}<div class="pl-bio-item"><span class="pl-bio-lbl">الوزن</span><span class="pl-bio-val">{{ player.weight }}</span></div>{% endif %}
+    {% if contract_until %}<div class="pl-bio-item"><span class="pl-bio-lbl">انتهاء العقد</span><span class="pl-bio-val">{{ contract_until|date:"Y/m" }}</span></div>{% endif %}
+  </div>
+
+  <!-- جميع البطولات التي يشارك فيها اللاعب وناديه -->
+  {% if team_leagues %}
+    <div class="pl-comps-bar">
+      <span class="pl-bio-lbl" style="margin-left:4px">البطولات المشارك بها:</span>
+      {% for lg in team_leagues %}
+        <a href="{% url 'portal:league_detail' lg.slug %}" class="pl-comp-chip">
+          {% if lg.logo_url %}<img src="{{ lg.logo_url }}" alt="{{ lg.name_ar|default:lg.name }}">{% endif %}
+          <span>{{ lg.name_ar|default:lg.name }}</span>
+        </a>
+      {% endfor %}
     </div>
   {% endif %}
 </section>
 
+{% if needs_enrich %}
+  <div id="plEnrichBanner" class="hm-card" style="margin-bottom:14px;padding:12px 16px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:10px;color:var(--pt-primary)">
+    <span class="pt-live-dot"></span>
+    <span>جاري جلب سجل المباريات الكامل (أساسي/بديل) ومخطط القدرات والانتقالات لهذا اللاعب...</span>
+  </div>
+{% endif %}
+
 <div class="pl-kpis">
-  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ stats_summary.apps }}</div><div class="pt-stat-lbl">👕 المشاركات</div></div>
-  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ stats_summary.goals }}</div><div class="pt-stat-lbl">⚽ الأهداف</div></div>
-  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ stats_summary.assists }}</div><div class="pt-stat-lbl">🎯 صناعة</div></div>
-  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num" style="color:#f59e0b">{{ stats_summary.yellows }}</div><div class="pt-stat-lbl">🟨 صفراء</div></div>
-  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num" style="color:#ef4444">{{ stats_summary.reds }}</div><div class="pt-stat-lbl">🟥 حمراء</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ stats_summary.apps }}</div><div class="pt-stat-lbl">المشاركات</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num" style="color:#10b981">{{ match_log_summary.starters }}</div><div class="pt-stat-lbl">أساسي</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num" style="color:#38bdf8">{{ match_log_summary.subs }}</div><div class="pt-stat-lbl">دخل بديلاً</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ match_log_summary.minutes }}'</div><div class="pt-stat-lbl">دقائق اللعب</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num">{{ stats_summary.goals }}</div><div class="pt-stat-lbl">الأهداف</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num" style="color:#f59e0b">{{ stats_summary.yellows }}</div><div class="pt-stat-lbl">صفراء</div></div>
+  <div class="pt-stat-box" style="text-align:center"><div class="pt-stat-num" style="color:#ef4444">{{ stats_summary.reds }}</div><div class="pt-stat-lbl">حمراء</div></div>
 </div>
 
 <div class="hm-layout">
   <div class="hm-main-col">
+    <!-- سجل المباريات الكامل (أساسي / بديل / على الدكة) -->
     <section class="hm-card">
-      <h2 class="hm-card-title" style="margin-bottom:12px">📋 آخر المشاركات والتقييمات في التشكيلات</h2>
-      {% if appearances %}
+      <div class="hm-card-head" style="margin-bottom:12px">
+        <h2 class="hm-card-title">سجل المباريات والمشاركات ({% if match_log %}{{ match_log_summary.total }}{% else %}{{ appearances|length }}{% endif %})</h2>
+        {% if match_log %}
+          <div class="hm-tabs" id="plRoleFilters">
+            <button type="button" class="hm-tab active" data-role-filter="">الكل ({{ match_log_summary.total }})</button>
+            <button type="button" class="hm-tab" data-role-filter="starter">أساسي ({{ match_log_summary.starters }})</button>
+            <button type="button" class="hm-tab" data-role-filter="sub">بديل ({{ match_log_summary.subs }})</button>
+            <button type="button" class="hm-tab" data-role-filter="bench">على الدكة ({{ match_log_summary.bench }})</button>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if match_log %}
+        <div id="plLogList">
+          {% for m in match_log %}
+            {% if m.url %}<a href="{{ m.url }}" class="pl-log-row" data-role-row="{{ m.role }}">{% else %}<div class="pl-log-row" data-role-row="{{ m.role }}">{% endif %}
+              <span class="pt-muted pl-log-date">{{ m.date }}</span>
+              <div style="min-width:0">
+                <div style="font-weight:900;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.home }} <span class="pl-pill" style="margin:0 4px">{{ m.score }}</span> {{ m.away }}</div>
+                <div class="pl-match-sub">
+                  {% if m.league %}<span class="pl-league-tag">{{ m.league }}</span>{% endif %}
+                  {% if m.goals %}<span class="pl-pill pl-pill-green">{{ m.goals }} هدف</span>{% endif %}
+                  {% if m.yellows %}<span class="pl-pill pl-pill-gold">بطاقة صفراء</span>{% endif %}
+                  {% if m.reds %}<span class="pl-pill pl-pill-red">بطاقة حمراء</span>{% endif %}
+                </div>
+              </div>
+              <span class="pl-pill {% if m.role == 'starter' %}pl-pill-green{% elif m.role == 'sub' %}pl-pill-sky{% endif %}" style="text-align:center">{{ m.role_ar }}</span>
+              <span class="pt-muted pl-log-min" style="text-align:center">{% if m.minutes %}{{ m.minutes }}'{% else %}—{% endif %}</span>
+              <span class="pl-rate">{% if m.rating %}{{ m.rating|floatformat:"1u" }}{% else %}—{% endif %}</span>
+            {% if m.url %}</a>{% else %}</div>{% endif %}
+          {% endfor %}
+        </div>
+        <div class="hm-load-more-bar" id="plMoreBar" hidden>
+          <button type="button" class="hm-load-more-btn" id="plLoadMoreBtn">
+            عرض المزيد (<span id="plMoreCount">0</span> مباراة) ↓
+          </button>
+        </div>
+      {% elif appearances %}
         {% for app in appearances %}
           {% with m=app.lineup.match %}
-            <a href="{% url 'portal:match_detail' m.pk %}" class="pl-app-row">
-              <span class="pt-muted">{{ m.kickoff_at|date:"Y-m-d" }}</span>
+            <a href="{% url 'portal:match_detail' m.pk %}" class="pl-log-row">
+              <span class="pt-muted pl-log-date">{{ m.kickoff_at|date:"Y-m-d" }}</span>
               <strong>{{ m.home_team.name_ar|default:m.home_team.name }} ({{ m.home_score|default:"-" }}-{{ m.away_score|default:"-" }}) {{ m.away_team.name_ar|default:m.away_team.name }}</strong>
-              <span class="pt-muted" style="text-align:center">{{ app.get_role_display }}</span>
+              <span class="pl-pill pl-pill-green" style="text-align:center">{{ app.get_role_display }}</span>
+              <span class="pt-muted pl-log-min">—</span>
               <span class="pl-rate">{% if app.rating %}{{ app.rating|floatformat:"1u" }}{% else %}—{% endif %}</span>
             </a>
           {% endwith %}
         {% endfor %}
       {% else %}
-        <div class="hm-empty"><span>📋</span><div>لا توجد مشاركات مسجلة في التشكيلات لهذا اللاعب حتى الآن.</div></div>
+        <div class="hm-empty"><div>لا توجد مشاركات مسجلة لهذا اللاعب حتى الآن.</div></div>
       {% endif %}
     </section>
 
@@ -94,16 +242,16 @@
 
     {% if player_news %}
       <section class="hm-card">
-        <h3 class="hm-card-title" style="margin-bottom:12px">📰 أخبار {{ player.name_ar|default:player.name }}</h3>
+        <h3 class="hm-card-title" style="margin-bottom:12px">أخبار {{ player.name_ar|default:player.name }}</h3>
         <div class="hm-news-grid">
           {% for art in player_news %}
             <a href="{% url 'portal:article_detail' art.slug %}" class="hm-news-card">
               <div class="hm-news-media">
-                {% if art.cover_url %}<img src="{{ art.cover_url }}" alt="{{ art.title }}" loading="lazy">{% else %}<div class="hm-news-placeholder">⚽ هزازي سبورت</div>{% endif %}
+                {% if art.cover_url %}<img src="{{ art.cover_url }}" alt="{{ art.title }}" loading="lazy">{% else %}<div class="hm-news-placeholder">هزازي سبورت</div>{% endif %}
               </div>
               <div class="hm-news-body">
                 <h4 class="hm-news-title">{{ art.title|truncatechars:74 }}</h4>
-                <div class="hm-meta-mini">⏱ {{ art.reading_time_minutes }} د · 👁 {{ art.views_count }}</div>
+                <div class="hm-meta-mini">{{ art.reading_time_minutes }} د · {{ art.views_count }} مشاهدة</div>
               </div>
             </a>
           {% endfor %}
@@ -113,13 +261,161 @@
   </div>
 
   <aside class="hm-side-col">
+    {% if radar %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:10px">مخطط قدرات اللاعب (Radar)</h3>
+        <div class="pl-radar-wrap"><canvas id="plRadarChart"></canvas></div>
+        {{ radar|json_script:"plRadarData" }}
+      </section>
+    {% endif %}
+
+    {% if strengths or weaknesses %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:10px">نقاط القوة والضعف</h3>
+        {% if strengths %}
+          <div style="font-size:11.5px;color:#10b981;font-weight:800;margin-bottom:6px">نقاط القوة</div>
+          <div class="pl-badges" style="margin-bottom:10px">{% for s in strengths %}<span class="pl-pill pl-pill-green">{{ s }}</span>{% endfor %}</div>
+        {% endif %}
+        {% if weaknesses %}
+          <div style="font-size:11.5px;color:#fb7185;font-weight:800;margin-bottom:6px">نقاط تحتاج تحسين</div>
+          <div class="pl-badges">{% for w in weaknesses %}<span class="pl-pill pl-pill-red">{{ w }}</span>{% endfor %}</div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if national_stats %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:10px">المسيرة الدولية ({{ national_stats.team }})</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center">
+          <div class="pt-stat-box"><div class="pt-stat-num">{{ national_stats.appearances }}</div><div class="pt-stat-lbl">مباراة دولية</div></div>
+          <div class="pt-stat-box"><div class="pt-stat-num">{{ national_stats.goals }}</div><div class="pt-stat-lbl">أهداف دولية</div></div>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if transfers %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:10px">تاريخ الانتقالات</h3>
+        {% for tr in transfers %}
+          <div class="pl-tr-row">
+            <div>
+              <div style="font-weight:800">{{ tr.from_team }} ← {{ tr.to_team }}</div>
+              <small class="pt-muted">{{ tr.date }}</small>
+            </div>
+            <span class="pl-pill pl-pill-green">{{ tr.fee }}</span>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if teammates %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:10px">زملاؤه في {{ player.team.name_ar|default:player.team.name }}</h3>
+        {% for tm in teammates %}
+          <a href="{% url 'portal:player_detail' tm.pk %}" class="pl-tr-row" style="text-decoration:none;color:inherit">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              <span style="width:30px;height:30px;border-radius:50%;overflow:hidden;background:var(--pt-surface);display:grid;place-items:center;flex-shrink:0;font-size:11px;font-weight:900">
+                {% if tm.avatar_url %}<img src="{{ tm.avatar_url }}" alt="{{ tm.name_ar|default:tm.name }}" style="width:100%;height:100%;object-fit:cover;object-position:top center" loading="lazy" onerror="this.style.display='none'">{% else %}{{ tm.shirt_number|default:"•" }}{% endif %}
+              </span>
+              <span style="font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ tm.name_ar|default:tm.name }}</span>
+            </div>
+            <span class="pl-pill">#{{ tm.shirt_number|default:"-" }}</span>
+          </a>
+        {% endfor %}
+      </section>
+    {% endif %}
+
     <div>{% render_ad "sidebar" %}</div>
     {% if player.bio %}
       <section class="hm-card">
-        <h3 class="hm-card-title" style="margin-bottom:8px">📝 نبذة عن اللاعب</h3>
+        <h3 class="hm-card-title" style="margin-bottom:8px">نبذة عن اللاعب</h3>
         <p class="pt-muted" style="font-size:13px;line-height:1.7;margin:0">{{ player.bio|truncatechars:420 }}</p>
       </section>
     {% endif %}
   </aside>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(() => {
+  // 1. Starter / Sub / Bench Match Log filter + Load More (8 per batch)
+  const PAGE_STEP = 8;
+  let activeRole = '';
+  let visibleLimit = PAGE_STEP;
+  const allRows = Array.from(document.querySelectorAll('[data-role-row]'));
+  const moreBar = document.getElementById('plMoreBar');
+  const moreBtn = document.getElementById('plLoadMoreBtn');
+  const moreCnt = document.getElementById('plMoreCount');
+
+  function applyMatchLogView() {
+    let matched = 0;
+    allRows.forEach((row) => {
+      const ok = !activeRole || row.dataset.roleRow === activeRole;
+      if (!ok) {
+        row.style.display = 'none';
+        return;
+      }
+      matched += 1;
+      row.style.display = matched <= visibleLimit ? '' : 'none';
+    });
+    const remaining = Math.max(0, matched - visibleLimit);
+    if (moreBar && moreCnt) {
+      moreBar.hidden = remaining <= 0;
+      moreCnt.textContent = String(remaining);
+    }
+  }
+
+  document.querySelectorAll('[data-role-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-role-filter]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeRole = btn.dataset.roleFilter || '';
+      visibleLimit = PAGE_STEP;
+      applyMatchLogView();
+    });
+  });
+  moreBtn?.addEventListener('click', () => {
+    visibleLimit += PAGE_STEP;
+    applyMatchLogView();
+  });
+  if (allRows.length) applyMatchLogView();
+
+  // 2. Interactive Radar Chart
+  const radarEl = document.getElementById('plRadarData');
+  const canvas = document.getElementById('plRadarChart');
+  if (radarEl && canvas && window.Chart) {
+    const rd = JSON.parse(radarEl.textContent || '{}');
+    const isLight = document.documentElement.dataset.theme === 'light';
+    const gridC = isLight ? 'rgba(15,23,42,0.12)' : 'rgba(148,163,184,0.18)';
+    const lblC = isLight ? '#0f172a' : '#e2e8f0';
+    new Chart(canvas, {
+      type: 'radar',
+      data: {
+        labels: rd.labels || [],
+        datasets: [
+          { label: '{{ player.name_ar|default:player.name|escapejs }}', data: rd.values || [], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.22)', borderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6 },
+          { label: 'متوسط المركز', data: rd.average || [], borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.08)', borderDash: [4, 4], borderWidth: 1.8, pointRadius: 2 },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: gridC }, angleLines: { color: gridC }, pointLabels: { color: lblC, font: { family: 'Cairo', size: 12, weight: 'bold' } } } },
+        plugins: { legend: { position: 'bottom', labels: { color: lblC, font: { family: 'Cairo', size: 11 } } } },
+      },
+    });
+  }
+
+  // 3. Background On-Demand Enrich (first visit only)
+  const banner = document.getElementById('plEnrichBanner');
+  if (banner) {
+    fetch('{% url "portal:api_enrich" "player" player.pk %}')
+      .then((r) => r.json())
+      .then((d) => { if (d && d.updated) location.reload(); else banner.remove(); })
+      .catch(() => banner.remove());
+  }
+})();
+</script>
 {% endblock %}

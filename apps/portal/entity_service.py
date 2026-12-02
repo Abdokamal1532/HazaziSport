@@ -11,7 +11,7 @@ from apps.editorial.models import Article
 from apps.leagues.models import League, Standing
 from apps.matches.models import LineupPlayer, Match, MatchEvent
 from apps.players.models import Player
-from apps.portal.on_demand import maybe_enrich_team
+from apps.portal.on_demand import team_needs_enrich
 from apps.teams.models import Team
 
 _POS_GROUPS = [
@@ -37,7 +37,10 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
     if cached is not None:
         return cached
 
-    team = get_object_or_404(Team.objects.select_related("venue"), pk=team_id)
+    team = get_object_or_404(
+        Team.objects.select_related("venue").defer("raw_api_data", "venue__raw_api_data"),
+        pk=team_id,
+    )
 
     base_mq = (
         Match.objects.filter(Q(home_team_id=team.pk) | Q(away_team_id=team.pk), is_hidden=False)
@@ -71,13 +74,6 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
         .only("id", "name", "name_ar", "position", "position_detail", "shirt_number", "nationality", "thumb")
         .order_by("shirt_number", "name")[:60]
     )
-    if maybe_enrich_team(team, len(players)):
-        team = Team.objects.select_related("venue").get(pk=team.pk)
-        players = list(
-            Player.objects.filter(team_id=team.pk)
-            .only("id", "name", "name_ar", "position", "position_detail", "shirt_number", "nationality", "thumb")
-            .order_by("shirt_number", "name")[:60]
-        )
     grouped: dict[str, list[Player]] = {}
     for p in players:
         grouped.setdefault(_classify_pos(p.position), []).append(p)
@@ -107,6 +103,9 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
         .order_by("-published_at", "-created_at")[:6]
     )
 
+    raw_t = team.raw_api_data if isinstance(team.raw_api_data, dict) else {}
+    club_extras = raw_t.get("club_extras") if isinstance(raw_t.get("club_extras"), dict) else {}
+
     data = {
         "team": team,
         "upcoming_matches": upcoming,
@@ -116,14 +115,20 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
         "players_total": len(players),
         "standings": standings,
         "team_news": team_news,
+        "transfers_in": club_extras.get("transfers_in") or [],
+        "transfers_out": club_extras.get("transfers_out") or [],
+        "club_tournaments": club_extras.get("tournaments") or [],
+        "needs_enrich": team_needs_enrich(team, len(players)),
     }
-    cache.set(cache_key, data, 30)
+    cache.set(cache_key, data, 60)
     return data
 
 
 def get_player_detail_data(player_id: int) -> dict[str, Any]:
-    """Load Player profile: bio/physical stats, lineup ratings, match events & related news."""
-    cache_key = f"portal:player_v1:{player_id}"
+    """Load Player profile: bio/physical stats, lineup ratings, match events, rich SofaScore data & news."""
+    from apps.portal.player_enrich import build_player_rich_context
+
+    cache_key = f"portal:player_v2:{player_id}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
@@ -135,13 +140,15 @@ def get_player_detail_data(player_id: int) -> dict[str, Any]:
         .select_related("lineup__match__league", "lineup__match__home_team", "lineup__match__away_team")
         .order_by("-lineup__match__kickoff_at")[:15]
     )
-    ratings = [a.rating for a in appearances if a.rating]
+    rich = build_player_rich_context(player)
+    log_ratings = [m["rating"] for m in rich["match_log"] if m.get("rating")]
+    ratings = [a.rating for a in appearances if a.rating] or log_ratings
     avg_rating = round(sum(ratings) / len(ratings), 2) if ratings else None
 
     ev_qs = MatchEvent.objects.filter(player_id=player.pk)
-    goals = ev_qs.filter(type__in=[MatchEvent.EventType.GOAL, MatchEvent.EventType.PENALTY]).count()
-    yellows = ev_qs.filter(type=MatchEvent.EventType.YELLOW).count()
-    reds = ev_qs.filter(type=MatchEvent.EventType.RED).count()
+    goals = ev_qs.filter(type__in=[MatchEvent.EventType.GOAL, MatchEvent.EventType.PENALTY]).count() or sum(m.get("goals", 0) for m in rich["match_log"])
+    yellows = ev_qs.filter(type=MatchEvent.EventType.YELLOW).count() or sum(m.get("yellows", 0) for m in rich["match_log"])
+    reds = ev_qs.filter(type=MatchEvent.EventType.RED).count() or sum(m.get("reds", 0) for m in rich["match_log"])
     assists = MatchEvent.objects.filter(
         related_player_id=player.pk, type__in=[MatchEvent.EventType.GOAL, MatchEvent.EventType.PENALTY]
     ).count()
@@ -159,8 +166,12 @@ def get_player_detail_data(player_id: int) -> dict[str, Any]:
         "player": player,
         "appearances": appearances,
         "avg_rating": avg_rating,
-        "stats_summary": {"apps": len(appearances), "goals": goals, "assists": assists, "yellows": yellows, "reds": reds},
+        "stats_summary": {
+            "apps": max(len(appearances), rich["match_log_summary"]["starters"] + rich["match_log_summary"]["subs"]),
+            "goals": goals, "assists": assists, "yellows": yellows, "reds": reds,
+        },
         "player_news": player_news,
+        **rich,
     }
     cache.set(cache_key, data, 30)
     return data

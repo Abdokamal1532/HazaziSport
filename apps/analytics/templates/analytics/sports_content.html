@@ -1,0 +1,109 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}تحليلات المحتوى الرياضي | هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">{% endblock %}
+{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><a href="{% url 'analytics:overview' %}">التحليلات</a><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">المحتوى الرياضي</span>{% endblock %}
+
+{% block content %}
+{% include "analytics/_subnav.html" with show_period_controls=True default_period="30d" csv_kind="overview" %}
+
+<section class="an-kpi-grid" id="catalogKpis"></section>
+
+<section class="an-grid-2">
+  <div class="an-card">
+    <div class="an-card-head"><h3 class="an-card-title">📊 توزيع المشاهدات حسب نوع المحتوى الرياضي</h3></div>
+    <div style="height:270px"><canvas id="contentTypeChart"></canvas></div>
+  </div>
+  <div class="an-card">
+    <div class="an-card-head"><h3 class="an-card-title">🎯 قمع تفاعل الجمهور الرياضي (Funnel)</h3></div>
+    <div id="funnelBox" style="display:flex;flex-direction:column;gap:14px"></div>
+  </div>
+</section>
+
+<section class="an-grid-equal">
+  <div class="an-card">
+    <div class="an-card-head"><h3 class="an-card-title">🔥 أكثر المباريات مشاهدةً</h3></div>
+    <div id="topMatchesBox"></div>
+  </div>
+  <div class="an-card">
+    <div class="an-card-head"><h3 class="an-card-title">📰 أكثر المقالات والأخبار قراءةً</h3></div>
+    <div id="topArticlesBox"></div>
+  </div>
+</section>
+
+<section class="an-grid-equal">
+  <div class="an-card"><div class="an-card-head"><h3 class="an-card-title">🛡️ أكثر الأندية زيارةً</h3></div><div id="topTeamsBox"></div></div>
+  <div class="an-card"><div class="an-card-head"><h3 class="an-card-title">🏆 أكثر البطولات متابعةً</h3></div><div id="topLeaguesBox"></div></div>
+</section>
+
+{{ initial_sports|json_script:"initial-sports-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/pages/analytics_engine.js' %}?v=3.2"></script>
+<script>
+const HA = window.HazaziAnalytics;
+let currentPeriod = '30d', customStart = '', customEnd = '', typeChart = null;
+
+function renderSports(d) {
+  const c = d.catalog;
+  document.getElementById('catalogKpis').innerHTML = [
+    ['🏆 البطولات', c.leagues, '#0ea5e9'], ['🛡️ الأندية', c.teams, '#6366f1'],
+    ['🏃 اللاعبون', c.players, '#22c55e'], ['⚽ المباريات', c.matches, '#14b8a6'],
+    ['📰 المقالات المنشورة', c.articles, '#f59e0b'], ['📢 حملات إعلانية نشطة', c.active_ads, '#ec4899']
+  ].map(([lbl, val, col], i) => `
+    <div class="an-kpi" style="--kpi-c:${col}">
+      <div class="an-kpi-top"><span>${lbl}</span></div>
+      <div class="an-kpi-val num" id="scKpi${i}">0</div>
+    </div>`).join('');
+  [c.leagues, c.teams, c.players, c.matches, c.articles, c.active_ads].forEach((v, i) => HA.countUp(document.getElementById(`scKpi${i}`), v));
+
+  if (typeChart) typeChart.destroy();
+  typeChart = new Chart(document.getElementById('contentTypeChart'), {
+    type: 'bar',
+    data: {
+      labels: d.by_type.map(x => x.label),
+      datasets: [{ label: 'المشاهدات', data: d.by_type.map(x => x.views), backgroundColor: ['#0ea5e9', '#6366f1', '#22c55e', '#f59e0b', '#ec4899', '#14b8a6', '#8b5cf6'], borderRadius: 8 }]
+    },
+    options: HA.chartBaseOptions()
+  });
+
+  const maxF = Math.max(1, ...d.funnel.map(x => x.count));
+  document.getElementById('funnelBox').innerHTML = d.funnel.map(f => `
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:5px"><span>${f.stage}</span><span class="num">${f.count}</span></div>
+      <div class="an-bar-track" style="height:12px"><div class="an-bar-fill" style="width:${Math.round(f.count / maxF * 100)}%"></div></div>
+    </div>`).join('');
+
+  document.getElementById('topMatchesBox').innerHTML = d.top_matches.length ? `
+    <table class="data-table"><thead><tr><th>المباراة</th><th>البطولة</th><th>النتيجة</th><th>المشاهدات</th><th>متوسط البقاء</th></tr></thead>
+    <tbody>${d.top_matches.map(m => `<tr><td><a href="/match/${m.id}/" target="_blank"><strong>${m.title}</strong></a></td><td>${m.league}</td><td class="num">${m.score}</td><td class="num"><strong>${m.views}</strong></td><td class="num">${m.avg_time}</td></tr>`).join('')}</tbody></table>` : '<div style="color:var(--muted)">لا توجد زيارات مباريات مسجّلة في هذه الفترة بعد.</div>';
+
+  document.getElementById('topArticlesBox').innerHTML = d.top_articles.length ? `
+    <table class="data-table"><thead><tr><th>المقال</th><th>القسم</th><th>المشاهدات</th><th>القراءة</th></tr></thead>
+    <tbody>${d.top_articles.map(a => `<tr><td><a href="/news/${a.slug}/" target="_blank"><strong>${a.title}</strong></a></td><td>${a.category}</td><td class="num"><strong>${a.views}</strong></td><td class="num">${a.reading_min} د</td></tr>`).join('')}</tbody></table>` : '<div style="color:var(--muted)">لا توجد مقالات منشورة بعد.</div>';
+
+  document.getElementById('topTeamsBox').innerHTML = d.top_teams.length ? d.top_teams.map(t => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><a href="/team/${t.id}/" target="_blank"><strong>${t.name}</strong></a><span class="badge badge-teal num">${t.views}</span></div>`).join('') : '<div style="color:var(--muted)">لا توجد زيارات أندية بعد.</div>';
+  document.getElementById('topLeaguesBox').innerHTML = d.top_leagues.length ? d.top_leagues.map(l => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><a href="/league/${l.slug}/" target="_blank"><strong>${l.name}</strong></a><span class="badge badge-teal num">${l.views}</span></div>`).join('') : '<div style="color:var(--muted)">لا توجد زيارات بطولات بعد.</div>';
+}
+
+async function fetchSports() {
+  const qs = customStart && customEnd ? `start_date=${customStart}&end_date=${customEnd}` : `period=${currentPeriod}`;
+  renderSports(await (await fetch(`{% url 'analytics:api_sports' %}?${qs}`)).json());
+}
+document.querySelectorAll('#anPeriodGroup .an-pbtn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#anPeriodGroup .an-pbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); currentPeriod = btn.dataset.period; customStart = ''; customEnd = ''; fetchSports();
+}));
+document.getElementById('anApplyDates').addEventListener('click', () => {
+  customStart = document.getElementById('anStartDate').value; customEnd = document.getElementById('anEndDate').value;
+  if (customStart && customEnd) fetchSports();
+});
+document.getElementById('anRefreshBtn').addEventListener('click', fetchSports);
+
+// INSTANT SSR RENDER (0ms — ZERO Flash of Zeros!)
+renderSports(JSON.parse(document.getElementById('initial-sports-data').textContent));
+</script>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}ملف المشجع: {{ fan.display_name }} | هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:overview' %}">مركز التحليلات</a>
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:fans' %}">بروفايلات المشجعين</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ fan.display_name }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="an-shell">
+  {% include "analytics/_subnav.html" with show_period_controls=False %}
+
+  <header class="an-hero" style="--hero-c:#0ea5e9">
+    <div class="an-hero-left">
+      <div class="an-hero-icon" style="font-size:24px">{{ fan_stats.flag }}</div>
+      <div>
+        <h1 class="an-hero-title">{{ fan.display_name }} <span class="an-badge an-badge-ok">{{ fan.get_fan_tier_display }}</span></h1>
+        <p class="an-hero-sub">
+          {{ fan.location_label }} · كود المزامنة: <strong style="font-family:monospace">{{ fan.sync_code }}</strong> · ISP: {{ fan.isp|default:"—" }} · أول ظهور: {{ fan.first_seen|date:"Y/m/d H:i" }}
+        </p>
+      </div>
+    </div>
+    <a href="{% url 'analytics:fans' %}" class="an-btn">→ العودة للدليل</a>
+  </header>
+
+  <section class="an-kpi-grid">
+    <article class="an-kpi" style="--kpi-c:#10b981"><div class="an-kpi-top"><span>إجمالي الوقت</span></div><div class="an-kpi-val an-num">{{ fan_stats.time_formatted }}</div></article>
+    <article class="an-kpi" style="--kpi-c:#0ea5e9"><div class="an-kpi-top"><span>الزيارات / الصفحات</span></div><div class="an-kpi-val an-num">{{ fan.total_visits }} / {{ fan.total_page_views }}</div></article>
+    <article class="an-kpi" style="--kpi-c:#f59e0b"><div class="an-kpi-top"><span>الشبكات (IPs)</span></div><div class="an-kpi-val an-num">{{ fan.known_ips|length }}</div></article>
+    <article class="an-kpi" style="--kpi-c:#8b5cf6"><div class="an-kpi-top"><span>الأجهزة</span></div><div class="an-kpi-val an-num">{{ fan.known_devices|length }}</div></article>
+  </section>
+
+  <!-- Known IPs & Devices -->
+  <section class="an-grid-equal">
+    <div class="an-card">
+      <div class="an-card-head"><h2 class="an-card-title"><span>🌐 جميع عناوين IP المسجّلة لهذا المشجع</span></h2></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        {% for ip in fan.known_ips %}
+          <span class="an-badge an-badge-muted an-num">{{ ip }}</span>
+        {% empty %}<span class="an-badge an-badge-muted">—</span>{% endfor %}
+      </div>
+    </div>
+    <div class="an-card">
+      <div class="an-card-head"><h2 class="an-card-title"><span>💻 الأجهزة والمتصفحات</span></h2></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        {% for d in fan.known_devices %}
+          <span class="an-badge an-badge-info">{{ d }}</span>
+        {% empty %}<span class="an-badge an-badge-muted">—</span>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Favorites (Active + Removed History) & Search History (Including Soft-Deleted) -->
+  <section class="an-grid-equal">
+    <div class="an-card">
+      <div class="an-card-head"><h2 class="an-card-title"><span>★ المفضلات (الحالية + التي أزالها)</span></h2></div>
+      <div class="an-table-wrap">
+        <table class="an-table">
+          <thead><tr><th>العنصر</th><th>النوع</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+          <tbody>
+            {% for f in all_favorites %}
+              <tr>
+                <td><a href="{{ f.url }}" target="_blank">{{ f.title }}</a></td>
+                <td><span class="an-badge an-badge-info">{{ f.get_kind_display }}</span></td>
+                <td>
+                  {% if f.is_active %}<span class="an-badge an-badge-ok">نشط</span>
+                  {% else %}<span class="an-badge an-badge-warn">أزاله المشجع</span>{% endif %}
+                </td>
+                <td class="an-num">{{ f.created_at|date:"Y/m/d H:i" }}</td>
+              </tr>
+            {% empty %}<tr><td colspan="4" style="text-align:center;color:var(--an-muted)">لا توجد مفضلات.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="an-card">
+      <div class="an-card-head"><h2 class="an-card-title"><span>🔍 سجل البحث الكامل (يشمل المحذوف)</span></h2></div>
+      <div class="an-table-wrap">
+        <table class="an-table">
+          <thead><tr><th>كلمة البحث</th><th>الحالة عند المشجع</th><th>الوقت</th></tr></thead>
+          <tbody>
+            {% for s in all_searches %}
+              <tr>
+                <td><strong>{{ s.query }}</strong></td>
+                <td>
+                  {% if s.hidden_by_fan %}<span class="an-badge an-badge-err">حذفه المشجع</span>
+                  {% else %}<span class="an-badge an-badge-ok">ظاهر</span>{% endif %}
+                </td>
+                <td class="an-num">{{ s.searched_at|date:"Y/m/d H:i" }}</td>
+              </tr>
+            {% empty %}<tr><td colspan="3" style="text-align:center;color:var(--an-muted)">لا توجد عمليات بحث.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Permanent Activity Timeline -->
+  <section class="an-card">
+    <div class="an-card-head"><h2 class="an-card-title"><span>🕒 السجل الزمني الكامل للتصفح (أرشيف دائم للأدمن)</span></h2></div>
+    <div class="an-table-wrap">
+      <table class="an-table">
+        <thead><tr><th>الوقت</th><th>النوع</th><th>الصفحة / العنصر</th><th>مدة البقاء</th><th>IP</th><th>الحالة عند المشجع</th></tr></thead>
+        <tbody>
+          {% for a in all_activities %}
+            <tr>
+              <td class="an-num">{{ a.visited_at|date:"Y/m/d H:i" }}</td>
+              <td><span class="an-badge an-badge-info">{{ a.get_kind_display }}</span></td>
+              <td><a href="{{ a.url }}" target="_blank">{{ a.title }}</a></td>
+              <td class="an-num">{{ a.duration_seconds }}ث</td>
+              <td class="an-num">{{ a.ip_address|default:"—" }}</td>
+              <td>
+                {% if a.hidden_by_fan %}<span class="an-badge an-badge-err">حذفه المشجع</span>
+                {% else %}<span class="an-badge an-badge-ok">ظاهر</span>{% endif %}
+              </td>
+            </tr>
+          {% empty %}<tr><td colspan="6" style="text-align:center;color:var(--an-muted)">لا توجد أنشطة مسجّلة بعد.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

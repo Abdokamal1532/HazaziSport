@@ -7,3 +7,6 @@ media/
 staticfiles/
 .pytest_cache/
 .ruff_cache/
+
+cogent-splicer-*.json
+*service-account*.json

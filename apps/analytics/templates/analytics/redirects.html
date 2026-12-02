@@ -1,0 +1,103 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}إدارة التحويلات (301/302 SEO) | هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:overview' %}">مركز التحليلات</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">التحويلات 301</span>
+{% endblock %}
+
+{% block content %}
+<div class="an-shell">
+  {% include "analytics/_subnav.html" %}
+
+  <header class="an-hero an-anim" style="--hero-c:#8b5cf6;--an-i:0">
+    <div class="an-hero-left">
+      <div class="an-hero-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8 22 12 18 16"/><path d="M2 12h20"/></svg></div>
+      <div>
+        <h1 class="an-hero-title">مدير التحويلات وإصلاح 404 (301/302 SEO)</h1>
+        <p class="an-hero-sub">تحويلات فورية مخبأة في الكاش لإنقاذ الروابط المعطلة والحفاظ على قوة الأرشفة في Google</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="an-kpi-grid">
+    <article class="an-kpi an-anim" style="--kpi-c:#0ea5e9;--an-i:1"><div class="an-kpi-top"><span>إجمالي القواعد</span></div><div class="an-kpi-val an-num">{{ total_redirects }}</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#10b981;--an-i:2"><div class="an-kpi-top"><span>قواعد مفعّلة</span></div><div class="an-kpi-val an-num">{{ active_redirects }}</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#6366f1;--an-i:3"><div class="an-kpi-top"><span>إجمالي التحويلات المنفّذة</span></div><div class="an-kpi-val an-num">{{ total_hits }}</div></article>
+  </section>
+
+  <section class="an-grid-2">
+    <div class="an-card an-anim" style="--an-i:4" id="redirFormCard">
+      <div class="an-card-head"><h2 class="an-card-title"><span>إضافة / تعديل سريع لقاعدة تحويل</span></h2></div>
+      <form method="post" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        {% csrf_token %}
+        <div><label style="font-size:12px;font-weight:700">المسار القديم (404)</label><input type="text" id="fOld" name="old_path" value="{{ prefill_old_path }}" required class="an-input" style="width:100%;direction:ltr" placeholder="/old-article/"></div>
+        <div><label style="font-size:12px;font-weight:700">الرابط الجديد (Target)</label><input type="text" id="fNew" name="new_path" required class="an-input" style="width:100%;direction:ltr" placeholder="/news/new-article/"></div>
+        <div><label style="font-size:12px;font-weight:700">نوع التحويل</label><select id="fCode" name="status_code" class="an-input" style="width:100%"><option value="301">301 دائم (SEO)</option><option value="302">302 مؤقت</option></select></div>
+        <div><label style="font-size:12px;font-weight:700">ملاحظة</label><input type="text" id="fNote" name="note" class="an-input" style="width:100%" placeholder="سبب التحويل..."></div>
+        <div style="grid-column:1/-1"><button type="submit" class="an-btn an-btn-primary">حفظ قاعدة التحويل</button></div>
+      </form>
+    </div>
+    <div class="an-card an-anim" style="--an-i:5">
+      <div class="an-card-head"><h2 class="an-card-title"><span>أكثر التحويلات استخداماً</span></h2></div>
+      <div class="an-chart-wrap-sm"><canvas id="redirHitsChart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="an-card an-anim" style="--an-i:6">
+    <div class="an-card-head">
+      <h2 class="an-card-title"><span>قواعد التحويل المسجّلة</span></h2>
+      <input type="search" id="redirSearch" class="an-input" placeholder="بحث في الروابط...">
+    </div>
+    <div class="an-table-wrap">
+      <table class="an-table">
+        <thead><tr><th>المسار القديم</th><th>الوجهة الجديدة</th><th>النوع</th><th>الاستخدامات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="redirBody">
+          {% for r in redirects %}
+            <tr>
+              <td style="direction:ltr"><code>{{ r.old_path }}</code></td>
+              <td style="direction:ltr"><code>{{ r.new_path }}</code></td>
+              <td><span class="an-badge an-badge-info an-num">{{ r.status_code }}</span></td>
+              <td class="an-num"><strong>{{ r.hit_count }}</strong></td>
+              <td>{% if r.is_active %}<span class="an-badge an-badge-ok">مفعّل</span>{% else %}<span class="an-badge an-badge-muted">متوقف</span>{% endif %}</td>
+              <td class="an-controls">
+                <button type="button" class="an-btn" onclick="editRedirect('{{ r.old_path|escapejs }}','{{ r.new_path|escapejs }}','{{ r.status_code }}','{{ r.note|escapejs }}')">تعديل</button>
+                <form method="post" action="{% url 'analytics:redirect_toggle' r.pk %}">{% csrf_token %}<button class="an-btn">{% if r.is_active %}إيقاف{% else %}تفعيل{% endif %}</button></form>
+                <form method="post" action="{% url 'analytics:redirect_delete' r.pk %}" onsubmit="return confirm('هل أنت متأكد من حذف قاعدة التحويل؟')">{% csrf_token %}<button class="an-btn" style="color:#e11d48">حذف</button></form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" style="text-align:center;color:var(--an-muted)">لا توجد قواعد تحويل بعد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{{ top_redirects_chart|json_script:"redir-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/pages/analytics_engine.js' %}?v=3.2"></script>
+<script>
+const HA = window.HazaziAnalytics;
+HA.wireTableSearch("redirSearch", "redirBody");
+const rc = JSON.parse(document.getElementById("redir-chart-data").textContent);
+new Chart(document.getElementById("redirHitsChart"), {
+  type: "bar",
+  data: { labels: rc.labels || [], datasets: [{ label: "الاستخدامات", data: rc.hits || [], backgroundColor: "#8b5cf6", borderRadius: 7 }] },
+  options: HA.chartBaseOptions({ indexAxis: "y" })
+});
+function editRedirect(oldP, newP, code, note) {
+  document.getElementById("fOld").value = oldP;
+  document.getElementById("fNew").value = newP;
+  document.getElementById("fCode").value = code;
+  document.getElementById("fNote").value = note;
+  document.getElementById("redirFormCard").scrollIntoView({ behavior: "smooth" });
+  HA.toast("تم تعبئة النموذج للتعديل السريع", "ok");
+}
+</script>
+{% endblock %}

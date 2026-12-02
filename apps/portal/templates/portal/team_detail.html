@@ -57,6 +57,7 @@
         <button type="button" class="hm-tab" data-hm-tab="results">✅ النتائج ({{ recent_results|length }})</button>
         <button type="button" class="hm-tab" data-hm-tab="squad">👥 اللاعبون ({{ players_total }})</button>
         <button type="button" class="hm-tab" data-hm-tab="standings">🏆 الترتيب ({{ standings|length }})</button>
+        <button type="button" class="hm-tab" data-hm-tab="transfers">🔄 الصفقات ({{ transfers_in|length|add:transfers_out|length }})</button>
         <button type="button" class="hm-tab" data-hm-tab="news">📰 الأخبار ({{ team_news|length }})</button>
       </div>
 
@@ -207,7 +208,35 @@
         {% endif %}
       </div>
 
-      <!-- 5. أخبار النادي -->
+      <!-- 5. الصفقات والانتقالات (الوافدون / الراحلون) -->
+      <div class="hm-tab-panel" data-hm-panel="transfers">
+        {% if transfers_in or transfers_out %}
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+            <div>
+              <h4 style="margin:0 0 10px;font-size:13.5px;font-weight:900;color:#10b981">الوافدون ({{ transfers_in|length }})</h4>
+              {% for tr in transfers_in %}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:var(--pt-surface-2);margin-bottom:6px;font-size:12px">
+                  <div><strong>{{ tr.player_name }}</strong><div class="pt-muted" style="font-size:11px">من {{ tr.from_team }} · {{ tr.date }}</div></div>
+                  <span class="tm-pill" style="color:#10b981">{{ tr.fee }}</span>
+                </div>
+              {% empty %}<div class="pt-muted" style="font-size:12px">لا توجد صفقات وافدة مسجلة.</div>{% endfor %}
+            </div>
+            <div>
+              <h4 style="margin:0 0 10px;font-size:13.5px;font-weight:900;color:#fb7185">الراحلون ({{ transfers_out|length }})</h4>
+              {% for tr in transfers_out %}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:var(--pt-surface-2);margin-bottom:6px;font-size:12px">
+                  <div><strong>{{ tr.player_name }}</strong><div class="pt-muted" style="font-size:11px">إلى {{ tr.to_team }} · {{ tr.date }}</div></div>
+                  <span class="tm-pill" style="color:#fb7185">{{ tr.fee }}</span>
+                </div>
+              {% empty %}<div class="pt-muted" style="font-size:12px">لا توجد انتقالات خارجة مسجلة.</div>{% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <div class="hm-empty"><div>لا توجد صفقات مسجلة لهذا النادي حتى الآن.</div></div>
+        {% endif %}
+      </div>
+
+      <!-- 6. أخبار النادي -->
       <div class="hm-tab-panel" data-hm-panel="news">
         {% if team_news %}
           <div class="hm-news-grid">
@@ -259,6 +288,19 @@
               </div>
             </div>
           {% endif %}
+          {% if club_tournaments %}
+            <div style="padding-top:10px;border-top:1px solid var(--pt-border)">
+              <div class="pt-muted" style="font-size:11.5px;font-weight:800;margin-bottom:8px">بطولات النادي</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                {% for ct in club_tournaments %}
+                  <span class="tm-pill" style="display:inline-flex;align-items:center;gap:5px">
+                    <img src="{{ ct.logo_url }}" alt="" width="15" height="15" style="object-fit:contain;background:#fff;border-radius:3px;padding:1px" onerror="this.style.display='none'">
+                    <span>{{ ct.name }}</span>
+                  </span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
         </div>
       </section>
     {% endif %}
@@ -282,4 +324,16 @@ document.addEventListener('DOMContentLoaded', () => {
   sync();
 });
 </script>
+{% if needs_enrich %}
+<script>
+(() => {
+  const k = 'hz_enr_t_{{ team.pk }}';
+  if (sessionStorage.getItem(k)) return;
+  sessionStorage.setItem(k, '1');
+  fetch("{% url 'portal:api_enrich' 'team' team.pk %}")
+    .then(r => r.json()).then(d => { if (d && d.updated) location.reload(); })
+    .catch(() => {});
+})();
+</script>
+{% endif %}
 {% endblock %}

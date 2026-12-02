@@ -1,0 +1,127 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}سجل الزوار والرحلات Enterprise | هزازي سبورت{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css">
+{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:overview' %}">مركز التحليلات</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">الزوار والرحلات</span>
+{% endblock %}
+
+{% block content %}
+<div class="an-shell">
+  {% include "analytics/_subnav.html" %}
+
+  <header class="an-hero an-anim" style="--hero-c:#6366f1;--an-i:0">
+    <div class="an-hero-left">
+      <div class="an-hero-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      </div>
+      <div>
+        <h1 class="an-hero-title">سجل الزوار والرحلات الحية</h1>
+        <p class="an-hero-sub">استعراض الجلسات البشرية، تصنيف المشجعين VIP، كشف البوتات وVPN، والخريطة التفاعلية مع بحث فوري</p>
+      </div>
+    </div>
+    <span class="an-badge an-badge-info an-num">إجمالي المطابق: {{ total_count }}</span>
+  </header>
+
+  <!-- 6 Visitor KPIs -->
+  <section class="an-kpi-grid">
+    <article class="an-kpi an-anim" style="--kpi-c:#10b981;--an-i:1"><div class="an-kpi-top"><span>متواجدون الآن</span><span class="an-live-dot"></span></div><div class="an-kpi-val an-num">{{ visitor_kpis.active_now }}</div><div class="an-kpi-sub">آخر 15 دقيقة</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#0ea5e9;--an-i:2"><div class="an-kpi-top"><span>جلسات اليوم</span></div><div class="an-kpi-val an-num">{{ visitor_kpis.today_sessions }}</div><div class="an-kpi-sub">زيارات بشرية اليوم</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f59e0b;--an-i:3"><div class="an-kpi-top"><span>نسبة المشجعين VIP</span></div><div class="an-kpi-val an-num">{{ visitor_kpis.vip_pct }}%</div><div class="an-kpi-sub">تفاعل مرتفع (65+)</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#6366f1;--an-i:4"><div class="an-kpi-top"><span>نسبة الجوال (Mobile)</span></div><div class="an-kpi-val an-num">{{ visitor_kpis.mobile_pct }}%</div><div class="an-kpi-sub">مستخدمو الهواتف</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f43f5e;--an-i:5"><div class="an-kpi-top"><span>نسبة البوتات / VPN</span></div><div class="an-kpi-val an-num">{{ visitor_kpis.bot_vpn_pct }}%</div><div class="an-kpi-sub">زواحف واستضافات</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#14b8a6;--an-i:6"><div class="an-kpi-top"><span>إجمالي الجلسات</span></div><div class="an-kpi-val an-num">{{ total_count }}</div><div class="an-kpi-sub">حسب الفلاتر النشطة</div></article>
+  </section>
+
+  <!-- World Map + Devices Chart -->
+  <section class="an-grid-2">
+    <div class="an-card an-anim" style="--an-i:3"><div class="an-card-head"><h2 class="an-card-title"><span>خريطة الزوار العالمية (اضغط للتصفية حسب الدولة)</span></h2></div><div id="visWorldMap" class="an-map-box"></div></div>
+    <div class="an-card an-anim" style="--an-i:4"><div class="an-card-head"><h2 class="an-card-title"><span>توزيع الأجهزة</span></h2></div><div class="an-chart-wrap"><canvas id="visDevChart"></canvas></div></div>
+  </section>
+
+  <!-- Filters + Instant Client-Side Search -->
+  <section class="an-card an-anim" style="--an-i:5">
+    <form method="get" class="an-table-toolbar">
+      <input type="search" id="visInstantSearch" name="q" value="{{ request.GET.q }}" class="an-input" placeholder="بحث فوري بـ IP أو المدينة أو الصفحة..." style="flex:1;min-width:200px">
+      <select name="period" class="an-input">
+        <option value="all" {% if request.GET.period == 'all' or not request.GET.period %}selected{% endif %}>كل الوقت</option>
+        <option value="today" {% if request.GET.period == 'today' %}selected{% endif %}>اليوم</option>
+        <option value="7d" {% if request.GET.period == '7d' %}selected{% endif %}>آخر 7 أيام</option>
+        <option value="30d" {% if request.GET.period == '30d' %}selected{% endif %}>آخر 30 يوم</option>
+      </select>
+      <select name="device" class="an-input">
+        <option value="">كل الأجهزة</option>
+        <option value="mobile" {% if request.GET.device == 'mobile' %}selected{% endif %}>جوال</option>
+        <option value="desktop" {% if request.GET.device == 'desktop' %}selected{% endif %}>كمبيوتر</option>
+        <option value="tablet" {% if request.GET.device == 'tablet' %}selected{% endif %}>تابلت</option>
+        <option value="bot" {% if request.GET.device == 'bot' %}selected{% endif %}>بوتات</option>
+      </select>
+      <select name="fan_tier" class="an-input">
+        <option value="">كل المستويات</option>
+        <option value="vip" {% if request.GET.fan_tier == 'vip' %}selected{% endif %}>VIP</option>
+        <option value="engaged" {% if request.GET.fan_tier == 'engaged' %}selected{% endif %}>متفاعل</option>
+        <option value="casual" {% if request.GET.fan_tier == 'casual' %}selected{% endif %}>عابر</option>
+        <option value="bounce" {% if request.GET.fan_tier == 'bounce' %}selected{% endif %}>ارتداد</option>
+      </select>
+      <label class="an-badge an-badge-muted"><input type="checkbox" name="hide_bots" value="1" {% if request.GET.hide_bots == '1' %}checked{% endif %}> إخفاء البوتات</label>
+      <label class="an-badge an-badge-muted"><input type="checkbox" name="hide_vpn" value="1" {% if request.GET.hide_vpn == '1' %}checked{% endif %}> إخفاء VPN</label>
+      <button type="submit" class="an-btn an-btn-primary">تصفية</button>
+      <a href="{% url 'analytics:visitors' %}" class="an-btn">إعادة ضبط</a>
+    </form>
+  </section>
+
+  <!-- Sessions Table -->
+  <section class="an-card an-anim" style="--an-i:6">
+    <div class="an-table-wrap">
+      <table class="an-table">
+        <thead>
+          <tr><th>الحالة</th><th>الدولة / المدينة</th><th>IP</th><th>الجهاز والمتصفح</th><th>صفحة الهبوط</th><th>الصفحات</th><th>المدة</th><th>التفاعل</th><th>آخر نشاط</th><th>الرحلة</th></tr>
+        </thead>
+        <tbody id="visTableBody">
+          {% for v in visitors %}
+            <tr>
+              <td>{% if v.is_active %}<span class="an-live-dot" title="متصل الآن"></span>{% else %}<span class="an-badge an-badge-muted">منتهية</span>{% endif %}</td>
+              <td>{{ v.flag_emoji }} <strong>{{ v.country_ar }}</strong> <small style="color:var(--an-muted)">{{ v.city|default:"" }}</small></td>
+              <td class="an-num">{{ v.ip_address }}</td>
+              <td>{{ v.get_device_type_display }} · <small>{{ v.browser|default:"—" }} / {{ v.os|default:"—" }}</small></td>
+              <td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr">{{ v.landing_page|default:"/" }}</td>
+              <td class="an-num"><strong>{{ v.page_views_count }}</strong></td>
+              <td class="an-num">{{ v.duration_formatted }}</td>
+              <td><span class="an-tier {{ v.fan_tier }}">{{ v.get_fan_tier_display }} ({{ v.fan_score }})</span></td>
+              <td class="an-num">{{ v.last_seen|date:"Y-m-d H:i" }}</td>
+              <td><a href="{% url 'analytics:journey' v.pk %}" class="an-btn">الرحلة ←</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="10" style="text-align:center;color:var(--an-muted)">لا توجد جلسات مطابقة للتصفية الحالية.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "components/pagination.html" %}
+  </section>
+</div>
+{{ visitor_charts|json_script:"vis-charts-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
+<script src="{% static 'js/pages/analytics_engine.js' %}?v=3.2"></script>
+<script>
+const HA = window.HazaziAnalytics;
+const vc = JSON.parse(document.getElementById("vis-charts-data").textContent);
+HA.wireTableSearch("visInstantSearch", "visTableBody");
+HA.renderWorldMap("visWorldMap", vc.countries || [], (cc) => { location.href = `?country=${cc}`; });
+new Chart(document.getElementById("visDevChart"), {
+  type: "doughnut",
+  data: { labels: (vc.devices || []).map(x => x.device), datasets: [{ data: (vc.devices || []).map(x => x.count), backgroundColor: ["#0ea5e9", "#6366f1", "#10b981", "#f43f5e", "#f59e0b"] }] },
+  options: HA.chartBaseOptions({ noScales: true, cutout: "60%" })
+});
+</script>
+{% endblock %}

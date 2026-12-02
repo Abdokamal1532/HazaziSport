@@ -35,16 +35,16 @@
     load() {
       try {
         const d = JSON.parse(localStorage.getItem(FAV_KEY) || "{}");
-        return { teams: d.teams || [], leagues: d.leagues || [], matches: d.matches || [] };
+        return { teams: d.teams || [], leagues: d.leagues || [], matches: d.matches || [], players: d.players || [] };
       } catch (_e) {
-        return { teams: [], leagues: [], matches: [] };
+        return { teams: [], leagues: [], matches: [], players: [] };
       }
     },
     save(data) {
       localStorage.setItem(FAV_KEY, JSON.stringify(data));
       this.syncBadge();
     },
-    toggle(kind, id) {
+    toggle(kind, id, skipServer = false) {
       const data = this.load();
       const arr = data[kind] || [];
       const key = String(id);
@@ -53,6 +53,13 @@
       else arr.push(key);
       data[kind] = arr;
       this.save(data);
+      if (!skipServer) {
+        fetch("/api/fan/favorite/toggle/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind, object_id: key, fan_uuid: localStorage.getItem("hazazi_fan_uuid") || "" }),
+        }).catch(() => {});
+      }
       return idx < 0;
     },
     has(kind, id) {
@@ -62,10 +69,71 @@
       const el = document.getElementById("pt-fav-count");
       if (!el) return;
       const d = this.load();
-      el.textContent = String(d.teams.length + d.leagues.length + d.matches.length);
+      el.textContent = String(d.teams.length + d.leagues.length + d.matches.length + (d.players || []).length);
     },
   };
   window.HazaziFavs.syncBadge();
+
+  /* 3b. Hybrid Fan Identity Auto-Healing & Background Favorite Sync */
+  (() => {
+    const syncKey = "hazazi_fan_synced_v1";
+    const storedUid = localStorage.getItem("hazazi_fan_uuid") || "";
+    const hasCookie = document.cookie.includes("hz_vid=");
+    if (!hasCookie || !sessionStorage.getItem(syncKey)) {
+      fetch("/api/fan/sync/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fan_uuid: storedUid, favorites: window.HazaziFavs.load() }),
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.ok && d.fan_uuid) {
+            localStorage.setItem("hazazi_fan_uuid", d.fan_uuid);
+            sessionStorage.setItem(syncKey, "1");
+            if (d.favorites) {
+              const cur = window.HazaziFavs.load();
+              const merged = {
+                teams: Array.from(new Set([...cur.teams, ...(d.favorites.teams || [])])),
+                leagues: Array.from(new Set([...cur.leagues, ...(d.favorites.leagues || [])])),
+                matches: Array.from(new Set([...cur.matches, ...(d.favorites.matches || [])])),
+                players: Array.from(new Set([...(cur.players || []), ...(d.favorites.players || [])])),
+              };
+              window.HazaziFavs.save(merged);
+              syncPlayerStars();
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  })();
+
+  /* 3c. Global Player Favorite Stars & Home Stars 3-Tab Switcher */
+  function syncPlayerStars() {
+    document.querySelectorAll("[data-fav-player]").forEach((btn) => {
+      const on = window.HazaziFavs.has("players", btn.dataset.favPlayer);
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+  }
+  syncPlayerStars();
+  document.addEventListener("click", (e) => {
+    const pBtn = e.target.closest("[data-fav-player]");
+    if (pBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.HazaziFavs.toggle("players", pBtn.dataset.favPlayer);
+      syncPlayerStars();
+      return;
+    }
+    const psTab = e.target.closest("[data-ps-tab]");
+    if (psTab) {
+      const sec = psTab.closest(".ps-section");
+      if (!sec) return;
+      const target = psTab.dataset.psTab;
+      sec.querySelectorAll("[data-ps-tab]").forEach((b) => b.classList.toggle("active", b === psTab));
+      sec.querySelectorAll("[data-ps-panel]").forEach((p) => p.classList.toggle("active", p.dataset.psPanel === target));
+    }
+  });
 
   /* 4. Automatic User-Timezone Formatter for [data-utc-time] */
   document.querySelectorAll("[data-utc-time]").forEach((el) => {

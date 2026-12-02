@@ -1,0 +1,87 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}صحة الموقع والأداء Enterprise (CrUX, PageSpeed & Clarity) | هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:overview' %}">مركز التحليلات</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">صحة الموقع</span>
+{% endblock %}
+
+{% block content %}
+<div class="an-shell" id="healthShell"
+     data-psi-url="{% url 'analytics:api_pagespeed' %}"
+     data-clarity-url="{% url 'analytics:api_clarity' %}">
+
+  {% include "analytics/_subnav.html" %}
+
+  <header class="an-hero an-anim" style="--hero-c:#10b981;--an-i:0">
+    <div class="an-hero-left">
+      <div class="an-hero-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div>
+        <h1 class="an-hero-title">صحة الموقع وتجربة المستخدم (PageSpeed, CrUX & Clarity)</h1>
+        <p class="an-hero-sub">فحص Core Web Vitals المخبري والميداني (CrUX)، سجل التحسن التاريخي للسرعة، ورسومات تجربة المستخدم من Microsoft Clarity</p>
+      </div>
+    </div>
+    <div class="an-controls">
+      <button type="button" id="btnClarityRefresh" class="an-btn">تحديث Clarity</button>
+      <button type="button" onclick="window.print()" class="an-btn">PDF</button>
+    </div>
+  </header>
+
+  <!-- PageSpeed Tester + Presets -->
+  <section class="an-card an-anim" style="--an-i:1">
+    <div class="an-card-head">
+      <h2 class="an-card-title"><span>فحص Core Web Vitals (Lab + CrUX Field)</span></h2>
+      <div class="an-controls">
+        <button type="button" class="an-btn psi-preset" data-url="https://hazazisport-ui-ux-nine.vercel.app/">الرئيسية</button>
+        <button type="button" class="an-btn psi-preset" data-url="https://hazazisport-ui-ux-nine.vercel.app/matches/">المباريات</button>
+        <button type="button" class="an-btn psi-preset" data-url="https://hazazisport-ui-ux-nine.vercel.app/news/">الأخبار</button>
+        <input type="url" id="psiUrl" class="an-input" value="https://hazazisport-ui-ux-nine.vercel.app/" style="min-width:250px;direction:ltr">
+        <button type="button" id="btnRunPsi" class="an-btn an-btn-primary">فحص الأداء</button>
+      </div>
+    </div>
+    <div id="psiContainer" class="an-unavailable">اختر صفحة واضغط «فحص الأداء» لتشغيل اختبار Google PageSpeed (المخبري + الميداني CrUX) وحفظه في السجل التاريخي.</div>
+  </section>
+
+  <!-- Historical PageSpeed Chart -->
+  <section class="an-card an-anim" style="--an-i:2" id="psiHistCard" hidden>
+    <div class="an-card-head"><h2 class="an-card-title"><span>السجل التاريخي لأداء PageSpeed (الجوال مقابل الكمبيوتر)</span></h2></div>
+    <div class="an-chart-wrap-sm"><canvas id="psiHistChart"></canvas></div>
+  </section>
+
+  <!-- Clarity 8 KPIs -->
+  <div id="clarityErrBox" hidden></div>
+  <section class="an-kpi-grid" id="clarityKpiGrid">
+    <article class="an-kpi an-anim" style="--kpi-c:#0ea5e9;--an-i:3"><div class="an-kpi-top"><span>جلسات Clarity (3 أيام)</span></div><div class="an-kpi-val an-num an-skel an-skel-num" id="cSess"></div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#6366f1;--an-i:4"><div class="an-kpi-top"><span>مستخدمون فريدون</span></div><div class="an-kpi-val an-num an-skel an-skel-num" id="cUsers"></div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#10b981;--an-i:5"><div class="an-kpi-top"><span>عمق التمرير (Scroll)</span></div><div class="an-kpi-val an-num an-skel an-skel-num" id="cScroll"></div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f43f5e;--an-i:6"><div class="an-kpi-top"><span>نقرات الغضب (Rage)</span></div><div class="an-kpi-val an-num an-skel an-skel-num" id="cRage"></div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f59e0b;--an-i:7"><div class="an-kpi-top"><span>نقرات ميتة (Dead)</span></div><div class="an-kpi-val an-num an-skel an-skel-num" id="cDead"></div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#ec4899;--an-i:8"><div class="an-kpi-top"><span>رجوع سريع (Quickbacks)</span></div><div class="an-kpi-val an-num an-skel an-skel-num" id="cQuick"></div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#8b5cf6;--an-i:9"><div class="an-kpi-top"><span>تمرير مفرط</span></div><div class="an-kpi-val an-num an-skel an-skel-num" id="cExc"></div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#dc2626;--an-i:10"><div class="an-kpi-top"><span>أخطاء JavaScript</span></div><div class="an-kpi-val an-num an-skel an-skel-num" id="cErr"></div></article>
+  </section>
+
+  <!-- Clarity Visual Charts (Devices, Browsers, OS) + Popular Pages -->
+  <section class="an-grid-3">
+    <div class="an-card an-anim" style="--an-i:11"><div class="an-card-head"><h2 class="an-card-title"><span>توزيع الأجهزة (Clarity)</span></h2></div><div class="an-chart-wrap-sm"><canvas id="cDevChart"></canvas></div></div>
+    <div class="an-card an-anim" style="--an-i:12"><div class="an-card-head"><h2 class="an-card-title"><span>المتصفحات (Clarity)</span></h2></div><div class="an-chart-wrap-sm"><canvas id="cBrChart"></canvas></div></div>
+    <div class="an-card an-anim" style="--an-i:13"><div class="an-card-head"><h2 class="an-card-title"><span>أنظمة التشغيل (Clarity)</span></h2></div><div class="an-chart-wrap-sm"><canvas id="cOsChart"></canvas></div></div>
+  </section>
+
+  <section class="an-card an-anim" style="--an-i:14">
+    <div class="an-card-head"><h2 class="an-card-title"><span>أكثر الصفحات تفاعلاً في Clarity</span></h2></div>
+    <div class="an-table-wrap"><table class="an-table"><thead><tr><th>رابط الصفحة</th><th>الزيارات</th></tr></thead><tbody id="cPagesBody"></tbody></table></div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/pages/analytics_engine.js' %}?v=3.2"></script>
+<script src="{% static 'js/pages/analytics_health.js' %}?v=3.2"></script>
+{% endblock %}

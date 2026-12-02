@@ -3,14 +3,14 @@
 from typing import Any
 
 from django.core.cache import cache
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from apps.editorial.models import Article
 from apps.leagues.models import Standing
-from apps.matches.models import Lineup, LineupChange, Match, MatchEvent
-from apps.portal.on_demand import maybe_enrich_match
+from apps.matches.models import Lineup, LineupChange, LineupPlayer, Match, MatchEvent
+from apps.portal.on_demand import match_needs_enrich
 
 
 def _normalize_stats(raw_stats: Any) -> list[dict[str, Any]]:
@@ -108,29 +108,47 @@ def _build_pitch_lines(starters: list, formation: str = "") -> list[list]:
 
 
 def get_match_detail_data(match_id: int) -> dict[str, Any]:
-    cache_key = f"portal:match_detail_v1:{match_id}"
+    cache_key = f"portal:match_detail_v2:{match_id}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
     match = get_object_or_404(
-        Match.objects.select_related("league", "season", "home_team", "away_team", "venue"),
+        Match.objects.select_related("league", "season", "home_team", "away_team", "venue").only(
+            "id", "sofascore_id", "status", "kickoff_at", "minute", "clock_display",
+            "home_score", "away_score", "has_lineups", "stats", "round", "referee", "is_hidden",
+            "league__id", "league__name", "league__name_ar", "league__slug", "league__logo_url",
+            "season__id", "season__label",
+            "home_team__id", "home_team__name", "home_team__name_ar", "home_team__logo_url", "home_team__colors",
+            "away_team__id", "away_team__name", "away_team__name_ar", "away_team__logo_url", "away_team__colors",
+            "venue__id", "venue__name", "venue__city", "venue__country", "venue__capacity",
+        ),
         pk=match_id,
         is_hidden=False,
     )
-    if maybe_enrich_match(match):
-        match.refresh_from_db()
 
     events = list(
         MatchEvent.objects.filter(match_id=match.pk)
         .select_related("player", "related_player", "team")
+        .only(
+            "id", "match_id", "minute", "extra_minute", "type", "detail", "team_id",
+            "player__id", "player__name", "player__name_ar",
+            "related_player__id", "related_player__name", "related_player__name_ar",
+            "team__id", "team__name", "team__name_ar",
+        )
         .order_by("minute", "extra_minute", "id")
     )
 
+    lp_qs = LineupPlayer.objects.select_related("player").only(
+        "id", "lineup_id", "role", "position", "shirt_number", "grid_row", "grid_col",
+        "rating", "subbed_out_minute", "subbed_in_minute",
+        "player__id", "player__name", "player__name_ar", "player__thumb",
+    )
     lineups = list(
         Lineup.objects.filter(match_id=match.pk)
         .select_related("team")
-        .prefetch_related("players__player")
+        .only("id", "match_id", "team_id", "formation", "coach_name", "team__id", "team__name", "team__name_ar")
+        .prefetch_related(Prefetch("players", queryset=lp_qs))
     )
     home_lineup = next((lu for lu in lineups if lu.team_id == match.home_team_id), None)
     away_lineup = next((lu for lu in lineups if lu.team_id == match.away_team_id), None)
@@ -191,6 +209,8 @@ def get_match_detail_data(match_id: int) -> dict[str, Any]:
         "standings": standings,
         "h2h": _build_h2h(match),
         "related_news": related_news,
+        "needs_enrich": match_needs_enrich(match),
     }
-    cache.set(cache_key, data, 20)
+    ttl = 300 if match.status == Match.StatusChoices.FINISHED else 20
+    cache.set(cache_key, data, ttl)
     return data

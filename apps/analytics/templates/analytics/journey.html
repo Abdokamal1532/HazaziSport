@@ -1,0 +1,100 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}رحلة الزائر {{ session.ip_address }} | هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:visitors' %}">الزوار والرحلات</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ session.ip_address }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="an-shell">
+  {% include "analytics/_subnav.html" %}
+
+  <header class="an-hero an-anim" style="--hero-c:#0ea5e9;--an-i:0">
+    <div class="an-hero-left">
+      <div class="an-hero-icon"><span style="font-size:24px">{{ flag }}</span></div>
+      <div>
+        <h1 class="an-hero-title">رحلة الزائر — {{ country_ar }} ({{ session.ip_address }})</h1>
+        <p class="an-hero-sub">{{ session.city|default:"—" }} · {{ session.get_device_type_display }} · {{ session.browser|default:"—" }} / {{ session.os|default:"—" }}</p>
+      </div>
+    </div>
+    <div class="an-controls">
+      <span class="an-tier {{ session.fan_tier }}">{{ session.get_fan_tier_display }} ({{ session.fan_score }}/100)</span>
+      <a href="{% url 'analytics:visitors' %}" class="an-btn">→ عودة للزوار</a>
+    </div>
+  </header>
+
+  <section class="an-kpi-grid">
+    <article class="an-kpi an-anim" style="--kpi-c:#0ea5e9;--an-i:1"><div class="an-kpi-top"><span>الصفحات المزارة</span></div><div class="an-kpi-val an-num">{{ session.page_views_count }}</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#10b981;--an-i:2"><div class="an-kpi-top"><span>إجمالي مدة الجلسة</span></div><div class="an-kpi-val an-num">{{ session.duration_formatted }}</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f59e0b;--an-i:3"><div class="an-kpi-top"><span>تقييم المشجع</span></div><div class="an-kpi-val an-num">{{ session.fan_score }}/100</div></article>
+    <article class="an-kpi an-anim" style="--kpi-c:#6366f1;--an-i:4"><div class="an-kpi-top"><span>المصدر</span></div><div class="an-kpi-val" style="font-size:17px">{{ session.referrer_domain|default:"زيارة مباشرة" }}</div></article>
+  </section>
+
+  <!-- Time-per-Page Bar Chart -->
+  <section class="an-card an-anim" style="--an-i:3">
+    <div class="an-card-head"><h2 class="an-card-title"><span>مخطط الوقت المستغرق على كل صفحة (بالثواني)</span></h2></div>
+    <div class="an-chart-wrap-sm"><canvas id="journeyTimeChart"></canvas></div>
+  </section>
+
+  <section class="an-grid-2">
+    <div class="an-card an-anim" style="--an-i:4">
+      <div class="an-card-head"><h2 class="an-card-title"><span>المسار الزمني المتحرك ({{ steps|length }} خطوة)</span></h2></div>
+      {% for s in steps %}
+        <div class="an-step an-anim" style="--an-i:{{ forloop.counter }}">
+          <span class="an-step-num">{{ s.step }}</span>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <strong>{{ s.visit.get_page_type_display }}</strong>
+              <div class="an-controls">
+                <span class="an-badge {% if s.visit.status_code >= 400 %}an-badge-err{% else %}an-badge-ok{% endif %} an-num">HTTP {{ s.visit.status_code }}</span>
+                <span class="an-badge an-badge-info an-num">{{ s.spent }}ث</span>
+                <span class="an-num" style="color:var(--an-muted);font-size:11.5px">{{ s.visit.timestamp|date:"H:i:s" }}</span>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--an-primary);direction:ltr;overflow:hidden;text-overflow:ellipsis;margin-top:3px">{{ s.visit.path }}</div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="an-unavailable">لا توجد خطوات مسجّلة.</div>
+      {% endfor %}
+    </div>
+
+    <div class="an-card an-anim" style="--an-i:5">
+      <div class="an-card-head"><h2 class="an-card-title"><span>بطاقة الهوية التقنية</span></h2></div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+        <div>المُحيل: <strong>{{ session.referrer_domain|default:"مباشر" }}</strong></div>
+        <div>UTM: <strong>{{ session.utm_source|default:"—" }} / {{ session.utm_medium|default:"—" }}</strong></div>
+        {% if session.ip_intel %}
+          <div>الشبكة (ISP): <strong>{{ session.ip_intel.org_name|default:"—" }}</strong></div>
+          <div>VPN / Hosting: <span class="an-badge {% if session.ip_intel.is_vpn_or_hosting %}an-badge-err{% else %}an-badge-ok{% endif %}">{% if session.ip_intel.is_vpn_or_hosting %}نعم{% else %}لا{% endif %}</span></div>
+        {% endif %}
+        {% if session.fan_reasons %}
+          <div><strong>إشارات التفاعل:</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+              {% for r in session.fan_reasons %}<span class="an-badge an-badge-info">{{ r }}</span>{% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{{ journey_chart|json_script:"journey-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/pages/analytics_engine.js' %}?v=3.2"></script>
+<script>
+const HA = window.HazaziAnalytics;
+const jc = JSON.parse(document.getElementById("journey-chart-data").textContent);
+new Chart(document.getElementById("journeyTimeChart"), {
+  type: "bar",
+  data: { labels: jc.labels || [], datasets: [{ label: "الوقت (ثانية)", data: jc.seconds || [], backgroundColor: "#0ea5e9", borderRadius: 7 }] },
+  options: HA.chartBaseOptions()
+});
+</script>
+{% endblock %}

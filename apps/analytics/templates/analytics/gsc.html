@@ -1,0 +1,143 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}Google Search Console Enterprise (SEO) | هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:overview' %}">مركز التحليلات</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Search Console</span>
+{% endblock %}
+
+{% block content %}
+<div class="an-shell" id="gscShell"
+     data-api-url="{% url 'analytics:api_gsc' %}"
+     data-csv-url="{% url 'analytics:export_csv' %}"
+     data-redirect-url="{% url 'analytics:redirects' %}">
+
+  {% include "analytics/_subnav.html" with show_period_controls=True default_period="90d" csv_kind="gsc" %}
+
+  <header class="an-hero an-anim" style="--hero-c:#6366f1;--an-i:0">
+    <div class="an-hero-left">
+      <div class="an-hero-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </div>
+      <div>
+        <h1 class="an-hero-title">تحليلات محرك البحث (Google Search Console)</h1>
+        <p class="an-hero-sub">النقرات، الظهور، توزيع الترتيب، أنواع البحث (ويب/صور/أخبار/Discover)، خرائط الموقع، الكلمات الصاعدة والهابطة، وكاشف 404</p>
+      </div>
+    </div>
+    <div class="an-controls">
+      <span class="an-badge an-badge-info an-num" id="gscDateBadge">آخر 90 يوم</span>
+      <span class="an-badge an-badge-muted" id="gscStatusBadge">جاري الاتصال...</span>
+    </div>
+  </header>
+
+  <div id="gscErrorBox" hidden></div>
+
+  <!-- 8 SEO KPI Cards -->
+  <section class="an-kpi-grid an-crossfade" id="gscKpiGrid">
+    <article class="an-kpi an-anim" style="--kpi-c:#0ea5e9;--an-i:1">
+      <div class="an-kpi-top"><span>إجمالي النقرات</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 9 5 12 1.8-5.2L21 14Z"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="sClicks"></div>
+      <div class="an-kpi-sub" id="sClicksG"></div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#6366f1;--an-i:2">
+      <div class="an-kpi-top"><span>مرات الظهور</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="sImpr"></div>
+      <div class="an-kpi-sub" id="sImprG"></div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#10b981;--an-i:3">
+      <div class="an-kpi-top"><span>نسبة النقر (CTR)</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="sCtr"></div>
+      <div class="an-kpi-sub">متوسط النقر إلى الظهور</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f59e0b;--an-i:4">
+      <div class="an-kpi-top"><span>متوسط الترتيب</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="sPos"></div>
+      <div class="an-kpi-sub">متوسط ظهور الكلمات</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#22c55e;--an-i:5">
+      <div class="an-kpi-top"><span>كلمات Top 3</span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="sTop3"></div>
+      <div class="an-kpi-sub">مراكز الصدارة الأولى</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#0284c7;--an-i:6">
+      <div class="an-kpi-top"><span>كلمات الصفحة الأولى</span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="sPage1"></div>
+      <div class="an-kpi-sub">المراكز #4 إلى #10</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f59e0b;--an-i:7">
+      <div class="an-kpi-top"><span>فرص سريعة (Quick Wins)</span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="sQuick"></div>
+      <div class="an-kpi-sub">المراكز #11 إلى #20</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#8b5cf6;--an-i:8">
+      <div class="an-kpi-top"><span>خرائط الموقع (Sitemaps)</span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="sSitemaps"></div>
+      <div class="an-kpi-sub">خرائط مفهرسة في Google</div>
+    </article>
+  </section>
+
+  <!-- Row 2: Daily Trend + Ranking Tiers + Search Types -->
+  <section class="an-grid-2">
+    <div class="an-card an-anim" style="--an-i:3">
+      <div class="an-card-head"><h2 class="an-card-title"><span>منحنى النقرات والظهور اليومي</span></h2></div>
+      <div class="an-chart-wrap"><canvas id="gscDailyChart"></canvas></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:4">
+      <div class="an-card-head"><h2 class="an-card-title"><span>توزيع المراكز وأنواع البحث</span></h2></div>
+      <div class="an-chart-wrap"><canvas id="gscTiersChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Row 3: Rising vs Falling Keywords + Sitemaps Health -->
+  <section class="an-grid-3">
+    <div class="an-card an-anim" style="--an-i:5">
+      <div class="an-card-head"><h2 class="an-card-title"><span>كلمات صاعدة (Rising)</span></h2><span class="an-badge an-badge-ok">▲ صعود</span></div>
+      <div id="gscRisingBox"></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:6">
+      <div class="an-card-head"><h2 class="an-card-title"><span>كلمات هابطة (Falling)</span></h2><span class="an-badge an-badge-err">▼ هبوط</span></div>
+      <div id="gscFallingBox"></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:7">
+      <div class="an-card-head"><h2 class="an-card-title"><span>حالة الفهرسة و Sitemaps</span></h2></div>
+      <div id="gscSitemapsBox"></div>
+    </div>
+  </section>
+
+  <!-- Row 4: Quick Wins + 404 Broken URLs -->
+  <section class="an-grid-equal">
+    <div class="an-card an-anim" style="--an-i:8">
+      <div class="an-card-head"><h2 class="an-card-title"><span>فرص سريعة للتصدر (Quick Wins #4–#20)</span></h2></div>
+      <div id="gscQuickBox"></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:9">
+      <div class="an-card-head"><h2 class="an-card-title"><span>أخطاء 404 المكتشفة (تحويل 301 بضغطة)</span></h2></div>
+      <div id="gsc404Box"></div>
+    </div>
+  </section>
+
+  <!-- Row 5: Searchable Top Keywords + Top Pages -->
+  <section class="an-grid-equal">
+    <div class="an-card an-anim" style="--an-i:10">
+      <div class="an-card-head">
+        <h2 class="an-card-title"><span>أعلى الكلمات المفتاحية</span></h2>
+        <input type="search" id="gscQSearch" class="an-input" placeholder="بحث في الكلمات...">
+      </div>
+      <div class="an-table-wrap"><table class="an-table"><thead><tr><th>الكلمة</th><th>النقرات</th><th>الظهور</th><th>CTR</th><th>الترتيب</th></tr></thead><tbody id="gscQBody"></tbody></table></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:11">
+      <div class="an-card-head"><h2 class="an-card-title"><span>أعلى الصفحات في بحث Google</span></h2></div>
+      <div class="an-table-wrap"><table class="an-table"><thead><tr><th>الصفحة</th><th>النقرات</th><th>الظهور</th><th>CTR</th><th>الترتيب</th></tr></thead><tbody id="gscPBody"></tbody></table></div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/pages/analytics_engine.js' %}?v=3.2"></script>
+<script src="{% static 'js/pages/analytics_gsc.js' %}?v=3.2"></script>
+{% endblock %}

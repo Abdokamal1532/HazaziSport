@@ -2,9 +2,16 @@
 
 from typing import Any
 
+from django.core.cache import cache
 from django.db import transaction
 
 from apps.matches.models import Match
+
+
+def _invalidate_match_cache(*match_ids: int) -> None:
+    keys = [f"portal:match_detail_v2:{mid}" for mid in match_ids if mid]
+    if keys:
+        cache.delete_many(keys)
 
 
 @transaction.atomic
@@ -32,6 +39,7 @@ def update_match_manual(match: Match, data: dict[str, Any], user: Any = None) ->
     if user and user.is_authenticated:
         match.updated_by = user
     match.save()
+    _invalidate_match_cache(match.pk)
     return match
 
 
@@ -43,6 +51,7 @@ def unlock_match_for_api(match: Match, user: Any = None) -> Match:
     if user and user.is_authenticated:
         match.updated_by = user
     match.save(update_fields=["manual_locked_fields", "is_manual", "updated_by", "updated_at"])
+    _invalidate_match_cache(match.pk)
     return match
 
 
@@ -51,11 +60,18 @@ def bulk_action(match_ids: list[int], action: str) -> int:
     qs = Match.objects.filter(pk__in=match_ids)
     if action == "delete":
         count, _ = qs.delete()
+        _invalidate_match_cache(*match_ids)
         return count
     if action == "hide":
-        return qs.update(is_hidden=True)
+        affected = qs.update(is_hidden=True)
+        _invalidate_match_cache(*match_ids)
+        return affected
     if action == "unhide":
-        return qs.update(is_hidden=False)
+        affected = qs.update(is_hidden=False)
+        _invalidate_match_cache(*match_ids)
+        return affected
     if action == "feature":
-        return qs.update(is_featured=True)
+        affected = qs.update(is_featured=True)
+        _invalidate_match_cache(*match_ids)
+        return affected
     return 0

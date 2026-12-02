@@ -6,3 +6,5 @@ curl_cffi>=0.7
 Pillow>=10.4
 whitenoise>=6.7
 psycopg[binary]>=3.2
+google-auth>=2.29
+requests>=2.31

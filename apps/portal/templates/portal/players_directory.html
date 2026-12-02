@@ -1,0 +1,64 @@
+{% extends "portal/base_portal.html" %}
+{% load static portal_ads %}
+
+{% block title %}دليل اللاعبين ونجوم كرة القدم — هزازي سبورت{% endblock %}
+{% block meta_description %}تصفح دليل نجوم ولاعبي كرة القدم العالمية والعربية مرتبين حسب الشعبية والقيمة السوقية والمركز مع إحصائياتهم الكاملة على هزازي سبورت.{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/portal/players_stars.css' %}?v=1.0">
+{% endblock %}
+
+{% block portal_content %}
+<section class="ps-section">
+  <div class="ps-head">
+    <div class="ps-title-wrap">
+      <h1 class="ps-title" style="font-size:clamp(18px,2.3vw,24px)">
+        <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>دليل نجوم ولاعبي كرة القدم</span>
+      </h1>
+      <span class="ps-pill ps-pill-val">{{ page_obj.paginator.count }} لاعب</span>
+    </div>
+  </div>
+
+  <form method="get" class="ps-dir-bar">
+    <input type="search" name="q" value="{{ q }}" class="ps-search-input" placeholder="ابحث باسم اللاعب أو النادي (مثال: صلاح، مبابي، الأهلي)...">
+    <select name="sort" class="ps-tab" style="padding:9px 14px" onchange="this.form.submit()">
+      <option value="popular" {% if sort == 'popular' %}selected{% endif %}>الأكثر شعبية</option>
+      <option value="value" {% if sort == 'value' %}selected{% endif %}>الأغلى قيمة سوقية</option>
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>ترتيب أبجدي</option>
+    </select>
+    <select name="pos" class="ps-tab" style="padding:9px 14px" onchange="this.form.submit()">
+      <option value="">كل المراكز</option>
+      <option value="FW" {% if pos == 'FW' %}selected{% endif %}>مهاجم</option>
+      <option value="MF" {% if pos == 'MF' %}selected{% endif %}>خط وسط</option>
+      <option value="DF" {% if pos == 'DF' %}selected{% endif %}>مدافع</option>
+      <option value="GK" {% if pos == 'GK' %}selected{% endif %}>حارس مرمى</option>
+    </select>
+    <label class="ps-tab {% if arab %}active{% endif %}" style="display:inline-flex;align-items:center;gap:6px">
+      <input type="checkbox" name="arab" value="1" {% if arab %}checked{% endif %} onchange="this.form.submit()" style="display:none">
+      <span>نجوم العرب فقط</span>
+    </label>
+    <button type="submit" class="ps-tab active" style="padding:9px 18px">بحث</button>
+  </form>
+
+  <div class="ps-grid">
+    {% for p in players %}
+      {% include "portal/_player_star_card.html" %}
+    {% empty %}
+      <div class="hm-empty" style="grid-column:1/-1">لا يوجد لاعبون مطابقون لبحثك حالياً.</div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <div class="ps-pager">
+      {% if page_obj.has_previous %}
+        <a class="ps-tab" href="?page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}&sort={{ sort }}&pos={{ pos }}{% if arab %}&arab=1{% endif %}">→ السابق</a>
+      {% endif %}
+      <span class="ps-pill">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="ps-tab" href="?page={{ page_obj.next_page_number }}&q={{ q|urlencode }}&sort={{ sort }}&pos={{ pos }}{% if arab %}&arab=1{% endif %}">التالي ←</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

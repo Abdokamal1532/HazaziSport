@@ -195,6 +195,14 @@ def _pulse_livescore_and_sofascore() -> tuple[int, int]:
 
     if updated or events_added:
         cache.delete("dashboard_sidebar_stats_v1")
+    from apps.portal.live_trace import trace_box
+
+    trace_box(
+        "LIVE PULSE (60s)",
+        f"LiveScore ({len(ls_events)} feed) + SofaScore ({len(unmatched_live)} fallback)",
+        [f"Window={len(window_matches)} | Updated={updated} | New events={events_added}"],
+        color="magenta",
+    )
     return updated, events_added
 
 
@@ -235,11 +243,8 @@ def trigger_live_pulse_async() -> None:
 
     def _bg() -> None:
         close_old_connections()
-        try:
+        with suppress(OperationalError):
             run_live_matches_pulse(force=False)
-        except OperationalError:
-            pass
-        finally:
-            close_old_connections()
+        close_old_connections()
 
     threading.Thread(target=_bg, name="live-match-pulse", daemon=True).start()

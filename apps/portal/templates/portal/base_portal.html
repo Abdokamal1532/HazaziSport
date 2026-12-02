@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/portal/portal.css' %}">
+  <link rel="stylesheet" href="{% static 'css/portal/portal.css' %}?v=2.0">
   {% block extra_css %}{% endblock %}
   {% block seo_head %}{% endblock %}
   <script>
@@ -48,16 +48,22 @@
       </a>
 
       <nav class="pt-nav" aria-label="التنقل الرئيسي">
-        <a href="{% url 'portal:home' %}" class="pt-nav-link {% if portal_page_short == 'home' %}active{% endif %}">🏠 الرئيسية</a>
+        <a href="{% url 'portal:home' %}" class="pt-nav-link {% if portal_page_short == 'home' %}active{% endif %}">
+          <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>الرئيسية</span>
+        </a>
         <a href="{% url 'portal:matches' %}" class="pt-nav-link {% if portal_page_short == 'matches' %}active{% endif %}">
-          ⚽ المباريات
+          <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg>
+          <span>المباريات</span>
           {% if portal_live_count %}<span class="pt-live-badge"><span class="pt-live-dot"></span>{{ portal_live_count }}</span>{% endif %}
         </a>
 
         <!-- قائمة البطولات الـ 7 المنسدلة -->
         <div class="pt-dropdown" id="pt-comp-dropdown">
           <button type="button" class="pt-nav-link pt-dropdown-btn" id="pt-comp-btn" aria-expanded="false">
-            🏆 البطولات <span class="pt-caret">▾</span>
+            <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span>البطولات</span>
+            <svg class="pt-svg pt-caret-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="pt-dropdown-menu" id="pt-comp-menu">
             <div class="pt-dropdown-head">
@@ -77,15 +83,33 @@
           </div>
         </div>
 
-        <a href="{% url 'portal:news_list' %}" class="pt-nav-link {% if portal_page_short == 'news_list' or portal_page_short == 'article_detail' %}active{% endif %}">📰 الأخبار</a>
-        <a href="{% url 'portal:favorites' %}" class="pt-nav-link {% if portal_page_short == 'favorites' %}active{% endif %}">★ المفضلة <span class="pt-fav-count" id="pt-fav-count">0</span></a>
+        <a href="{% url 'portal:news_list' %}" class="pt-nav-link {% if portal_page_short == 'news_list' or portal_page_short == 'article_detail' %}active{% endif %}">
+          <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+          <span>الأخبار</span>
+        </a>
+        <a href="{% url 'portal:favorites' %}" class="pt-nav-link {% if portal_page_short == 'favorites' %}active{% endif %}">
+          <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>المفضلة</span>
+          <span class="pt-fav-count" id="pt-fav-count">0</span>
+        </a>
       </nav>
 
       <div class="pt-header-actions">
-        <a href="{% url 'portal:search' %}" class="pt-icon-btn" title="البحث الشامل" aria-label="البحث الشامل">🔍</a>
-        <button type="button" class="pt-icon-btn" id="pt-theme-toggle" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل المظهر">🌓</button>
+        <a href="{% url 'portal:fan_profile' %}" class="pt-icon-btn pt-profile-btn {% if portal_page_short == 'fan_profile' %}active{% endif %}" title="بروفايلي الرياضي" aria-label="بروفايلي الرياضي">
+          <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
+        <a href="{% url 'portal:search' %}" class="pt-icon-btn {% if portal_page_short == 'search' %}active{% endif %}" title="البحث الشامل" aria-label="البحث الشامل">
+          <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </a>
+        <button type="button" class="pt-icon-btn" id="pt-theme-toggle" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل المظهر">
+          <svg class="pt-svg pt-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="pt-svg pt-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
         {% if request.user.is_staff %}
-          <a href="{% url 'core:dashboard' %}" class="pt-admin-pill">⚙️ لوحة التحكم</a>
+          <a href="{% url 'core:dashboard' %}" class="pt-admin-pill">
+            <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>لوحة التحكم</span>
+          </a>
         {% endif %}
       </div>
     </div>
@@ -121,11 +145,12 @@
 
   <!-- شريط التنقل السفلي للموبايل -->
   <nav class="pt-mobile-bar" aria-label="تنقل الموبايل">
-    <a href="{% url 'portal:home' %}" class="pt-mob-item {% if portal_page_short == 'home' %}active{% endif %}"><span>🏠</span><small>الرئيسية</small></a>
-    <a href="{% url 'portal:matches' %}" class="pt-mob-item {% if portal_page_short == 'matches' %}active{% endif %}"><span>⚽</span><small>المباريات</small></a>
-    <a href="{% url 'portal:competitions' %}" class="pt-mob-item {% if portal_page_short == 'competitions' or portal_page_short == 'competitions_category' %}active{% endif %}"><span>🏆</span><small>البطولات</small></a>
-    <a href="{% url 'portal:news_list' %}" class="pt-mob-item {% if portal_page_short == 'news_list' or portal_page_short == 'article_detail' %}active{% endif %}"><span>📰</span><small>الأخبار</small></a>
-    <a href="{% url 'portal:favorites' %}" class="pt-mob-item {% if portal_page_short == 'favorites' %}active{% endif %}"><span>★</span><small>المفضلة</small></a>
+    <a href="{% url 'portal:home' %}" class="pt-mob-item {% if portal_page_short == 'home' %}active{% endif %}"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><small>الرئيسية</small></a>
+    <a href="{% url 'portal:matches' %}" class="pt-mob-item {% if portal_page_short == 'matches' %}active{% endif %}"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16 10 14.5 15 9.5 15 8 10 12 7"/></svg><small>المباريات</small></a>
+    <a href="{% url 'portal:competitions' %}" class="pt-mob-item {% if portal_page_short == 'competitions' or portal_page_short == 'competitions_category' %}active{% endif %}"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><small>البطولات</small></a>
+    <a href="{% url 'portal:news_list' %}" class="pt-mob-item {% if portal_page_short == 'news_list' or portal_page_short == 'article_detail' %}active{% endif %}"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg><small>الأخبار</small></a>
+    <a href="{% url 'portal:favorites' %}" class="pt-mob-item {% if portal_page_short == 'favorites' %}active{% endif %}"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><small>المفضلة</small></a>
+    <a href="{% url 'portal:fan_profile' %}" class="pt-mob-item {% if portal_page_short == 'fan_profile' %}active{% endif %}"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><small>بروفايلي</small></a>
   </nav>
 
   <!-- مواضع إعلانات الموبايل والنافذة المنبثقة (Social Bar / Sticky) -->
@@ -139,7 +164,23 @@
   </div>
   {% endif %}
 
-  <script defer src="{% static 'js/portal/portal.js' %}"></script>
+  <script defer src="{% static 'js/portal/portal.js' %}?v=2.1"></script>
+  <script>
+  (() => {
+    const start = Date.now();
+    let sent = false;
+    const flush = () => {
+      if (sent) return;
+      const sec = Math.round((Date.now() - start) / 1000);
+      if (sec < 2) return;
+      sent = true;
+      const payload = JSON.stringify({ path: location.pathname, duration_seconds: sec });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/analytics/track-time/', payload);
+    };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+    window.addEventListener('pagehide', flush);
+  })();
+  </script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

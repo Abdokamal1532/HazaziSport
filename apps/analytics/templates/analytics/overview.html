@@ -1,0 +1,514 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}مركز التحليلات المتقدم Pro | هزازي سبورت{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css">
+{% endblock %}
+{% block breadcrumbs %}<span class="breadcrumb-sep">/</span><span class="breadcrumb-current">مركز التحليلات Pro</span>{% endblock %}
+
+{% block content %}
+{% include "analytics/_subnav.html" with show_period_controls=True show_live_ticker=True default_period="7d" csv_kind="overview" %}
+
+<!-- 1. Unified 5-Platform Live Pulse (Shimmer Skeletons until live API responds — ZERO flash of zeros) -->
+<section class="an-pulse-grid" aria-label="نبض المنصات الخمس الموحّد">
+  <a href="{% url 'analytics:ga4' %}" class="an-pulse-card">
+    <div class="an-pulse-head"><span>📈 Google Analytics 4</span><span class="an-status-dot wait" id="pGa4Badge">جاري الفحص</span></div>
+    <div class="an-kpi-val num an-skel an-skel-num" id="pGa4Val"></div>
+    <div class="an-kpi-sub" id="pGa4Sub"><span class="an-skel an-skel-sm"></span></div>
+  </a>
+  <a href="{% url 'analytics:gsc' %}" class="an-pulse-card">
+    <div class="an-pulse-head"><span>🔍 Search Console (SEO)</span><span class="an-status-dot wait" id="pGscBadge">جاري الفحص</span></div>
+    <div class="an-kpi-val num an-skel an-skel-num" id="pGscVal"></div>
+    <div class="an-kpi-sub" id="pGscSub"><span class="an-skel an-skel-sm"></span></div>
+  </a>
+  <a href="{% url 'analytics:meta' %}" class="an-pulse-card">
+    <div class="an-pulse-head"><span>📘 Meta / Facebook</span><span class="an-status-dot wait" id="pMetaBadge">جاري الفحص</span></div>
+    <div class="an-kpi-val num an-skel an-skel-num" id="pMetaVal"></div>
+    <div class="an-kpi-sub" id="pMetaSub"><span class="an-skel an-skel-sm"></span></div>
+  </a>
+  <a href="{% url 'analytics:health' %}" class="an-pulse-card">
+    <div class="an-pulse-head"><span>🔥 Microsoft Clarity UX</span><span class="an-status-dot wait" id="pClrBadge">جاري الفحص</span></div>
+    <div class="an-kpi-val num an-skel an-skel-num" id="pClrVal"></div>
+    <div class="an-kpi-sub" id="pClrSub"><span class="an-skel an-skel-sm"></span></div>
+  </a>
+</section>
+
+<!-- 2. 8 Hero First-Party KPIs (SSR Preloaded — Instant 0ms Render + Animated CountUp) -->
+<section class="an-kpi-grid">
+  <div class="an-kpi" style="--kpi-c:#22c55e">
+    <div class="an-kpi-top"><span>متواجدون الآن (15د)</span><span class="an-live-dot"></span></div>
+    <div class="an-kpi-val num" id="kpiActiveNow">{{ initial_overview.kpis.active_now }}</div>
+    <div class="an-kpi-sub">GA4 حي الآن: <strong id="kpiGa4Rt">—</strong></div>
+  </div>
+  <div class="an-kpi" style="--kpi-c:#0ea5e9">
+    <div class="an-kpi-top"><span>الزيارات البشرية</span><span>👤</span></div>
+    <div class="an-kpi-val num" id="kpiVisits">{{ initial_overview.kpis.visits }}</div>
+    <div class="an-kpi-sub" id="kpiVisitsGrowth"></div>
+  </div>
+  <div class="an-kpi" style="--kpi-c:#6366f1">
+    <div class="an-kpi-top"><span>الزوار الفريدون (IP)</span><span>🌐</span></div>
+    <div class="an-kpi-val num" id="kpiUnique">{{ initial_overview.kpis.unique_visitors }}</div>
+    <div class="an-kpi-sub" id="kpiUniqueGrowth"></div>
+  </div>
+  <div class="an-kpi" style="--kpi-c:#14b8a6">
+    <div class="an-kpi-top"><span>مشاهدات الصفحات</span><span>📄</span></div>
+    <div class="an-kpi-val num" id="kpiPageviews">{{ initial_overview.kpis.pageviews }}</div>
+    <div class="an-kpi-sub" id="kpiPageviewsGrowth"></div>
+  </div>
+  <div class="an-kpi" style="--kpi-c:#8b5cf6">
+    <div class="an-kpi-top"><span>صفحات / جلسة</span><span>📚</span></div>
+    <div class="an-kpi-val num" id="kpiPps">{{ initial_overview.kpis.pages_per_session }}</div>
+    <div class="an-kpi-sub">عمق تصفح المشجع</div>
+  </div>
+  <div class="an-kpi" style="--kpi-c:#f59e0b">
+    <div class="an-kpi-top"><span>متوسط وقت البقاء</span><span>⏱️</span></div>
+    <div class="an-kpi-val num" id="kpiAvgStay">{{ initial_overview.kpis.avg_stay }}</div>
+    <div class="an-kpi-sub">قياس Beacon دقيق</div>
+  </div>
+  <div class="an-kpi" style="--kpi-c:#f43f5e">
+    <div class="an-kpi-top"><span>معدل الارتداد</span><span>↩️</span></div>
+    <div class="an-kpi-val num" id="kpiBounce">{{ initial_overview.kpis.bounce_rate }}%</div>
+    <div class="an-kpi-sub">بوتات مستبعدة: <strong id="kpiBots">{{ initial_overview.kpis.bots_filtered }}</strong></div>
+  </div>
+  <div class="an-kpi" style="--kpi-c:#ec4899">
+    <div class="an-kpi-top"><span>جدد مقابل عائدون</span><span>🔄</span></div>
+    <div class="an-kpi-val num" id="kpiNewRet">{{ initial_overview.kpis.new_visitors }} / {{ initial_overview.kpis.returning_visitors }}</div>
+    <div class="an-kpi-sub">زائر جديد / عائد</div>
+  </div>
+</section>
+
+<!-- 3. Primary Dual-Axis Traffic Chart (Current vs Previous Period) + Channels Donut -->
+<section class="an-grid-2">
+  <div class="an-card">
+    <div class="an-card-head">
+      <h3 class="an-card-title">📈 منحنى الزيارات والمشاهدات (مقارنة بالفترة السابقة)</h3>
+      <span class="badge badge-teal num" id="dateRangeBadge">{{ initial_overview.start_date }} ← {{ initial_overview.end_date }}</span>
+    </div>
+    <div style="height:290px"><canvas id="trafficChart"></canvas></div>
+  </div>
+  <div class="an-card">
+    <div class="an-card-head"><h3 class="an-card-title">🧭 توزيع قنوات الاستحواذ</h3></div>
+    <div style="height:290px"><canvas id="channelsChart"></canvas></div>
+  </div>
+</section>
+
+<!-- 4. Interactive Choropleth World Map + Top Countries (Drill-Down) -->
+<section class="an-grid-2">
+  <div class="an-card">
+    <div class="an-card-head">
+      <h3 class="an-card-title">🗺️ خريطة الزوار العالمية التفاعلية (اضغط على أي دولة للتفاصيل)</h3>
+      <span class="badge badge-finished" id="mapCountriesCount">—</span>
+    </div>
+    <div id="worldMapBox" class="an-map-box"></div>
+  </div>
+  <div class="an-card">
+    <div class="an-card-head"><h3 class="an-card-title">🌍 أعلى الدول العربية والعالمية</h3></div>
+    <div id="countriesList" style="display:flex;flex-direction:column;gap:9px;max-height:300px;overflow-y:auto"></div>
+  </div>
+</section>
+
+<!-- 5. 24-Hour Peak Traffic + Tech Breakdown (Devices/Browsers/OS) + Fan Tiers -->
+<section class="an-grid-3">
+  <div class="an-card">
+    <div class="an-card-head"><h3 class="an-card-title">🕐 ذروة التصفح خلال 24 ساعة</h3></div>
+    <div style="height:220px"><canvas id="hourlyChart"></canvas></div>
+  </div>
+  <div class="an-card">
+    <div class="an-card-head">
+      <h3 class="an-card-title">💻 الأجهزة والمتصفحات</h3>
+      <div class="an-period-group" id="techSwitch">
+        <button type="button" class="an-pbtn active" data-tech="devices">الأجهزة</button>
+        <button type="button" class="an-pbtn" data-tech="browsers">المتصفحات</button>
+        <button type="button" class="an-pbtn" data-tech="os_list">الأنظمة</button>
+      </div>
+    </div>
+    <div style="height:220px"><canvas id="techChart"></canvas></div>
+  </div>
+  <div class="an-card">
+    <div class="an-card-head"><h3 class="an-card-title">⭐ تصنيف تفاعل المشجعين (Fan Tiers)</h3></div>
+    <div style="height:220px"><canvas id="fanChart"></canvas></div>
+  </div>
+</section>
+
+<!-- 6. Top 15 Pages (Searchable) + 404 Broken URLs -->
+<section class="an-grid-2">
+  <div class="an-card">
+    <div class="an-card-head">
+      <h3 class="an-card-title">📄 أعلى 15 صفحة زيارةً</h3>
+      <input type="search" id="topPagesSearch" class="an-tbl-search" placeholder="🔍 ابحث في الصفحات...">
+    </div>
+    <div class="table-wrap" style="max-height:310px;overflow-y:auto">
+      <table class="data-table">
+        <thead><tr><th>المسار</th><th>النوع</th><th>المشاهدات</th><th>متوسط البقاء</th></tr></thead>
+        <tbody id="topPagesBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="an-card">
+    <div class="an-card-head">
+      <h3 class="an-card-title">🚨 كاشف أخطاء 404 / 500</h3>
+      <a href="{% url 'analytics:redirects' %}" class="btn btn-secondary btn-sm">إدارة 301</a>
+    </div>
+    <div id="errorsList" style="display:flex;flex-direction:column;gap:8px;max-height:310px;overflow-y:auto"></div>
+  </div>
+</section>
+
+<!-- 7. Gemini AI Executive Analyst -->
+<section class="an-ai-card">
+  <div class="an-card-head" style="margin-bottom:8px">
+    <h2 class="an-card-title">🤖 المحلل التنفيذي الذكي (Gemini AI)</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="aiLang" class="input" style="width:auto;min-height:34px;padding:4px 10px;font-size:12px">
+        <option value="ar">العربية</option><option value="en">English</option>
+      </select>
+      <button type="button" id="btnGenAI" class="btn btn-primary btn-sm">✨ توليد تقرير ذكي</button>
+      <button type="button" id="btnSendTg" class="btn btn-secondary btn-sm" style="display:none">✈️ إرسال إلى Telegram</button>
+    </div>
+  </div>
+  <div id="aiContainer" style="font-size:13.5px;color:var(--muted)">
+    اضغط «توليد تقرير ذكي» ليحلّل Gemini بياناتك الرياضية ويقترح خطة نمو فورية قابلة للإرسال لـ Telegram.
+  </div>
+</section>
+
+<!-- 8. Searchable Recent Sessions Table + Slide-Over Journey Drawer -->
+<section class="an-card">
+  <div class="an-card-head">
+    <h3 class="an-card-title">⚡ أحدث الجلسات الحية (اضغط على أي زائر لفتح رحلته الكاملة)</h3>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="search" id="sessionsSearch" class="an-tbl-search" placeholder="🔍 ابحث بـ IP أو دولة...">
+      <a href="{% url 'analytics:visitors' %}" class="btn btn-secondary btn-sm">كل الزوار ←</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>الحالة</th><th>الدولة / المدينة</th><th>IP</th><th>الجهاز</th><th>المصدر</th><th>صفحة الهبوط</th><th>الصفحات</th><th>المدة</th><th>التفاعل</th></tr>
+      </thead>
+      <tbody id="recentSessionsBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="an-drawer-backdrop" id="visitorDrawer">
+  <div class="an-drawer">
+    <div class="an-card-head">
+      <h3 class="an-card-title" id="drawerTitle">رحلة الزائر</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('visitorDrawer').classList.remove('open')">✕ إغلاق</button>
+    </div>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+
+{{ initial_overview|json_script:"initial-overview-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js"></script>
+<script src="{% static 'js/pages/analytics_engine.js' %}?v=3.2"></script>
+<script>
+const HA = window.HazaziAnalytics;
+let currentPeriod = '7d', customStart = '', customEnd = '', lastData = null, activeTech = 'devices', lastAiReport = null;
+let charts = { traffic: null, channels: null, hourly: null, tech: null, fan: null };
+let liveEnabled = true, liveCountdown = 30;
+
+function destroyChart(key) { if (charts[key]) { charts[key].destroy(); charts[key] = null; } }
+
+function renderTechChart() {
+  if (!lastData) return;
+  destroyChart('tech');
+  const rows = lastData[activeTech] || [];
+  const labels = rows.map(x => x.device || x.name);
+  const vals = rows.map(x => x.count);
+  charts.tech = new Chart(document.getElementById('techChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'الجلسات', data: vals, backgroundColor: ['#0ea5e9', '#6366f1', '#22c55e', '#f59e0b', '#ec4899', '#14b8a6'], borderRadius: 6 }] },
+    options: HA.chartBaseOptions({ indexAxis: 'y' })
+  });
+}
+
+function renderOverview(d) {
+  lastData = d;
+  document.getElementById('dateRangeBadge').textContent = `${d.start_date} ← ${d.end_date}`;
+  const qs = customStart && customEnd ? `start_date=${customStart}&end_date=${customEnd}` : `period=${currentPeriod}`;
+  document.getElementById('anCsvBtn').href = `{% url 'analytics:export_csv' %}?kind=overview&${qs}`;
+
+  const k = d.kpis;
+  HA.countUp(document.getElementById('kpiActiveNow'), k.active_now);
+  HA.countUp(document.getElementById('kpiVisits'), k.visits);
+  document.getElementById('kpiVisitsGrowth').innerHTML = HA.growthHtml(k.visits_growth);
+  HA.countUp(document.getElementById('kpiUnique'), k.unique_visitors);
+  document.getElementById('kpiUniqueGrowth').innerHTML = HA.growthHtml(k.unique_growth);
+  HA.countUp(document.getElementById('kpiPageviews'), k.pageviews);
+  document.getElementById('kpiPageviewsGrowth').innerHTML = HA.growthHtml(k.pageviews_growth);
+  HA.countUp(document.getElementById('kpiPps'), k.pages_per_session, { decimals: 2 });
+  HA.setTextReady(document.getElementById('kpiAvgStay'), k.avg_stay);
+  HA.countUp(document.getElementById('kpiBounce'), k.bounce_rate, { decimals: 1, suffix: '%' });
+  document.getElementById('kpiBots').textContent = k.bots_filtered;
+  HA.setTextReady(document.getElementById('kpiNewRet'), `${k.new_visitors} / ${k.returning_visitors}`);
+
+  // 1) Dual-Axis Line Chart (Current vs Previous)
+  destroyChart('traffic');
+  charts.traffic = new Chart(document.getElementById('trafficChart'), {
+    type: 'line',
+    data: {
+      labels: d.daily.map(x => x.date),
+      datasets: [
+        { label: 'الجلسات (الحالي)', data: d.daily.map(x => x.sessions), borderColor: '#0ea5e9', backgroundColor: 'rgba(14,165,233,0.14)', fill: true, tension: 0.35 },
+        { label: 'مشاهدات الصفحات', data: d.daily.map(x => x.pageviews), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.07)', fill: true, tension: 0.35 },
+        { label: 'الجلسات (الفترة السابقة)', data: d.daily.map(x => x.prev_sessions), borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.35, fill: false }
+      ]
+    },
+    options: HA.chartBaseOptions()
+  });
+
+  // 2) Channels Donut
+  destroyChart('channels');
+  charts.channels = new Chart(document.getElementById('channelsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: d.channels.map(x => x.channel),
+      datasets: [{ data: d.channels.map(x => x.count), backgroundColor: ['#0ea5e9', '#22c55e', '#6366f1', '#f59e0b', '#ec4899'] }]
+    },
+    options: HA.chartBaseOptions({ noScales: true, cutout: '62%' })
+  });
+
+  // 3) 24-Hour Peak Bar Chart
+  destroyChart('hourly');
+  charts.hourly = new Chart(document.getElementById('hourlyChart'), {
+    type: 'bar',
+    data: {
+      labels: (d.hourly || []).map(x => x.hour),
+      datasets: [{ label: 'المشاهدات', data: (d.hourly || []).map(x => x.views), backgroundColor: '#14b8a6', borderRadius: 5 }]
+    },
+    options: HA.chartBaseOptions()
+  });
+
+  // 4) Tech Chart & 5) Fan Tiers Chart
+  renderTechChart();
+  destroyChart('fan');
+  const ft = d.fan_tiers || {};
+  charts.fan = new Chart(document.getElementById('fanChart'), {
+    type: 'polarArea',
+    data: {
+      labels: ['⭐ VIP', '🔥 متفاعل', '👀 عابر', '↩️ ارتداد'],
+      datasets: [{ data: [ft.vip || 0, ft.engaged || 0, ft.casual || 0, ft.bounce || 0], backgroundColor: ['rgba(245,158,11,0.75)', 'rgba(34,197,94,0.75)', 'rgba(14,165,233,0.75)', 'rgba(148,163,184,0.65)'] }]
+    },
+    options: HA.chartBaseOptions({ noScales: true })
+  });
+
+  // 6) Interactive World Map + Countries Drill-Down
+  document.getElementById('mapCountriesCount').textContent = `${d.countries.length} دولة`;
+  HA.renderWorldMap('worldMapBox', d.countries, (cc) => { location.href = `{% url 'analytics:visitors' %}?country=${cc}`; });
+  const maxC = Math.max(1, ...d.countries.map(x => x.count));
+  document.getElementById('countriesList').innerHTML = d.countries.length ? d.countries.slice(0, 14).map(c => `
+    <a href="{% url 'analytics:visitors' %}?country=${c.code}" style="text-decoration:none;color:inherit">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px">
+        <span>${c.flag} ${c.name}</span><span class="num">${c.count} <small style="color:var(--muted)">(${c.pct}%)</small></span>
+      </div>
+      <div class="an-bar-track"><div class="an-bar-fill" style="width:${Math.round(c.count / maxC * 100)}%"></div></div>
+    </a>`).join('') : '<div style="color:var(--muted);font-size:13px">لا توجد بيانات دول في هذه الفترة.</div>';
+
+  // Top Pages
+  document.getElementById('topPagesBody').innerHTML = (d.top_pages || []).length ? d.top_pages.map(p => `
+    <tr>
+      <td style="direction:ltr;font-size:12px"><a href="${p.path}" target="_blank">${p.path}</a></td>
+      <td><span class="badge badge-teal">${p.page_type}</span></td>
+      <td class="num"><strong>${p.views}</strong></td>
+      <td class="num">${p.avg_time}</td>
+    </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted)">لا توجد صفحات مسجّلة بعد.</td></tr>';
+
+  // 404 Errors
+  document.getElementById('errorsList').innerHTML = d.error_pages.length ? d.error_pages.map(e => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2)">
+      <div style="min-width:0"><strong style="color:#ef4444">${e.status_code}</strong> <code style="font-size:12px">${e.path}</code></div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="badge badge-finished num">${e.hits}</span>
+        ${e.has_redirect ? '<span class="an-tier engaged">محوّل ✔</span>' : `<a href="{% url 'analytics:redirects' %}?old_path=${encodeURIComponent(e.path)}" class="btn btn-primary btn-sm">تحويل 301</a>`}
+      </div>
+    </div>`).join('') : '<div style="color:#16a34a;font-weight:700;font-size:13px">✅ لا توجد صفحات 404 في هذه الفترة!</div>';
+
+  // Recent Sessions
+  document.getElementById('recentSessionsBody').innerHTML = d.recent_sessions.length ? d.recent_sessions.map(s => `
+    <tr style="cursor:pointer" onclick="openDrawer(${s.id})">
+      <td>${s.is_active ? '<span class="an-live-dot" title="متصل الآن"></span>' : '⚪'}</td>
+      <td>${s.flag} <strong>${s.country}</strong> <small style="color:var(--muted)">${s.city}</small></td>
+      <td class="num" style="font-size:12px">${s.ip}</td>
+      <td>${s.device} · <small>${s.browser}</small></td>
+      <td>${s.channel}</td>
+      <td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr">${s.landing_page}</td>
+      <td class="num"><strong>${s.pages}</strong></td>
+      <td class="num">${s.duration}</td>
+      <td><span class="an-tier ${s.fan_tier}">${s.fan_tier_label} (${s.fan_score})</span></td>
+    </tr>`).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted)">لا توجد جلسات مسجّلة في هذه الفترة بعد.</td></tr>';
+}
+
+async function fetchOverview(refresh = false) {
+  HA.showSkeletons(['kpiVisits', 'kpiUnique', 'kpiPageviews', 'kpiPps', 'kpiAvgStay', 'kpiBounce']);
+  const qs = customStart && customEnd ? `start_date=${customStart}&end_date=${customEnd}` : `period=${currentPeriod}`;
+  const res = await fetch(`{% url 'analytics:api_overview' %}?${qs}${refresh ? '&refresh=1' : ''}`);
+  renderOverview(await res.json());
+}
+
+async function fetchPulse(refresh = false) {
+  const qs = customStart && customEnd ? `start_date=${customStart}&end_date=${customEnd}` : `period=${currentPeriod === 'today' ? '7d' : currentPeriod}`;
+  const res = await HA.safeFetch(`{% url 'analytics:api_pulse' %}?${qs}${refresh ? '&refresh=1' : ''}`, 25000);
+  if (!res.ok) {
+    ['pGa4Badge', 'pGscBadge', 'pMetaBadge', 'pClrBadge'].forEach(id => {
+      const el = document.getElementById(id); if (el) { el.className = 'an-status-dot err'; el.textContent = 'خطأ'; }
+    });
+    ['pGa4Val', 'pGscVal', 'pMetaVal', 'pClrVal'].forEach(id => HA.setTextReady(document.getElementById(id), '—'));
+    return;
+  }
+  const p = res.data;
+  const updEl = document.getElementById('anLastUpdated');
+  if (updEl) updEl.textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-EG', { hour12: false })}`;
+  HA.countUp(document.getElementById('kpiActiveNow'), p.active_1p);
+  document.getElementById('kpiGa4Rt').textContent = p.ga4_rt.connected ? p.ga4_rt.active_users : '—';
+
+  // Feed real GA4 countries into World Map when local first-party has no geo (e.g. localhost)
+  const localGeo = (lastData && lastData.countries || []).filter(c => c.code && c.code !== 'XX');
+  if (!localGeo.length && p.ga4.connected && p.ga4.countries && p.ga4.countries.length) {
+    document.getElementById('mapCountriesCount').textContent = `${p.ga4.countries.length} دولة (GA4)`;
+    HA.renderWorldMap('worldMapBox', p.ga4.countries, (cc) => { location.href = `{% url 'analytics:visitors' %}?country=${cc}`; });
+    const maxG = Math.max(1, ...p.ga4.countries.map(x => x.count || x.users || 0));
+    document.getElementById('countriesList').innerHTML = p.ga4.countries.slice(0, 14).map(c => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px">
+          <span>🌐 ${HA.esc(c.name || c.country)}</span><span class="an-num">${c.users} <small style="color:var(--an-muted)">(${c.pct || 0}%)</small></span>
+        </div>
+        <div class="an-bar-track"><div class="an-bar-fill" style="width:${Math.round((c.users || 0) / maxG * 100)}%"></div></div>
+      </div>`).join('');
+  }
+
+  // GA4 Pulse
+  const g4b = document.getElementById('pGa4Badge');
+  if (p.ga4.connected) {
+    g4b.className = 'an-status-dot ok'; g4b.textContent = 'متصل ✔';
+    HA.countUp(document.getElementById('pGa4Val'), p.ga4.kpis.active_users, { suffix: ' مستخدم' });
+    document.getElementById('pGa4Sub').textContent = `${p.ga4.kpis.pageviews} مشاهدة · تفاعل ${p.ga4.kpis.engagement_rate}%`;
+  } else {
+    g4b.className = 'an-status-dot err'; g4b.textContent = 'خطأ';
+    HA.setTextReady(document.getElementById('pGa4Val'), 'غير متصل');
+    document.getElementById('pGa4Sub').textContent = (p.ga4.error || '').slice(0, 65);
+  }
+
+  // GSC Pulse
+  const gsb = document.getElementById('pGscBadge');
+  if (p.gsc.connected) {
+    gsb.className = 'an-status-dot ok'; gsb.textContent = 'متصل ✔';
+    HA.countUp(document.getElementById('pGscVal'), p.gsc.kpis.clicks, { suffix: ' نقرة' });
+    document.getElementById('pGscSub').textContent = `${p.gsc.kpis.impressions} ظهور · متوسط #${p.gsc.kpis.position}`;
+  } else {
+    gsb.className = 'an-status-dot err'; gsb.textContent = 'خطأ';
+    HA.setTextReady(document.getElementById('pGscVal'), 'غير متصل');
+    document.getElementById('pGscSub').textContent = (p.gsc.error || '').slice(0, 65);
+  }
+
+  // Meta Pulse
+  const mb = document.getElementById('pMetaBadge');
+  if (p.meta.connected) {
+    mb.className = 'an-status-dot ok'; mb.textContent = 'متصل ✔';
+    HA.countUp(document.getElementById('pMetaVal'), p.meta.kpis.followers, { suffix: ' متابع' });
+    document.getElementById('pMetaSub').textContent = `وصول: ${p.meta.kpis.page_impressions} · تفاعل: ${p.meta.kpis.page_post_engagements}`;
+  } else {
+    mb.className = 'an-status-dot err'; mb.textContent = 'انتهى التوكن';
+    HA.setTextReady(document.getElementById('pMetaVal'), 'تحديث التوكن');
+    document.getElementById('pMetaSub').textContent = (p.meta.error || '').slice(0, 65);
+  }
+
+  // Clarity Pulse
+  const cb = document.getElementById('pClrBadge');
+  if (p.clarity.connected) {
+    cb.className = 'an-status-dot ok'; cb.textContent = 'متصل ✔';
+    HA.countUp(document.getElementById('pClrVal'), p.clarity.metrics.sessions, { suffix: ' جلسة' });
+    document.getElementById('pClrSub').textContent = `تمرير ${p.clarity.metrics.scroll_depth}% · غضب ${p.clarity.metrics.rage_clicks}`;
+  } else {
+    cb.className = 'an-status-dot err'; cb.textContent = 'خطأ';
+    HA.setTextReady(document.getElementById('pClrVal'), 'غير متصل');
+    document.getElementById('pClrSub').textContent = (p.clarity.error || '').slice(0, 65);
+  }
+}
+
+async function openDrawer(id) {
+  document.getElementById('visitorDrawer').classList.add('open');
+  document.getElementById('drawerBody').innerHTML = HA.skelRowsHtml(5);
+  const p = await (await fetch(`/dashboard/analytics/api/profile/${id}/`)).json();
+  document.getElementById('drawerTitle').textContent = `${p.flag} ${p.country} — ${p.ip_address}`;
+  document.getElementById('drawerBody').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <span class="an-tier ${p.fan_tier}">${p.fan_tier_label} (${p.fan_score}/100)</span>
+      <span class="badge badge-teal">${p.device_type} · ${p.browser} · ${p.os}</span>
+      <span class="badge badge-finished">إجمالي الجلسات: ${p.total_sessions}</span>
+      ${p.is_vpn ? '<span class="an-tier low">VPN / Hosting</span>' : ''}
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px">المدينة: <strong>${p.city}</strong> · الشبكة: <strong>${p.isp}</strong> · المصدر: <strong>${p.referrer}</strong></div>
+    <h4 style="margin:0 0 10px;font-size:14px">🧭 مسار التصفح (${p.steps.length} خطوات)</h4>
+    ${p.steps.map(st => `<div class="an-step"><span class="an-step-num">${st.step}</span><div style="min-width:0;flex:1"><div style="display:flex;justify-content:space-between"><strong>${st.page_type}</strong><span class="num" style="color:var(--muted)">${st.time_seconds}ث · ${st.status_code}</span></div><div style="font-size:11.5px;color:var(--muted);direction:ltr;overflow:hidden;text-overflow:ellipsis">${st.path}</div></div></div>`).join('')}`;
+}
+
+// Controls Wiring
+document.querySelectorAll('#anPeriodGroup .an-pbtn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#anPeriodGroup .an-pbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); currentPeriod = btn.dataset.period; customStart = ''; customEnd = '';
+  fetchOverview(); fetchPulse();
+}));
+document.getElementById('anApplyDates').addEventListener('click', () => {
+  customStart = document.getElementById('anStartDate').value;
+  customEnd = document.getElementById('anEndDate').value;
+  if (customStart && customEnd) { fetchOverview(); fetchPulse(); }
+});
+document.getElementById('anRefreshBtn').addEventListener('click', () => { fetchOverview(true); fetchPulse(true); });
+document.querySelectorAll('#techSwitch .an-pbtn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#techSwitch .an-pbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); activeTech = btn.dataset.tech; renderTechChart();
+}));
+
+// Live 30s Auto-Refresh Ticker
+const liveBtn = document.getElementById('anLiveToggle');
+const liveLbl = document.getElementById('anLiveCountdown');
+liveBtn.addEventListener('click', () => {
+  liveEnabled = !liveEnabled;
+  liveBtn.classList.toggle('paused', !liveEnabled);
+  liveLbl.textContent = liveEnabled ? `حي · ${liveCountdown}ث` : 'متوقف';
+});
+setInterval(() => {
+  if (!liveEnabled) return;
+  liveCountdown -= 1;
+  if (liveCountdown <= 0) { liveCountdown = 30; fetchPulse(); }
+  liveLbl.textContent = `حي · ${liveCountdown}ث`;
+}, 1000);
+
+// AI Analyst & Telegram
+document.getElementById('btnGenAI').addEventListener('click', async () => {
+  const box = document.getElementById('aiContainer');
+  box.innerHTML = HA.skelRowsHtml(3);
+  const lang = document.getElementById('aiLang').value;
+  const d = await (await fetch(`{% url 'analytics:api_ai_insights' %}?period=${currentPeriod}&lang=${lang}&refresh=1`)).json();
+  if (!d.ok) { box.innerHTML = `<span style="color:#ef4444;font-weight:700">⚠️ ${d.error}</span>`; return; }
+  lastAiReport = d;
+  document.getElementById('btnSendTg').style.display = 'inline-flex';
+  box.innerHTML = `<div style="font-size:16px;font-weight:900;margin-bottom:6px">${d.headline}</div><p style="margin:0;line-height:1.7">${d.executive_summary}</p>
+    <div class="an-ai-cols">
+      <div class="an-ai-box"><strong>✅ نقاط القوة</strong><ul>${(d.strengths||[]).map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div class="an-ai-box"><strong>⚠️ تنبيهات</strong><ul>${(d.alerts||[]).map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div class="an-ai-box"><strong>🎯 خطة العمل</strong><ul>${(d.action_plan||[]).map(x => `<li>${x}</li>`).join('')}</ul></div>
+    </div>`;
+});
+document.getElementById('btnSendTg').addEventListener('click', async () => {
+  if (!lastAiReport) return;
+  const d = await (await fetch("{% url 'analytics:api_ai_telegram' %}", { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(lastAiReport) })).json();
+  alert(d.sent ? '✅ تم إرسال التقرير إلى Telegram بنجاح!' : `⚠️ فشل الإرسال: ${d.error}`);
+});
+
+HA.wireTableSearch('topPagesSearch', 'topPagesBody');
+HA.wireTableSearch('sessionsSearch', 'recentSessionsBody');
+
+// INSTANT SSR RENDER (0ms — ZERO Flash of Zeros!) + Async 5-Platform Pulse
+renderOverview(JSON.parse(document.getElementById('initial-overview-data').textContent));
+fetchPulse();
+</script>
+{% endblock %}

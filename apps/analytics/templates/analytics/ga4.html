@@ -1,0 +1,143 @@
+{% extends "layouts/dashboard.html" %}
+{% load static %}
+
+{% block title %}Google Analytics 4 Enterprise | هزازي سبورت{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/analytics_pro.css' %}?v=3.2">{% endblock %}
+{% block breadcrumbs %}
+  <span class="breadcrumb-sep">/</span><a href="{% url 'analytics:overview' %}">مركز التحليلات</a>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Google Analytics 4</span>
+{% endblock %}
+
+{% block content %}
+<div class="an-shell" id="ga4Shell"
+     data-api-url="{% url 'analytics:api_ga4' %}"
+     data-rt-url="{% url 'analytics:api_ga4_realtime' %}"
+     data-csv-url="{% url 'analytics:export_csv' %}">
+
+  {% include "analytics/_subnav.html" with show_period_controls=True default_period="30d" csv_kind="ga4" %}
+
+  <header class="an-hero an-anim" style="--hero-c:#0ea5e9;--an-i:0">
+    <div class="an-hero-left">
+      <div class="an-hero-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      </div>
+      <div>
+        <h1 class="an-hero-title">تحليلات Google Analytics 4 العميقة</h1>
+        <p class="an-hero-sub">المتواجدون لحظياً، مقارنة الفترتين، خريطة ساعات الذروة، المصدر والوسيط، حملات UTM، التحويلات، والأحداث الرئيسية</p>
+      </div>
+    </div>
+    <div class="an-controls">
+      <span class="an-badge an-badge-info an-num" id="ga4DateBadge">آخر 30 يوم</span>
+      <span class="an-badge an-badge-muted" id="ga4StatusBadge">جاري الاتصال...</span>
+    </div>
+  </header>
+
+  <div id="ga4ErrorBox" hidden></div>
+
+  <!-- 10 Enterprise KPI Cards -->
+  <section class="an-kpi-grid an-crossfade" id="ga4KpiGrid">
+    <article class="an-kpi an-anim" style="--kpi-c:#10b981;--an-i:1">
+      <div class="an-kpi-top"><span>نشط الآن (Realtime)</span><span class="an-live-dot"></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="gRt"></div>
+      <div class="an-kpi-sub" id="gRtSub">آخر 30 دقيقة</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#0ea5e9;--an-i:2">
+      <div class="an-kpi-top"><span>المستخدمون النشطون</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="gUsers"></div>
+      <div class="an-kpi-sub" id="gUsersG"></div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#6366f1;--an-i:3">
+      <div class="an-kpi-top"><span>مستخدمون جدد</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="gNewUsers"></div>
+      <div class="an-kpi-sub" id="gRetSub">عائدون: —</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#8b5cf6;--an-i:4">
+      <div class="an-kpi-top"><span>إجمالي الجلسات</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="gSess"></div>
+      <div class="an-kpi-sub" id="gSessG"></div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#14b8a6;--an-i:5">
+      <div class="an-kpi-top"><span>مشاهدات الصفحات</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="gViews"></div>
+      <div class="an-kpi-sub" id="gViewsG"></div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#f59e0b;--an-i:6">
+      <div class="an-kpi-top"><span>نسبة التفاعل</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="gEng"></div>
+      <div class="an-kpi-sub" id="gBounceSub">ارتداد: —</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#ec4899;--an-i:7">
+      <div class="an-kpi-top"><span>متوسط الجلسة</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="gDur"></div>
+      <div class="an-kpi-sub">متوسط البقاء في الجلسة</div>
+    </article>
+    <article class="an-kpi an-anim" style="--kpi-c:#0284c7;--an-i:8">
+      <div class="an-kpi-top"><span>إجمالي الأحداث (Events)</span><span class="an-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg></span></div>
+      <div class="an-kpi-val an-num an-skel an-skel-num" id="gEvents"></div>
+      <div class="an-kpi-sub" id="gConvSub">التحويلات: —</div>
+    </article>
+  </section>
+
+  <!-- Row 2: Daily Comparison Line + Channels Doughnut -->
+  <section class="an-grid-2">
+    <div class="an-card an-anim" style="--an-i:3">
+      <div class="an-card-head"><h2 class="an-card-title"><span>منحنى المستخدمين والمشاهدات (الحالي مقابل الفترة السابقة)</span></h2></div>
+      <div class="an-chart-wrap"><canvas id="ga4DailyChart"></canvas></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:4">
+      <div class="an-card-head"><h2 class="an-card-title"><span>قنوات الاستحواذ (Channels)</span></h2></div>
+      <div class="an-chart-wrap"><canvas id="ga4ChanChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Row 3: Day×Hour Heatmap + New vs Returning & Tech Bar -->
+  <section class="an-grid-equal">
+    <div class="an-card an-anim" style="--an-i:5">
+      <div class="an-card-head"><h2 class="an-card-title"><span>خريطة ذروة الجلسات (أيام الأسبوع × الساعات)</span></h2></div>
+      <div id="ga4HeatmapBox"></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:6">
+      <div class="an-card-head"><h2 class="an-card-title"><span>الأجهزة والمتصفحات والأنظمة</span></h2></div>
+      <div class="an-chart-wrap-sm"><canvas id="ga4DevChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Row 4: Source/Medium + UTM Campaigns + Key Events -->
+  <section class="an-grid-3">
+    <div class="an-card an-anim" style="--an-i:7">
+      <div class="an-card-head"><h2 class="an-card-title"><span>المصدر / الوسيط (Source / Medium)</span></h2></div>
+      <div id="ga4SourceBox"></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:8">
+      <div class="an-card-head"><h2 class="an-card-title"><span>حملات UTM والدول</span></h2></div>
+      <div id="ga4CampBox"></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:9">
+      <div class="an-card-head"><h2 class="an-card-title"><span>الأحداث الرئيسية (Key Events)</span></h2></div>
+      <div id="ga4EventsBox"></div>
+    </div>
+  </section>
+
+  <!-- Row 5: Paginated Top Pages + Landing Pages -->
+  <section class="an-grid-equal">
+    <div class="an-card an-anim" style="--an-i:10">
+      <div class="an-card-head">
+        <h2 class="an-card-title"><span>أعلى الصفحات زيارةً (GA4)</span></h2>
+        <input type="search" id="ga4PageSearch" class="an-input" placeholder="بحث في المسار...">
+      </div>
+      <div class="an-table-wrap"><table class="an-table"><thead><tr><th>المسار</th><th>المشاهدات</th><th>المستخدمون</th><th>متوسط التفاعل</th></tr></thead><tbody id="ga4PagesBody"></tbody></table></div>
+    </div>
+    <div class="an-card an-anim" style="--an-i:11">
+      <div class="an-card-head"><h2 class="an-card-title"><span>أعلى صفحات الهبوط (Landing Pages)</span></h2></div>
+      <div class="an-table-wrap"><table class="an-table"><thead><tr><th>صفحة الهبوط</th><th>الجلسات</th><th>المستخدمون</th><th>نسبة التفاعل</th></tr></thead><tbody id="ga4LandingBody"></tbody></table></div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/pages/analytics_engine.js' %}?v=3.2"></script>
+<script src="{% static 'js/pages/analytics_ga4.js' %}?v=3.2"></script>
+{% endblock %}

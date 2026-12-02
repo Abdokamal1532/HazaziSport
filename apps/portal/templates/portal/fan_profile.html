@@ -1,0 +1,279 @@
+{% extends "portal/base_portal.html" %}
+{% load static %}
+
+{% block title %}بروفايلي الرياضي — {{ fan.display_name }} | هزازي سبورت{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/portal/fan_profile.css' %}?v=1.0">
+{% endblock %}
+
+{% block portal_content %}
+<div class="fp-shell" id="fpShell"
+     data-fav-team-id="{{ fan.favorite_team_id|default:'' }}"
+     data-fav-toggle-url="{% url 'portal:api_fan_fav_toggle' %}"
+     data-history-del-url="{% url 'portal:api_fan_history_delete' %}"
+     data-update-url="{% url 'portal:api_fan_update' %}"
+     data-link-code-url="{% url 'portal:api_fan_link_code' %}">
+
+  <!-- 1. Fan Identity & Geo Card -->
+  <section class="fp-hero">
+    <div class="fp-hero-id">
+      <div class="fp-avatar">
+        {% if fav_team_obj and fav_team_obj.logo_url %}
+          <img src="{{ fav_team_obj.logo_url }}" alt="{{ fav_team_obj.name_ar|default:fav_team_obj.name }}">
+        {% else %}
+          ⚽
+        {% endif %}
+      </div>
+      <div>
+        <div class="fp-name-row">
+          <h1 class="fp-name" id="fpDisplayName">{{ fan.display_name }}</h1>
+          <span class="fp-tier">★ {{ fan.get_fan_tier_display }}</span>
+        </div>
+        <div class="fp-meta-pills">
+          <span class="fp-pill">{{ fan_stats.flag }} {{ fan.location_label }}</span>
+          {% if fan.timezone_name %}<span class="fp-pill">🕒 {{ fan.timezone_name }}</span>{% endif %}
+          <span class="fp-pill">💻 {{ fan.browser|default:"متصفح" }} · {{ fan.os|default:"جهاز" }}</span>
+          <span class="fp-pill">📅 عضو منذ {{ fan.first_seen|date:"Y/m/d" }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="fp-progress-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800">
+        <span>تقدّم رتبة المشجع VIP</span>
+        <span>{{ fan_stats.tier_progress }}%</span>
+      </div>
+      <div class="fp-progress-bar"><div class="fp-progress-fill" style="width:{{ fan_stats.tier_progress }}%"></div></div>
+      <div style="font-size:11.5px;color:var(--pt-muted,#94a3b8);margin-top:5px">بروفايل ذكي محفوظ تلقائياً بدون تسجيل دخول</div>
+    </div>
+  </section>
+
+  <!-- 2. Personal Sports Stats -->
+  <section class="fp-stats-grid">
+    <div class="fp-stat"><span class="fp-stat-lbl">⏱️ إجمالي وقت التصفح</span><span class="fp-stat-val">{{ fan_stats.time_formatted }}</span></div>
+    <div class="fp-stat"><span class="fp-stat-lbl">⚽ مباريات تابعتها</span><span class="fp-stat-val">{{ fan_stats.matches_viewed }}</span></div>
+    <div class="fp-stat"><span class="fp-stat-lbl">📰 أخبار قرأتها</span><span class="fp-stat-val">{{ fan_stats.articles_read }}</span></div>
+    <div class="fp-stat"><span class="fp-stat-lbl">★ مفضلاتي</span><span class="fp-stat-val">{{ fan_stats.favorites_count }}</span></div>
+    <div class="fp-stat"><span class="fp-stat-lbl">🔍 عمليات البحث</span><span class="fp-stat-val">{{ fan_stats.searches_count }}</span></div>
+    <div class="fp-stat">
+      <span class="fp-stat-lbl">🏆 أكثر فريق أتابعه</span>
+      <span class="fp-stat-val" style="font-size:15px">{{ fan_stats.top_team.title|default:"—" }}</span>
+    </div>
+  </section>
+
+  <!-- 3. Navigation Tabs -->
+  <nav class="fp-tabs" role="tablist">
+    <button type="button" class="fp-tab active" data-tab="tabForYou">✨ موجزك الشخصي</button>
+    <button type="button" class="fp-tab" data-tab="tabFavorites">★ المفضلة ({{ fan_stats.favorites_count }})</button>
+    <button type="button" class="fp-tab" data-tab="tabHistory">🕒 سجل التصفح ({{ activities|length }})</button>
+    <button type="button" class="fp-tab" data-tab="tabSearches">🔍 سجل البحث ({{ searches|length }})</button>
+    <button type="button" class="fp-tab" data-tab="tabSettings">⚙️ الإعدادات والمزامنة</button>
+  </nav>
+
+  <!-- Tab 1: For You Personalized Feed -->
+  <section class="fp-panel active" id="tabForYou">
+    <div class="fp-grid-2">
+      <div class="fp-card">
+        <div class="fp-card-head"><h2 class="fp-card-title">⚽ مباريات تهمّك الآن وقريباً</h2></div>
+        <div class="fp-list">
+          {% for m in for_you.matches %}
+            <a href="{{ m.url }}" class="fp-row" style="text-decoration:none;color:inherit">
+              <div>
+                <div class="fp-row-title">{{ m.home }} × {{ m.away }}</div>
+                <div class="fp-row-sub">{{ m.league }}</div>
+              </div>
+              <span class="fp-pill">{{ m.score }} {% if m.clock %}· {{ m.clock }}{% endif %}</span>
+            </a>
+          {% empty %}
+            <div class="fp-empty">أضف فرقك وبطولاتك للمفضلة لنخصص لك مبارياتك هنا تلقائياً!</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="fp-card">
+        <div class="fp-card-head"><h2 class="fp-card-title">📰 أخبار مقترحة لك</h2></div>
+        <div class="fp-list">
+          {% for a in for_you.articles %}
+            <a href="{{ a.url }}" class="fp-row" style="text-decoration:none;color:inherit">
+              <div style="min-width:0">
+                <div class="fp-row-title">{{ a.title }}</div>
+                <div class="fp-row-sub">{{ a.league }} · {{ a.views }} مشاهدة</div>
+              </div>
+              <span>←</span>
+            </a>
+          {% empty %}
+            <div class="fp-empty">لا توجد أخبار مقترحة حالياً.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2: Server-Synced Unified Favorites -->
+  <section class="fp-panel" id="tabFavorites">
+    <div class="fp-grid-2">
+      <div class="fp-card">
+        <div class="fp-card-head"><h2 class="fp-card-title">🛡️ الفرق المفضلة ({{ fav_teams|length }})</h2></div>
+        <div class="fp-list">
+          {% for f in fav_teams %}
+            <div class="fp-row">
+              <a href="{{ f.url }}" class="fp-row-main"><span class="fp-row-title">{{ f.title }}</span></a>
+              <button type="button" class="fp-btn fp-btn-danger" data-rm-fav="{{ f.object_id }}" data-fav-kind="team">إزالة</button>
+            </div>
+          {% empty %}<div class="fp-empty">لم تضف أي فريق للمفضلة بعد.</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="fp-card">
+        <div class="fp-card-head"><h2 class="fp-card-title">🏆 البطولات المفضلة ({{ fav_leagues|length }})</h2></div>
+        <div class="fp-list">
+          {% for f in fav_leagues %}
+            <div class="fp-row">
+              <a href="{{ f.url }}" class="fp-row-main"><span class="fp-row-title">{{ f.title }}</span></a>
+              <button type="button" class="fp-btn fp-btn-danger" data-rm-fav="{{ f.object_id }}" data-fav-kind="league">إزالة</button>
+            </div>
+          {% empty %}<div class="fp-empty">لم تضف أي بطولة للمفضلة بعد.</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="fp-card">
+        <div class="fp-card-head"><h2 class="fp-card-title">⚽ المباريات المثبتة ({{ fav_matches|length }})</h2></div>
+        <div class="fp-list">
+          {% for f in fav_matches %}
+            <div class="fp-row">
+              <a href="{{ f.url }}" class="fp-row-main"><span class="fp-row-title">{{ f.title }}</span></a>
+              <button type="button" class="fp-btn fp-btn-danger" data-rm-fav="{{ f.object_id }}" data-fav-kind="match">إزالة</button>
+            </div>
+          {% empty %}<div class="fp-empty">لا توجد مباريات مثبتة.</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="fp-card">
+        <div class="fp-card-head"><h2 class="fp-card-title">🔖 أخبار ولاعبون محفوظون</h2></div>
+        <div class="fp-list">
+          {% for f in fav_articles %}
+            <div class="fp-row">
+              <a href="{{ f.url }}" class="fp-row-main"><span class="fp-row-title">📰 {{ f.title }}</span></a>
+              <button type="button" class="fp-btn fp-btn-danger" data-rm-fav="{{ f.object_id }}" data-fav-kind="article">إزالة</button>
+            </div>
+          {% endfor %}
+          {% for f in fav_players %}
+            <div class="fp-row">
+              <a href="{{ f.url }}" class="fp-row-main"><span class="fp-row-title">🏃 {{ f.title }}</span></a>
+              <button type="button" class="fp-btn fp-btn-danger" data-rm-fav="{{ f.object_id }}" data-fav-kind="player">إزالة</button>
+            </div>
+          {% endfor %}
+          {% if not fav_articles and not fav_players %}
+            <div class="fp-empty">يمكنك حفظ أي خبر أو لاعب للرجوع إليه لاحقاً.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Timestamped Browsing History (Soft-Deletable by Fan) -->
+  <section class="fp-panel" id="tabHistory">
+    <div class="fp-card">
+      <div class="fp-card-head">
+        <h2 class="fp-card-title">🕒 سجل ما تصفحته (أكمل من حيث توقفت)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="fp-btn fp-btn-primary" data-act-filter="">الكل</button>
+          <button type="button" class="fp-btn" data-act-filter="match">مباريات</button>
+          <button type="button" class="fp-btn" data-act-filter="article">أخبار</button>
+          <button type="button" class="fp-btn" data-act-filter="team">فرق</button>
+          <button type="button" class="fp-btn" data-act-filter="player">لاعبون</button>
+          <button type="button" class="fp-btn fp-btn-danger" id="btnClearActs">🗑️ مسح السجل</button>
+        </div>
+      </div>
+      <div class="fp-list">
+        {% for act in activities %}
+          <div class="fp-row" data-act-row data-act-kind="{{ act.kind }}">
+            <a href="{{ act.url }}" class="fp-row-main">
+              <span class="fp-pill">{{ act.get_kind_display }}</span>
+              <div style="min-width:0">
+                <div class="fp-row-title">{{ act.title }}</div>
+                <div class="fp-row-sub">🕒 {{ act.visited_at|date:"Y/m/d H:i" }} {% if act.duration_seconds %}· مدة القراءة {{ act.duration_seconds }}ث{% endif %}</div>
+              </div>
+            </a>
+            <button type="button" class="fp-btn fp-btn-danger" data-del-act="{{ act.pk }}" title="حذف من سجلي">✕</button>
+          </div>
+        {% empty %}
+          <div class="fp-empty">سجل التصفح فارغ حالياً — ابدأ بتصفح المباريات والأخبار وستظهر هنا مع وقت الدخول.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 4: Search History -->
+  <section class="fp-panel" id="tabSearches">
+    <div class="fp-card">
+      <div class="fp-card-head">
+        <h2 class="fp-card-title">🔍 سجل كلمات البحث الأخيرة</h2>
+        <button type="button" class="fp-btn fp-btn-danger" id="btnClearSearches">🗑️ مسح سجل البحث</button>
+      </div>
+      <div class="fp-list">
+        {% for s in searches %}
+          <div class="fp-row" data-search-row>
+            <a href="{% url 'portal:search' %}?q={{ s.query|urlencode }}" class="fp-row-main">
+              <span class="fp-row-title">🔍 {{ s.query }}</span>
+              <span class="fp-row-sub">{{ s.searched_at|date:"Y/m/d H:i" }}</span>
+            </a>
+            <button type="button" class="fp-btn fp-btn-danger" data-del-search="{{ s.pk }}">✕</button>
+          </div>
+        {% empty %}
+          <div class="fp-empty">لا توجد عمليات بحث مسجلة بعد.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 5: Preferences & Cross-Device Sync Code -->
+  <section class="fp-panel" id="tabSettings">
+    <div class="fp-grid-2">
+      <div class="fp-card">
+        <div class="fp-card-head"><h2 class="fp-card-title">🎨 تخصيص بروفايلك</h2></div>
+        <label style="font-size:12.5px;font-weight:800">الاسم المستعار (اختياري)</label>
+        <input type="text" id="fpNickname" class="fp-input" value="{{ fan.nickname }}" placeholder="مثال: أحمد الأهلاوي" maxlength="60">
+        <label style="font-size:12.5px;font-weight:800">تنسيق الوقت</label>
+        <select id="fpTimeFmt" class="fp-input">
+          <option value="12" {% if fan.preferences.time_format != '24' %}selected{% endif %}>12 ساعة (ص / م)</option>
+          <option value="24" {% if fan.preferences.time_format == '24' %}selected{% endif %}>24 ساعة</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer">
+          <input type="checkbox" id="fpGoalSound" {% if fan.preferences.goal_sound %}checked{% endif %}>
+          <span>تفعيل تنبيه الأهداف الحية</span>
+        </label>
+        {% if popular_teams %}
+          <label style="font-size:12.5px;font-weight:800">اختر شعار فريقك المفضل كأفاتار</label>
+          <div class="fp-team-picker">
+            {% for t in popular_teams %}
+              <button type="button" class="fp-team-opt {% if fan.favorite_team_id == t.pk %}selected{% endif %}" data-pick-team="{{ t.pk }}" title="{{ t.name_ar|default:t.name }}">
+                <img src="{{ t.logo_url }}" alt="{{ t.name_ar|default:t.name }}">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <button type="button" class="fp-btn fp-btn-primary" id="btnSaveProfile">💾 حفظ التعديلات</button>
+      </div>
+
+      <div class="fp-card">
+        <div class="fp-card-head"><h2 class="fp-card-title">📱 مزامنة البروفايل بين أجهزتك (بدون تسجيل دخول)</h2></div>
+        <p style="margin:0;font-size:13px;color:var(--pt-muted,#94a3b8)">
+          افتح بروفايلك ومفضلتك وسجلك على الموبايل أو الكمبيوتر في 3 ثواني باستخدام كود المزامنة الخاص بك:
+        </p>
+        <div class="fp-sync-box" id="fpSyncCode">{{ fan.sync_code }}</div>
+        <button type="button" class="fp-btn" id="btnCopySync">📋 نسخ كود المزامنة</button>
+        <hr style="border:none;border-top:1px solid var(--pt-border,rgba(148,163,184,.18));margin:4px 0">
+        <label style="font-size:12.5px;font-weight:800">هل لديك كود من جهاز آخر؟</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="fpLinkInput" class="fp-input" placeholder="HZ-XXXX-00" style="direction:ltr;text-align:center">
+          <button type="button" class="fp-btn fp-btn-primary" id="btnLinkSync">ربط</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'js/portal/fan_profile.js' %}?v=1.0"></script>
+{% endblock %}

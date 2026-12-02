@@ -6,7 +6,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
-<link rel="stylesheet" href="{% static 'css/portal/match_detail.css' %}">
+<link rel="stylesheet" href="{% static 'css/portal/match_detail.css' %}?v=2.0">
 {% endblock %}
 
 {% block seo_head %}
@@ -26,8 +26,19 @@
 <!-- ═══ بطاقة المباراة العلوية (Match Hero) ═══ -->
 <section class="md-hero" data-match-id="{{ match.pk }}">
   <div class="md-hero-top">
-    <a href="{% url 'portal:league_detail' match.league.slug %}" class="md-league-pill">🏆 {{ match.league.name_ar|default:match.league.name }}{% if match.season %} · {{ match.season.label }}{% endif %}</a>
-    <button type="button" class="hm-fav-btn md-fav-pill" data-fav-match="{{ match.pk }}">☆ متابعة المباراة</button>
+    <a href="{% url 'portal:league_detail' match.league.slug %}" class="md-league-pill">
+      {% if match.league.logo_url %}
+        <img src="{{ match.league.logo_url }}" alt="{{ match.league.name_ar|default:match.league.name }}" class="md-league-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+        <svg class="pt-svg" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      {% else %}
+        <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      {% endif %}
+      <span>{{ match.league.name_ar|default:match.league.name }}{% if match.season %} · {{ match.season.label }}{% endif %}</span>
+    </a>
+    <button type="button" class="hm-fav-btn md-fav-pill" data-fav-match="{{ match.pk }}">
+      <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>متابعة المباراة</span>
+    </button>
   </div>
 
   <div class="md-scoreboard">
@@ -78,9 +89,9 @@
   </div>
 
   <div class="md-hero-meta">
-    <span>📅 {{ match.kickoff_at|date:"Y-m-d" }}</span>
-    {% if match.venue %}<span>🏟️ {{ match.venue.name }}{% if match.venue.city %} ({{ match.venue.city }}){% endif %}</span>{% endif %}
-    {% if match.referee %}<span>🧑‍⚖️ الحكم: {{ match.referee }}</span>{% endif %}
+    <span class="md-meta-item"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>{{ match.kickoff_at|date:"Y-m-d" }}</span>
+    {% if match.venue %}<span class="md-meta-item"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>{{ match.venue.name }}{% if match.venue.city %} ({{ match.venue.city }}){% endif %}</span>{% endif %}
+    {% if match.referee %}<span class="md-meta-item"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>الحكم: {{ match.referee }}</span>{% endif %}
   </div>
 </section>
 
@@ -89,12 +100,12 @@
   <div class="hm-main-col">
     <section class="hm-card">
       <div class="hm-tabs md-tabs-bar" role="tablist">
-        <button type="button" class="hm-tab active" data-hm-tab="events">⚡ الأحداث ({{ events|length }})</button>
-        <button type="button" class="hm-tab" data-hm-tab="lineups">👕 التشكيلة والملعب</button>
-        <button type="button" class="hm-tab" data-hm-tab="stats">📊 الإحصائيات</button>
-        <button type="button" class="hm-tab" data-hm-tab="standings">🏆 الترتيب</button>
-        <button type="button" class="hm-tab" data-hm-tab="h2h">⚔️ المواجهات ({{ h2h.total }})</button>
-        <button type="button" class="hm-tab" data-hm-tab="news">📰 الأخبار ({{ related_news|length }})</button>
+        <button type="button" class="hm-tab active" data-hm-tab="events"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>الأحداث ({{ events|length }})</span></button>
+        <button type="button" class="hm-tab" data-hm-tab="lineups"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>التشكيلة والملعب</span></button>
+        <button type="button" class="hm-tab" data-hm-tab="stats"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>الإحصائيات</span></button>
+        <button type="button" class="hm-tab" data-hm-tab="standings"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>الترتيب</span></button>
+        <button type="button" class="hm-tab" data-hm-tab="h2h"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg><span>المواجهات ({{ h2h.total }})</span></button>
+        <button type="button" class="hm-tab" data-hm-tab="news"><svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg><span>الأخبار ({{ related_news|length }})</span></button>
       </div>
 
       <!-- 1. الأحداث والخط الزمني -->
@@ -166,8 +177,18 @@
                 {% for line in away_pitch_lines %}
                   <div class="pro-pitch-col">
                     {% for lp in line %}
-                      <a href="{% url 'portal:player_detail' lp.player.pk %}" class="pro-p-marker away {% if forloop.parentloop.first and away_pitch_lines|length > 1 %}{% endif %}">
-                        <span class="pro-p-circle {% if lp.position == 'GK' or lp.position == 'G' %}is-gk{% endif %}">{{ lp.shirt_number|default:"•" }}</span>
+                      <a href="{% url 'portal:player_detail' lp.player.pk %}" class="pro-p-marker away">
+                        <span class="pro-p-avatar-wrap">
+                          <span class="pro-p-circle {% if lp.position == 'GK' or lp.position == 'G' %}is-gk{% endif %}">
+                            {% if lp.player.avatar_url %}
+                              <img src="{{ lp.player.avatar_url }}" alt="{{ lp.player.name_ar|default:lp.player.name }}" class="pro-p-photo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+                              <span class="pro-p-fallback" style="display:none">{{ lp.shirt_number|default:"•" }}</span>
+                            {% else %}
+                              <span class="pro-p-fallback">{{ lp.shirt_number|default:"•" }}</span>
+                            {% endif %}
+                          </span>
+                          <span class="pro-p-num-badge">{{ lp.shirt_number|default:"-" }}</span>
+                        </span>
                         {% if lp.rating %}
                           <span class="pro-p-rate {% if lp.rating >= 8.0 %}star{% elif lp.rating >= 7.0 %}high{% elif lp.rating >= 6.2 %}mid{% else %}low{% endif %}">{{ lp.rating|floatformat:"1u" }}</span>
                         {% endif %}
@@ -185,7 +206,17 @@
                   <div class="pro-pitch-col">
                     {% for lp in line %}
                       <a href="{% url 'portal:player_detail' lp.player.pk %}" class="pro-p-marker home">
-                        <span class="pro-p-circle {% if lp.position == 'GK' or lp.position == 'G' %}is-gk{% endif %}">{{ lp.shirt_number|default:"•" }}</span>
+                        <span class="pro-p-avatar-wrap">
+                          <span class="pro-p-circle {% if lp.position == 'GK' or lp.position == 'G' %}is-gk{% endif %}">
+                            {% if lp.player.avatar_url %}
+                              <img src="{{ lp.player.avatar_url }}" alt="{{ lp.player.name_ar|default:lp.player.name }}" class="pro-p-photo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+                              <span class="pro-p-fallback" style="display:none">{{ lp.shirt_number|default:"•" }}</span>
+                            {% else %}
+                              <span class="pro-p-fallback">{{ lp.shirt_number|default:"•" }}</span>
+                            {% endif %}
+                          </span>
+                          <span class="pro-p-num-badge">{{ lp.shirt_number|default:"-" }}</span>
+                        </span>
                         {% if lp.rating %}
                           <span class="pro-p-rate {% if lp.rating >= 8.0 %}star{% elif lp.rating >= 7.0 %}high{% elif lp.rating >= 6.2 %}mid{% else %}low{% endif %}">{{ lp.rating|floatformat:"1u" }}</span>
                         {% endif %}
@@ -202,25 +233,51 @@
           <!-- دكة البدلاء -->
           <div class="md-bench-grid">
             <div>
-              <h4 class="md-sub-title">🪑 بدلاء {{ match.home_team.name_ar|default:match.home_team.name }}</h4>
+              <h4 class="md-sub-title">
+                <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>بدلاء {{ match.home_team.name_ar|default:match.home_team.name }}</span>
+              </h4>
               {% for lp in home_bench %}
-                <div class="md-bench-row">
-                  <span class="md-b-num">{{ lp.shirt_number|default:"-" }}</span>
-                  <span>{{ lp.player.name_ar|default:lp.player.name }}</span>
+                <a href="{% url 'portal:player_detail' lp.player.pk %}" class="md-bench-row">
+                  <span class="md-b-avatar-wrap">
+                    <span class="md-b-avatar">
+                      {% if lp.player.avatar_url %}
+                        <img src="{{ lp.player.avatar_url }}" alt="{{ lp.player.name_ar|default:lp.player.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+                        <span style="display:none">{{ lp.shirt_number|default:"-" }}</span>
+                      {% else %}
+                        <span>{{ lp.shirt_number|default:"-" }}</span>
+                      {% endif %}
+                    </span>
+                    <span class="md-b-num-pill">{{ lp.shirt_number|default:"-" }}</span>
+                  </span>
+                  <span class="md-b-name">{{ lp.player.name_ar|default:lp.player.name }}</span>
                   {% if lp.subbed_in_minute %}<span class="md-sub-in">↑ {{ lp.subbed_in_minute }}'</span>{% endif %}
                   {% if lp.rating %}<span class="md-p-rate">{{ lp.rating|floatformat:"1u" }}</span>{% endif %}
-                </div>
+                </a>
               {% empty %}<div class="pt-muted" style="font-size:12px">لا توجد بيانات بدلاء.</div>{% endfor %}
             </div>
             <div>
-              <h4 class="md-sub-title">🪑 بدلاء {{ match.away_team.name_ar|default:match.away_team.name }}</h4>
+              <h4 class="md-sub-title">
+                <svg class="pt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>بدلاء {{ match.away_team.name_ar|default:match.away_team.name }}</span>
+              </h4>
               {% for lp in away_bench %}
-                <div class="md-bench-row">
-                  <span class="md-b-num">{{ lp.shirt_number|default:"-" }}</span>
-                  <span>{{ lp.player.name_ar|default:lp.player.name }}</span>
+                <a href="{% url 'portal:player_detail' lp.player.pk %}" class="md-bench-row">
+                  <span class="md-b-avatar-wrap">
+                    <span class="md-b-avatar">
+                      {% if lp.player.avatar_url %}
+                        <img src="{{ lp.player.avatar_url }}" alt="{{ lp.player.name_ar|default:lp.player.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+                        <span style="display:none">{{ lp.shirt_number|default:"-" }}</span>
+                      {% else %}
+                        <span>{{ lp.shirt_number|default:"-" }}</span>
+                      {% endif %}
+                    </span>
+                    <span class="md-b-num-pill">{{ lp.shirt_number|default:"-" }}</span>
+                  </span>
+                  <span class="md-b-name">{{ lp.player.name_ar|default:lp.player.name }}</span>
                   {% if lp.subbed_in_minute %}<span class="md-sub-in">↑ {{ lp.subbed_in_minute }}'</span>{% endif %}
                   {% if lp.rating %}<span class="md-p-rate">{{ lp.rating|floatformat:"1u" }}</span>{% endif %}
-                </div>
+                </a>
               {% empty %}<div class="pt-muted" style="font-size:12px">لا توجد بيانات بدلاء.</div>{% endfor %}
             </div>
           </div>
@@ -352,4 +409,18 @@
 </div>
 {% endblock %}
 
-{% block extra_js %}<script defer src="{% static 'js/portal/home_live.js' %}"></script>{% endblock %}
+{% block extra_js %}
+<script defer src="{% static 'js/portal/home_live.js' %}"></script>
+{% if needs_enrich %}
+<script>
+(() => {
+  const k = 'hz_enr_m_{{ match.pk }}';
+  if (sessionStorage.getItem(k)) return;
+  sessionStorage.setItem(k, '1');
+  fetch("{% url 'portal:api_enrich' 'match' match.pk %}")
+    .then(r => r.json()).then(d => { if (d && d.updated) location.reload(); })
+    .catch(() => {});
+})();
+</script>
+{% endif %}
+{% endblock %}

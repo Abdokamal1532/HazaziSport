@@ -254,3 +254,62 @@ html[data-theme="light"] .pt-logo-dark { display: none; }
   body.portal-body { padding-bottom: 64px; }
   .pt-comp-grid { grid-template-columns: 1fr; }
 }
+
+
+/* ── Modern Interactive SVG Icons System (Zero Legacy Emojis) ── */
+.pt-svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+.pt-caret-svg { width: 14px; height: 14px; opacity: 0.75; }
+.pt-dropdown.open .pt-caret-svg { transform: rotate(180deg); }
+
+.pt-nav-link,
+.pt-admin-pill,
+.hm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.pt-nav-link:hover .pt-svg,
+.pt-admin-pill:hover .pt-svg,
+.hm-tab:hover .pt-svg {
+  transform: translateY(-1px) scale(1.08);
+}
+
+.pt-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--pt-border);
+  background: color-mix(in srgb, var(--pt-surface-2) 85%, transparent);
+  color: var(--pt-text);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+.pt-icon-btn .pt-svg { width: 19px; height: 19px; }
+.pt-icon-btn:hover,
+.pt-icon-btn.active {
+  color: var(--pt-primary);
+  border-color: color-mix(in srgb, var(--pt-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--pt-primary) 14%, var(--pt-surface-2));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--pt-primary) 22%, transparent);
+}
+.pt-icon-btn:active { transform: translateY(0) scale(0.95); }
+.pt-profile-btn:hover .pt-svg,
+.pt-profile-btn.active .pt-svg { transform: scale(1.1); }
+
+/* Auto-switch Sun / Moon icon based on active theme */
+html[data-theme="dark"] .pt-icon-moon { display: none; }
+html[data-theme="light"] .pt-icon-sun { display: none; }
+
+.pt-mob-item .pt-svg { width: 20px; height: 20px; margin-bottom: 2px; }
+.pt-mob-item.active .pt-svg { transform: scale(1.12); color: var(--pt-primary); }

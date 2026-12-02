@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.core.cache import cache
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -49,6 +50,7 @@ class MatchDeleteView(DashboardPermissionMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         match = get_object_or_404(Match, pk=pk)
         match.delete()
+        cache.delete(f"portal:match_detail_v2:{pk}")
         messages.info(request, _("تم حذف المباراة بنجاح."))
         return redirect("matches:list")
 
