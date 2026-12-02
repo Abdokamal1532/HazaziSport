@@ -11,6 +11,7 @@ from apps.editorial.models import Article
 from apps.leagues.models import League, Standing
 from apps.matches.models import LineupPlayer, Match, MatchEvent
 from apps.players.models import Player
+from apps.portal.on_demand import maybe_enrich_team
 from apps.teams.models import Team
 
 _POS_GROUPS = [
@@ -70,6 +71,13 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
         .only("id", "name", "name_ar", "position", "shirt_number", "nationality")
         .order_by("shirt_number", "name")[:60]
     )
+    if maybe_enrich_team(team, len(players)):
+        team = Team.objects.select_related("venue").get(pk=team.pk)
+        players = list(
+            Player.objects.filter(team_id=team.pk)
+            .only("id", "name", "name_ar", "position", "shirt_number", "nationality")
+            .order_by("shirt_number", "name")[:60]
+        )
     grouped: dict[str, list[Player]] = {}
     for p in players:
         grouped.setdefault(_classify_pos(p.position), []).append(p)

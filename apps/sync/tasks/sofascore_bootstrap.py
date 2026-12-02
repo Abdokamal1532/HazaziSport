@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from django.db import OperationalError
+from django.db.models import Count
 from django.utils import timezone
 
 from apps.leagues.models import League, Season, Standing
@@ -14,7 +15,7 @@ from apps.matches.models import Match
 from apps.players.models import Player
 from apps.sync.mappings.positions import map_country_iso, map_position
 from apps.sync.providers.base import ProviderError
-from apps.sync.providers.sofascore import SofaScoreProvider, cache_sofascore_image
+from apps.sync.providers.sofascore import SofaScoreProvider
 from apps.sync.services.sofascore_apply import apply_sofascore_header, sync_match_from_sofascore
 from apps.sync.tasks.sofascore_history import ingest_season_events
 from apps.teams.models import Team, Venue
@@ -48,15 +49,13 @@ def discover_tournaments_dynamic(provider: SofaScoreProvider, max_categories: in
         with suppress(ProviderError):
             cats = provider.fetch_categories().get("categories") or []
         cats.sort(key=lambda c: int(c.get("priority") or 0), reverse=True)
-        chosen = cats if max_categories < 0 else cats[:max_categories]
-        for cat in chosen:
-            if not cat.get("id"):
-                continue
-            with suppress(ProviderError):
-                for grp in provider.fetch_category_tournaments(cat["id"]).get("groups") or []:
-                    for ut in grp.get("uniqueTournaments") or []:
-                        if ut.get("id") and int(ut["id"]) not in by_id:
-                            by_id[int(ut["id"])] = ut
+        for cat in (cats if max_categories < 0 else cats[:max_categories]):
+            if cat.get("id"):
+                with suppress(ProviderError):
+                    for grp in provider.fetch_category_tournaments(cat["id"]).get("groups") or []:
+                        for ut in grp.get("uniqueTournaments") or []:
+                            if ut.get("id") and int(ut["id"]) not in by_id:
+                                by_id[int(ut["id"])] = ut
     return list(by_id.values())
 
 
@@ -76,31 +75,21 @@ def _upsert_venue(ven: dict[str, Any], country: str) -> Venue | None:
     return (Venue.objects.update_or_create(sofascore_id=vid, defaults={"name": name, **defaults}) if vid else Venue.objects.update_or_create(name=name, defaults=defaults))[0]
 
 
-def _upsert_team_full(provider: SofaScoreProvider, tm_id: int, fallback: dict[str, Any], country: str) -> tuple[Team, bool]:
+def _upsert_team_full(provider: SofaScoreProvider, tm_id: int, fallback: dict[str, Any], country: str, skip_detail: bool = False) -> tuple[Team, bool]:
     raw_wrap: dict[str, Any] = {}
-    with suppress(ProviderError):
-        raw_wrap = provider.fetch_team(tm_id)
+    if not skip_detail:
+        with suppress(ProviderError):
+            raw_wrap = provider.fetch_team(tm_id)
     tm = raw_wrap.get("team") or fallback or {}
     en_name, mgr = str(tm.get("name") or tm.get("fullName") or fallback.get("name") or f"Team {tm_id}")[:160], tm.get("manager") or {}
     mgr_id, colors_obj, founded_dt = mgr.get("id"), tm.get("teamColors") or {}, _ts_to_date(tm.get("foundationDateTimestamp"))
-    cache_sofascore_image("team", tm_id)
-    if mgr_id:
-        cache_sofascore_image("manager", mgr_id)
-    return Team.objects.update_or_create(
-        sofascore_id=str(tm_id),
-        defaults={
-            "name": en_name, "name_ar": (_ar(tm) or _ar(fallback))[:160],
-            "short_name": str(tm.get("nameCode") or tm.get("shortName") or en_name[:3]).upper()[:12],
-            "country": map_country_iso(str((tm.get("country") or {}).get("alpha2") or country)),
-            "logo_url": f"/dashboard/sync/sofa-img/team/{tm_id}/",
-            "colors": [c for c in (colors_obj.get("primary"), colors_obj.get("secondary")) if c],
-            "founded": founded_dt.year if founded_dt else None,
-            "coach_name": str(mgr.get("name") or "")[:140], "coach_name_ar": _ar(mgr)[:140],
-            "coach_photo_url": f"/dashboard/sync/sofa-img/manager/{mgr_id}/" if mgr_id else "",
-            "user_count": int(tm["userCount"]) if tm.get("userCount") is not None else None,
-            "venue": _upsert_venue(tm.get("venue") or {}, country), "raw_api_data": tm, "source": Team.SourceChoices.SOFASCORE,
-        },
-    )
+    return Team.objects.update_or_create(sofascore_id=str(tm_id), defaults={
+        "name": en_name, "name_ar": (_ar(tm) or _ar(fallback))[:160], "short_name": str(tm.get("nameCode") or tm.get("shortName") or en_name[:3]).upper()[:12],
+        "country": map_country_iso(str((tm.get("country") or {}).get("alpha2") or country)), "logo_url": f"/dashboard/sync/sofa-img/team/{tm_id}/",
+        "colors": [c for c in (colors_obj.get("primary"), colors_obj.get("secondary")) if c], "founded": founded_dt.year if founded_dt else None,
+        "coach_name": str(mgr.get("name") or "")[:140], "coach_name_ar": _ar(mgr)[:140], "coach_photo_url": f"/dashboard/sync/sofa-img/manager/{mgr_id}/" if mgr_id else "",
+        "user_count": int(tm["userCount"]) if tm.get("userCount") is not None else None, "venue": _upsert_venue(tm.get("venue") or {}, country), "raw_api_data": tm, "source": Team.SourceChoices.SOFASCORE,
+    })
 
 
 def _sync_team_squad_sofascore(provider: SofaScoreProvider, team: Team) -> tuple[int, int]:
@@ -146,7 +135,8 @@ def sync_sofascore_live_and_scheduled(provider: SofaScoreProvider, max_live_deta
     events: list[dict[str, Any]] = []
     with suppress(ProviderError):
         events.extend(provider.fetch_live_events().get("events") or [])
-    for d in (today, today + timedelta(days=1)):
+    for offset in (-2, -1, 0, 1, 2, 3, 4):
+        d = today + timedelta(days=offset)
         with suppress(ProviderError):
             events.extend(provider.fetch_scheduled_events(d.strftime("%Y-%m-%d")).get("events") or [])
 
@@ -192,18 +182,21 @@ def sync_sofascore_live_and_scheduled(provider: SofaScoreProvider, max_live_deta
 
 
 def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_progress: Callable[..., None] | None = None) -> dict[str, Any]:
-    """100% Dynamic one-click bootstrap: Leagues + Standings + Teams + Venues + Full Squads + Live Matches."""
+    """Ban-safe full SofaScore bootstrap: 25 leagues/batch + ALL groups + smart skip of synced teams."""
     provider, cfg = SofaScoreProvider(), params or {}
-    tournaments = discover_tournaments_dynamic(provider, max_categories=int(cfg.get("max_categories", 8)))
+    tournaments = discover_tournaments_dynamic(provider, max_categories=int(cfg.get("max_categories", 20)))
     if not tournaments:
-        raise ProviderError("forbidden", "SofaScore أعاد 403 (حماية challenge على الـ IP الحالي) — تم الإيقاف بدون التحويل لأي مزوّد آخر. أعد المحاولة لاحقاً بعد زوال التقييد عن الـ IP.", "SofaScore 403 challenge")
+        raise ProviderError("forbidden", "SofaScore أعاد 403 (حماية challenge على الـ IP الحالي) — تم الإيقاف بأمان. انتظر 2-3 دقائق وأعد المحاولة.", "SofaScore 403 challenge")
     recent_sids = set(League.objects.filter(last_synced_at__gte=timezone.now() - timedelta(hours=24)).exclude(sofascore_id__isnull=True).values_list("sofascore_id", flat=True))
-    tournaments = [ut for ut in tournaments if str(ut.get("id") or "") not in recent_sids][: max(1, int(cfg.get("max_leagues", 5)))]
+    tournaments = [ut for ut in tournaments if str(ut.get("id") or "") not in recent_sids][: max(1, int(cfg.get("max_leagues", 25)))]
     if len(tournaments) == 0:
         return {"created": 0, "updated": 0, "pending": 0, "description": "جميع الدوريات المكتشفة محدّثة بالفعل خلال آخر 24 ساعة ✔", "samples": []}
+    synced_team_sids = set(
+        Team.objects.annotate(pc=Count("players")).filter(pc__gte=10).exclude(sofascore_id__isnull=True).values_list("sofascore_id", flat=True)
+    )
     total, created_all, updated_all, samples = max(1, len(tournaments)), 0, 0, []
     if on_progress:
-        on_progress(1, "جلب كل المباريات المباشرة الآن أولاً...", "▶ جلب اللايف ومباريات اليوم من SofaScore", 0, 0)
+        on_progress(1, "جلب كل المباريات المباشرة + جدول 7 أيام من SofaScore...", "▶ جلب اللايف وجدول الأسبوع", 0, 0)
     created_all, updated_all = sync_sofascore_live_and_scheduled(provider)
 
     for idx, ut in enumerate(tournaments, start=1):
@@ -213,10 +206,9 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
         cat_label = (_ar(cat_obj) or str(cat_obj.get("name") or ""))[:80]
         if on_progress:
             on_progress(int((idx - 0.8) / total * 88), f"جلب دوري {label} وترتيبه ({idx}/{total})...", f"▶ دوري {label} (#{tid})", created_all, updated_all)
-        cache_sofascore_image("unique-tournament", tid)
         league, is_new_lg = League.objects.update_or_create(
             sofascore_id=str(tid),
-            defaults={"name": en, "name_ar": ar, "country": country, "country_name": cat_label, "logo_url": f"/dashboard/sync/sofa-img/unique-tournament/{tid}/", "is_featured": idx <= 10, "source": League.SourceChoices.SOFASCORE},
+            defaults={"name": en, "name_ar": ar, "country": country, "country_name": cat_label, "logo_url": f"/dashboard/sync/sofa-img/unique-tournament/{tid}/", "is_featured": idx <= 15, "source": League.SourceChoices.SOFASCORE},
         )
         created_all += int(is_new_lg)
         seasons: list[dict[str, Any]] = []
@@ -230,21 +222,25 @@ def run_sofascore_initial_bootstrap(params: dict[str, Any] | None = None, on_pro
         standings_raw: dict[str, Any] = {}
         with suppress(ProviderError):
             standings_raw = provider.fetch_standings(tid, sid)
-        rows, lg_players = ((standings_raw.get("standings") or [{}])[0]).get("rows") or [], 0
-        for row in rows:
+        all_rows = [r for grp in (standings_raw.get("standings") or []) for r in (grp.get("rows") or [])]
+        lg_players = 0
+        for row in all_rows:
             tm_raw = row.get("team") or {}
             if not (tm_id := tm_raw.get("id")):
                 continue
-            team, is_new_t = _upsert_team_full(provider, int(tm_id), tm_raw, country)
+            already_synced = str(tm_id) in synced_team_sids
+            team, is_new_t = _upsert_team_full(provider, int(tm_id), tm_raw, country, skip_detail=already_synced)
             created_all, updated_all = (created_all + 1, updated_all) if is_new_t else (created_all, updated_all + 1)
             Standing.objects.update_or_create(season=season, team=team, defaults={"rank": int(row.get("position") or 1), "played": int(row.get("matches") or 0), "won": int(row.get("wins") or 0), "drawn": int(row.get("draws") or 0), "lost": int(row.get("losses") or 0), "goals_for": int(row.get("scoresFor") or 0), "goals_against": int(row.get("scoresAgainst") or 0), "goal_diff": int(row.get("scoresFor") or 0) - int(row.get("scoresAgainst") or 0), "points": int(row.get("points") or 0), "source": Standing.SourceChoices.SOFASCORE})
-            c_p, u_p = _sync_team_squad_sofascore(provider, team)
-            created_all, updated_all, lg_players = created_all + c_p, updated_all + u_p, lg_players + c_p + u_p
+            if not already_synced:
+                c_p, u_p = _sync_team_squad_sofascore(provider, team)
+                created_all, updated_all, lg_players = created_all + c_p, updated_all + u_p, lg_players + c_p + u_p
+                synced_team_sids.add(str(tm_id))
         c_ev, u_ev = ingest_season_events(provider, league, season, sid, include_next=True, max_pages=15)
         League.objects.filter(pk=league.pk).update(last_synced_at=timezone.now())
         created_all, updated_all = created_all + c_ev, updated_all + u_ev
         if len(samples) < 20:
-            samples.append({"type": "دوري + فرق + مباريات", "title": label, "meta": f"{len(rows)} نادي · 👥 {lg_players} لاعب · ⚽ {c_ev} مباراة"})
+            samples.append({"type": "دوري + فرق + مباريات", "title": label, "meta": f"{len(all_rows)} نادي · 👥 {lg_players} لاعب · ⚽ {c_ev} مباراة"})
         if on_progress:
-            on_progress(int(idx / total * 95), f"اكتمل {label}: {len(rows)} نادي · {lg_players} لاعب · {c_ev} مباراة", f"✔ {label}: {len(rows)} نادي · {lg_players} لاعب · {c_ev} مباراة", created_all, updated_all)
-    return {"created": created_all, "updated": updated_all, "pending": 0, "description": f"اكتمل الجلب الشامل الديناميكي من SofaScore: {len(tournaments)} دوري · +{created_all} جديد · ↻ {updated_all} محدَّث (بالعربي + كل الصور والمباريات).", "samples": samples}
+            on_progress(int(idx / total * 95), f"اكتمل {label}: {len(all_rows)} نادي · {lg_players} لاعب · {c_ev} مباراة", f"✔ {label}: {len(all_rows)} نادي · {lg_players} لاعب · {c_ev} مباراة", created_all, updated_all)
+    return {"created": created_all, "updated": updated_all, "pending": 0, "description": f"اكتمل الجلب الشامل الآمن: {len(tournaments)} بطولة (كل المجموعات) · +{created_all} جديد · ↻ {updated_all} محدَّث.", "samples": samples}

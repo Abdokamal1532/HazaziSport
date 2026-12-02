@@ -13,7 +13,7 @@
   <div class="page-header-actions" style="display:flex;gap:8px;flex-wrap:wrap">
     <form method="post" action="{% url 'sync:bootstrap_sofascore' %}">
       {% csrf_token %}
-      <button type="submit" class="btn btn-primary btn-sm btn-gradient-shift">🌍 {% trans "جلب شامل (SofaScore · 5 دوريات)" %}</button>
+      <button type="submit" class="btn btn-primary btn-sm btn-gradient-shift">🌍 {% trans "جلب شامل آمن (25 بطولة — SofaScore)" %}</button>
     </form>
     <form method="post" action="{% url 'sync:history_15y_sofascore' %}">
       {% csrf_token %}
@@ -165,9 +165,15 @@
   </div>
 
 {% else %}
+  <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+    <form method="post" action="{% url 'sync:run_stop_all' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-sm">⛔ {% trans "إيقاف كل المهام الشغالة" %}</button>
+    </form>
+  </div>
   <div class="table-wrap">
     <table class="data-table responsive-cards">
-      <thead><tr><th>{% trans "الوقت (UTC)" %}</th><th>{% trans "المهمة" %}</th><th>{% trans "الحالة" %}</th><th>{% trans "جديد / محدَّث / فاشل" %}</th><th>{% trans "المدة" %}</th><th>{% trans "التفاصيل" %}</th></tr></thead>
+      <thead><tr><th>{% trans "الوقت" %}</th><th>{% trans "المهمة" %}</th><th>{% trans "الحالة" %}</th><th>{% trans "جديد / محدَّث / فاشل" %}</th><th>{% trans "المدة" %}</th><th>{% trans "التفاصيل" %}</th><th>{% trans "إجراء" %}</th></tr></thead>
       <tbody>
         {% for run in runs %}
           <tr>
@@ -183,9 +189,19 @@
             <td data-label="{% trans 'التفاصيل' %}" style="font-size:12px;max-width:340px">
               {% if run.error_text %}<span style="color:var(--danger)">{{ run.error_text }}</span>{% else %}{{ run.summary_payload.description|default:run.current_step|default:"—" }}{% endif %}
             </td>
+            <td data-label="{% trans 'إجراء' %}">
+              {% if run.status == 'running' %}
+                <form method="post" action="{% url 'sync:run_stop' run.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">⏹️ {% trans "إيقاف" %}</button>
+                </form>
+              {% else %}
+                <span style="color:var(--muted);font-size:12px">—</span>
+              {% endif %}
+            </td>
           </tr>
         {% empty %}
-          <tr><td colspan="6">{% include "components/empty_state.html" with icon_name="cpu" title="لا توجد عمليات جلب مسجلة بعد" %}</td></tr>
+          <tr><td colspan="7">{% include "components/empty_state.html" with icon_name="cpu" title="لا توجد عمليات جلب مسجلة بعد" %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

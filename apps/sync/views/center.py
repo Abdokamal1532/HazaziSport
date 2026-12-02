@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.db import OperationalError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import DetailView, TemplateView
@@ -18,6 +19,8 @@ from apps.sync.quota import get_usage
 from apps.sync.scheduler import start_job_async, test_provider_connection
 from apps.sync.services.sync_service import (
     cleanup_stale_running_runs,
+    stop_all_running_runs,
+    stop_sync_run,
     toggle_provider_kill_switch,
     toggle_sync_job,
     wipe_sports_database,
@@ -116,6 +119,24 @@ class RunProgressPartialView(DashboardPermissionMixin, DetailView):
         return ctx
 
 
+class RunStopView(DashboardPermissionMixin, View):
+    permission_required = "sync.change_syncjob"
+
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
+        if stop_sync_run(pk):
+            messages.warning(request, _("⏹️ تم إيقاف مهمة الجلب بنجاح."))
+        return redirect(f"{reverse('sync:center')}?tab=runs")
+
+
+class RunStopAllView(DashboardPermissionMixin, View):
+    permission_required = "sync.change_syncjob"
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        n = stop_all_running_runs()
+        messages.warning(request, _("⛔ تم إيقاف %(n)d مهمة جلب شغالة.") % {"n": n})
+        return redirect(f"{reverse('sync:center')}?tab=runs")
+
+
 class ProviderTestView(DashboardPermissionMixin, View):
     permission_required = "sync.change_syncjob"
 
@@ -170,6 +191,10 @@ class _QuickJobTriggerView(DashboardPermissionMixin, View):
                 "task": self.job_task, "interval_seconds": self.job_interval, "is_enabled": True,
             },
         )
+        existing = SyncRun.objects.filter(job=job, status=SyncRun.StatusChoices.RUNNING).order_by("-started_at").first()
+        if existing:
+            messages.info(request, _("المهمة شغالة بالفعل الآن — يتم عرض التقدم المباشر بدلاً من تشغيل نسخة مكررة لتجنب الحظر."))
+            return redirect(f"/dashboard/sync/?tab=providers&run={existing.pk}")
         run = start_job_async(job)
         return redirect(f"/dashboard/sync/?tab=providers&run={run.pk}")
 

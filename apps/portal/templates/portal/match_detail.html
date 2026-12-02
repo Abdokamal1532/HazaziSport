@@ -147,32 +147,53 @@
             </div>
           </div>
 
-          <!-- الملعب التفاعلي -->
-          <div class="md-pitch">
-            <div class="md-pitch-half">
-              <div class="md-pitch-label">{{ match.home_team.name_ar|default:match.home_team.name }}</div>
-              <div class="md-players-grid">
-                {% for lp in home_starters %}
-                  <a href="{% url 'portal:player_detail' lp.player.pk %}" class="md-p-node">
-                    <span class="md-p-num">{{ lp.shirt_number|default:"•" }}</span>
-                    {% if lp.rating %}<span class="md-p-rate {% if lp.rating >= 7.5 %}high{% elif lp.rating >= 6.5 %}mid{% endif %}">{{ lp.rating|floatformat:"1u" }}</span>{% endif %}
-                    <span class="md-p-name">{{ lp.player.name_ar|default:lp.player.name }}</span>
-                    {% if lp.subbed_out_minute %}<small class="md-sub-out">↓ {{ lp.subbed_out_minute }}'</small>{% endif %}
-                  </a>
+          <!-- الملعب الاحترافي بالعرض (حارس في المرمى -> دفاع -> وسط -> هجوم) -->
+          <div class="pro-pitch-wrap">
+            <div class="pro-pitch" dir="ltr">
+              <!-- خطوط الملعب الحقيقية -->
+              <div class="pro-pitch-markings" aria-hidden="true">
+                <div class="pro-pitch-midline"></div>
+                <div class="pro-pitch-circle"></div>
+                <div class="pro-pitch-spot"></div>
+                <div class="pro-pitch-box left"></div>
+                <div class="pro-pitch-goalbox left"></div>
+                <div class="pro-pitch-box right"></div>
+                <div class="pro-pitch-goalbox right"></div>
+              </div>
+
+              <!-- نصف الملعب الأيسر: الفريق الضيف (GK يساراً -> دفاع -> وسط -> هجوم باتجاه المنتصف) -->
+              <div class="pro-pitch-half away-half">
+                {% for line in away_pitch_lines %}
+                  <div class="pro-pitch-col">
+                    {% for lp in line %}
+                      <a href="{% url 'portal:player_detail' lp.player.pk %}" class="pro-p-marker away {% if forloop.parentloop.first and away_pitch_lines|length > 1 %}{% endif %}">
+                        <span class="pro-p-circle {% if lp.position == 'GK' or lp.position == 'G' %}is-gk{% endif %}">{{ lp.shirt_number|default:"•" }}</span>
+                        {% if lp.rating %}
+                          <span class="pro-p-rate {% if lp.rating >= 8.0 %}star{% elif lp.rating >= 7.0 %}high{% elif lp.rating >= 6.2 %}mid{% else %}low{% endif %}">{{ lp.rating|floatformat:"1u" }}</span>
+                        {% endif %}
+                        {% if lp.subbed_out_minute %}<span class="pro-p-sub">↓{{ lp.subbed_out_minute }}'</span>{% endif %}
+                        <span class="pro-p-label">{{ lp.player.name_ar|default:lp.player.name|truncatechars:14 }}</span>
+                      </a>
+                    {% endfor %}
+                  </div>
                 {% endfor %}
               </div>
-            </div>
-            <div class="md-pitch-line"></div>
-            <div class="md-pitch-half">
-              <div class="md-pitch-label">{{ match.away_team.name_ar|default:match.away_team.name }}</div>
-              <div class="md-players-grid">
-                {% for lp in away_starters %}
-                  <a href="{% url 'portal:player_detail' lp.player.pk %}" class="md-p-node away">
-                    <span class="md-p-num">{{ lp.shirt_number|default:"•" }}</span>
-                    {% if lp.rating %}<span class="md-p-rate {% if lp.rating >= 7.5 %}high{% elif lp.rating >= 6.5 %}mid{% endif %}">{{ lp.rating|floatformat:"1u" }}</span>{% endif %}
-                    <span class="md-p-name">{{ lp.player.name_ar|default:lp.player.name }}</span>
-                    {% if lp.subbed_out_minute %}<small class="md-sub-out">↓ {{ lp.subbed_out_minute }}'</small>{% endif %}
-                  </a>
+
+              <!-- نصف الملعب الأيمن: صاحب الأرض (هجوم باتجاه المنتصف -> وسط -> دفاع -> GK يميناً) -->
+              <div class="pro-pitch-half home-half">
+                {% for line in home_pitch_lines reversed %}
+                  <div class="pro-pitch-col">
+                    {% for lp in line %}
+                      <a href="{% url 'portal:player_detail' lp.player.pk %}" class="pro-p-marker home">
+                        <span class="pro-p-circle {% if lp.position == 'GK' or lp.position == 'G' %}is-gk{% endif %}">{{ lp.shirt_number|default:"•" }}</span>
+                        {% if lp.rating %}
+                          <span class="pro-p-rate {% if lp.rating >= 8.0 %}star{% elif lp.rating >= 7.0 %}high{% elif lp.rating >= 6.2 %}mid{% else %}low{% endif %}">{{ lp.rating|floatformat:"1u" }}</span>
+                        {% endif %}
+                        {% if lp.subbed_out_minute %}<span class="pro-p-sub">↓{{ lp.subbed_out_minute }}'</span>{% endif %}
+                        <span class="pro-p-label">{{ lp.player.name_ar|default:lp.player.name|truncatechars:14 }}</span>
+                      </a>
+                    {% endfor %}
+                  </div>
                 {% endfor %}
               </div>
             </div>

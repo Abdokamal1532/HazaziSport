@@ -14,6 +14,7 @@ from apps.sync.providers import PROVIDER_REGISTRY, ProviderError
 from apps.sync.tasks import TASK_REGISTRY
 
 ACTIVE_RUN_IDS: set[int] = set()
+CANCELLED_RUN_IDS: set[int] = set()
 
 
 def test_provider_connection(provider_key: str) -> tuple[bool, str]:
@@ -60,6 +61,8 @@ def _run_job_into_run(job: SyncJob, run: SyncRun, dry_run: bool = False) -> Sync
     logs: list[str] = [f"[{timezone.now().strftime('%H:%M:%S')}] بدء المهمة: {job.name_ar} ({job.provider})"]
 
     def _on_progress(pct: int, step: str, log_line: str = "", created: int | None = None, updated: int | None = None) -> None:
+        if run.pk in CANCELLED_RUN_IDS:
+            raise RuntimeError("⏹️ تم إيقاف المهمة يدوياً بواسطة المدير.")
         clamped = max(1, min(99, int(pct)))
         if log_line:
             logs.append(f"[{timezone.now().strftime('%H:%M:%S')}] {log_line}")

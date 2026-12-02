@@ -97,3 +97,29 @@ def cleanup_stale_running_runs(stale_minutes: int = 10) -> int:
         run.save(update_fields=["status", "finished_at", "current_step", "error_text", "summary_payload"])
         closed += 1
     return closed
+
+
+def stop_sync_run(run_id: int) -> bool:
+    """Immediately cancel a single RUNNING SyncRun and signal any live worker thread to abort."""
+    from apps.sync.models import SyncRun
+    from apps.sync.scheduler import ACTIVE_RUN_IDS, CANCELLED_RUN_IDS
+
+    CANCELLED_RUN_IDS.add(run_id)
+    ACTIVE_RUN_IDS.discard(run_id)
+    now = timezone.now()
+    reason = "⏹️ تم إيقاف المهمة يدوياً بواسطة المدير."
+    updated = SyncRun.objects.filter(pk=run_id, status=SyncRun.StatusChoices.RUNNING).update(
+        status=SyncRun.StatusChoices.FAILED,
+        finished_at=now,
+        current_step="تم الإيقاف يدوياً",
+        error_text=reason,
+    )
+    return updated > 0
+
+
+def stop_all_running_runs() -> int:
+    """Immediately cancel ALL currently RUNNING SyncRuns."""
+    from apps.sync.models import SyncRun
+
+    ids = list(SyncRun.objects.filter(status=SyncRun.StatusChoices.RUNNING).values_list("id", flat=True))
+    return sum(1 for rid in ids if stop_sync_run(rid))

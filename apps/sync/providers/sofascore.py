@@ -30,7 +30,8 @@ SOFASCORE_HEADERS = {
 ALLOWED_IMG_KINDS = {"team", "player", "manager", "unique-tournament"}
 _SOFA_PACE_LOCK = threading.Lock()
 _LAST_SOFA_REQ = 0.0
-SOFA_DELAY_RANGE = (0.8, 1.6)
+SOFA_DELAY_RANGE = (1.1, 2.1)
+_IMPERSONATE_PROFILES = ("chrome", "chrome124", "edge101", "safari17_0")
 
 
 def cache_sofascore_image(kind: str, ext_id: str | int) -> Path | None:
@@ -57,10 +58,26 @@ class SofaScoreProvider(BaseProvider):
     timeout_seconds = 12.0
     max_retries = 1
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        *,
+        calm_mode: bool = False,
+        delay_range: tuple[float, float] | None = None,
+        cooldown_every: int = 50,
+        cooldown_seconds: float = 60.0,
+        ban_wait_seconds: float = 300.0,
+        on_wait: Any = None,
+    ) -> None:
         super().__init__()
         self._session = cffi_requests.Session(impersonate="chrome") if cffi_requests is not None else None
         self._warmed = False
+        self.calm_mode = calm_mode
+        self.delay_range = delay_range or ((2.5, 4.5) if calm_mode else SOFA_DELAY_RANGE)
+        self.cooldown_every = max(1, int(cooldown_every))
+        self.cooldown_seconds = float(cooldown_seconds)
+        self.ban_wait_seconds = float(ban_wait_seconds)
+        self.on_wait = on_wait
+        self._req_counter = 0
 
     @property
     def is_configured(self) -> bool:
@@ -72,6 +89,12 @@ class SofaScoreProvider(BaseProvider):
                 self._session.get("https://www.sofascore.com/", timeout=8)
             self._warmed = True
 
+    def _reset_session(self) -> None:
+        if cffi_requests is not None:
+            profile = random.choice(_IMPERSONATE_PROFILES)
+            self._session = cffi_requests.Session(impersonate=profile)
+            self._warmed = False
+
     def request(
         self,
         path: str,
@@ -79,24 +102,49 @@ class SofaScoreProvider(BaseProvider):
         for_lineups: bool = False,
     ) -> dict[str, Any]:
         global _LAST_SOFA_REQ
-        with _SOFA_PACE_LOCK:
-            delay = random.uniform(*SOFA_DELAY_RANGE)
-            wait = delay - (time.monotonic() - _LAST_SOFA_REQ)
-            if wait > 0:
-                time.sleep(wait)
-            _LAST_SOFA_REQ = time.monotonic()
         url = f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
-        try:
-            if self._session is not None:
-                self._ensure_session()
-                resp = self._session.get(url, params=params, headers=SOFASCORE_HEADERS, timeout=self.timeout_seconds)
-            else:
-                with httpx.Client(timeout=self.timeout_seconds) as client:
-                    resp = client.get(url, params=params, headers=SOFASCORE_HEADERS)
-        except Exception as exc:
-            raise ProviderError("network", "تعذّر الاتصال بـ SofaScore.", str(exc)) from exc
+        backoff_waits = (self.ban_wait_seconds,) * 6 if self.calm_mode else (8.0, 20.0)
+        resp = None
+        for attempt in range(len(backoff_waits) + 1):
+            if self.calm_mode and self._req_counter > 0 and self._req_counter % self.cooldown_every == 0:
+                if callable(self.on_wait):
+                    self.on_wait(f"⏸️ استراحة تلقائية {int(self.cooldown_seconds)} ثانية بعد {self._req_counter} طلب...")
+                time.sleep(self.cooldown_seconds)
+            with _SOFA_PACE_LOCK:
+                delay = random.uniform(*self.delay_range)
+                wait = delay - (time.monotonic() - _LAST_SOFA_REQ)
+                if wait > 0:
+                    time.sleep(wait)
+                _LAST_SOFA_REQ = time.monotonic()
+            self._req_counter += 1
+            try:
+                if self._session is not None:
+                    self._ensure_session()
+                    resp = self._session.get(url, params=params, headers=SOFASCORE_HEADERS, timeout=self.timeout_seconds)
+                else:
+                    with httpx.Client(timeout=self.timeout_seconds) as client:
+                        resp = client.get(url, params=params, headers=SOFASCORE_HEADERS)
+            except Exception as exc:
+                if attempt < len(backoff_waits):
+                    wait_s = backoff_waits[attempt]
+                    if callable(self.on_wait):
+                        self.on_wait(f"⚠️ انقطاع شبكة مؤقت — انتظار {int(wait_s)} ثانية وإعادة تهيئة الجلسة...")
+                    time.sleep(wait_s)
+                    self._reset_session()
+                    continue
+                raise ProviderError("network", "تعذّر الاتصال بـ SofaScore.", str(exc)) from exc
 
-        record_usage(self.provider_name)
+            record_usage(self.provider_name)
+            status = int(resp.status_code)
+            if status in (403, 429) and attempt < len(backoff_waits):
+                wait_s = backoff_waits[attempt] + random.uniform(0.5, 2.5)
+                if callable(self.on_wait):
+                    self.on_wait(f"🛡️ حماية HTTP {status} — تبريد {int(wait_s)} ثانية وتبديل الجلسة تلقائياً...")
+                time.sleep(wait_s)
+                self._reset_session()
+                continue
+            break
+
         status = int(resp.status_code)
         if status == 404:
             return {}

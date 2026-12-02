@@ -78,34 +78,133 @@
 }
 .md-confirmed { font-size: 11px; font-weight: 800; color: #10b981; }
 
-.md-pitch {
-  border-radius: 18px; padding: 18px 14px; margin-bottom: 16px;
-  background: repeating-linear-gradient(180deg, #14532d 0px, #14532d 44px, #166534 44px, #166534 88px);
-  border: 2px solid rgba(255, 255, 255, 0.28);
+/* ── Pro Horizontal Football Pitch (Sofascore / 365Scores Style) ── */
+.pro-pitch-wrap {
+  margin-bottom: 18px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.pro-pitch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 440px;
+  padding: 18px 10px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #146c36 0px,
+      #146c36 56px,
+      #177a3e 56px,
+      #177a3e 112px
+    );
   color: #fff;
 }
-.md-pitch-label { text-align: center; font-size: 12px; font-weight: 900; opacity: 0.88; margin-bottom: 10px; }
-.md-pitch-line { height: 2px; background: rgba(255, 255, 255, 0.35); margin: 16px 0; }
-.md-players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
-.md-p-node {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 8px 6px; border-radius: 12px; background: rgba(15, 23, 42, 0.52); text-align: center;
+.pro-pitch-markings {
+  position: absolute;
+  inset: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  border-radius: 6px;
+  pointer-events: none;
 }
-.md-p-num {
-  width: 32px; height: 32px; border-radius: 50%; background: #0d9488; color: #fff;
-  display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px;
-  border: 2px solid #fff;
+.pro-pitch-midline {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+  background: rgba(255, 255, 255, 0.42); transform: translateX(-50%);
 }
-.md-p-node.away .md-p-num { background: #0284c7; }
-.md-p-name { font-size: 11px; font-weight: 800; line-height: 1.3; }
-.md-p-rate {
+.pro-pitch-circle {
+  position: absolute; top: 50%; left: 50%; width: 106px; height: 106px;
+  border: 2px solid rgba(255, 255, 255, 0.42); border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.pro-pitch-spot {
+  position: absolute; top: 50%; left: 50%; width: 8px; height: 8px;
+  background: rgba(255, 255, 255, 0.65); border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.pro-pitch-box {
+  position: absolute; top: 50%; width: 14%; height: 54%;
+  border: 2px solid rgba(255, 255, 255, 0.4); transform: translateY(-50%);
+}
+.pro-pitch-box.left { left: -2px; border-left: none; }
+.pro-pitch-box.right { right: -2px; border-right: none; }
+.pro-pitch-goalbox {
+  position: absolute; top: 50%; width: 5.5%; height: 26%;
+  border: 2px solid rgba(255, 255, 255, 0.4); transform: translateY(-50%);
+}
+.pro-pitch-goalbox.left { left: -2px; border-left: none; }
+.pro-pitch-goalbox.right { right: -2px; border-right: none; }
+
+.pro-pitch-half {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+  padding: 6px 4px;
+}
+.pro-pitch-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.pro-p-marker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: #fff;
+  transition: transform 0.18s ease;
+  max-width: 82px;
+}
+.pro-p-marker:hover { transform: scale(1.08); z-index: 5; }
+.pro-p-circle {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 900; color: #fff;
+  border: 2.5px solid #fff;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42);
+}
+.pro-p-marker.home .pro-p-circle { background: linear-gradient(135deg, #0d9488, #0f766e); }
+.pro-p-marker.away .pro-p-circle { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+.pro-p-circle.is-gk { background: linear-gradient(135deg, #f59e0b, #d97706) !important; color: #111827 !important; }
+
+.pro-p-rate {
+  position: absolute; top: -6px; right: 4px;
   font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
-  background: #475569; color: #fff;
+  color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
-.md-p-rate.high { background: #10b981; }
-.md-p-rate.mid { background: #f59e0b; color: #111827; }
-.md-sub-out { font-size: 10px; color: #fca5a5; font-weight: 800; }
-.md-sub-in { font-size: 11px; color: #34d399; font-weight: 800; margin-right: auto; }
+.pro-p-rate.star { background: #0284c7; }
+.pro-p-rate.high { background: #10b981; }
+.pro-p-rate.mid  { background: #f59e0b; color: #111827; }
+.pro-p-rate.low  { background: #ef4444; }
+
+.pro-p-sub {
+  position: absolute; top: -6px; left: 2px;
+  font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88); color: #fca5a5;
+}
+.pro-p-label {
+  font-size: 10.5px; font-weight: 800; text-align: center; line-height: 1.25;
+  padding: 2px 6px; border-radius: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  white-space: nowrap; max-width: 84px; overflow: hidden; text-overflow: ellipsis;
+}
+
+@media (max-width: 720px) {
+  .pro-pitch { grid-template-columns: 1fr; min-height: 640px; gap: 16px; }
+  .pro-pitch-midline { top: 50%; left: 0; right: 0; width: auto; height: 2px; transform: translateY(-50%); }
+  .pro-pitch-box, .pro-pitch-goalbox { display: none; }
+  .pro-pitch-half { flex-direction: column; gap: 12px; }
+  .pro-pitch-col { flex-direction: row; }
+}
 
 .md-bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .md-sub-title { margin: 0 0 8px; font-size: 13px; font-weight: 900; }
