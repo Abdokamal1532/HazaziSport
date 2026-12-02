@@ -11,6 +11,8 @@ dependencies = [
     "Pillow>=10.4",
     "whitenoise>=6.7",
     "psycopg[binary]>=3.2",
+    "google-auth>=2.29",
+    "requests>=2.31",
 ]
 
 [project.optional-dependencies]
