@@ -65,3 +65,27 @@ def test_portal_favorites_static_pages_robots_and_sitemap(client) -> None:
     fav_api = client.get(reverse("portal:api_favorites") + f"?teams={t.pk}")
     assert fav_api.status_code == 200
     assert fav_api.json()["teams"][0]["name"] == "الأهلي السعودي"
+
+
+@pytest.mark.django_db
+def test_arabic_article_slug_works_when_percent_encoded(client) -> None:
+    """Vercel's WSGI bridge can leave Arabic slugs percent-encoded; ensure 200 OK."""
+    from urllib.parse import quote
+
+    from apps.portal.news_service import get_article_detail_data
+
+    cache.clear()
+    slug = "الأهلي-يتوصل-لاتفاق-مع-رضا-سليم"
+    art = Article.objects.create(
+        title="الأهلي يتوصل لاتفاق مع رضا سليم",
+        slug=slug,
+        body="تفاصيل الخبر",
+        status=Article.StatusChoices.PUBLISHED,
+    )
+    encoded_once = quote(slug, safe="")
+    encoded_twice = quote(encoded_once, safe="")
+
+    assert get_article_detail_data(slug)["article"].pk == art.pk
+    assert get_article_detail_data(encoded_once)["article"].pk == art.pk
+    assert get_article_detail_data(encoded_twice)["article"].pk == art.pk
+    assert client.get(f"/news/{encoded_once}/").status_code == 200

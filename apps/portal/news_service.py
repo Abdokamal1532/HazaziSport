@@ -2,6 +2,7 @@
 
 import re
 from typing import Any
+from urllib.parse import unquote
 
 from django.core.cache import cache
 from django.core.paginator import Paginator
@@ -74,6 +75,11 @@ def _youtube_embed_url(url: str) -> str:
 
 def get_article_detail_data(slug: str) -> dict[str, Any]:
     """Load full Article Detail with blocks, gallery, entity links, SEO & related articles."""
+    while "%" in slug:
+        decoded = unquote(slug)
+        if decoded == slug:
+            break
+        slug = decoded
     now = timezone.now()
     article = get_object_or_404(
         Article.objects.filter(live_articles_q(now))
