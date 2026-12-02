@@ -32,7 +32,7 @@ def _classify_pos(pos: str) -> str:
 
 def get_team_detail_data(team_id: int) -> dict[str, Any]:
     """Load Team profile: Venue, Form, Fixtures, Results, Grouped Squad, Standings & News."""
-    cache_key = f"portal:team_v1:{team_id}"
+    cache_key = f"portal:team_v2:{team_id}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
@@ -68,14 +68,14 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
 
     players = list(
         Player.objects.filter(team_id=team.pk)
-        .only("id", "name", "name_ar", "position", "shirt_number", "nationality")
+        .only("id", "name", "name_ar", "position", "position_detail", "shirt_number", "nationality", "thumb")
         .order_by("shirt_number", "name")[:60]
     )
     if maybe_enrich_team(team, len(players)):
         team = Team.objects.select_related("venue").get(pk=team.pk)
         players = list(
             Player.objects.filter(team_id=team.pk)
-            .only("id", "name", "name_ar", "position", "shirt_number", "nationality")
+            .only("id", "name", "name_ar", "position", "position_detail", "shirt_number", "nationality", "thumb")
             .order_by("shirt_number", "name")[:60]
         )
     grouped: dict[str, list[Player]] = {}
@@ -92,7 +92,8 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
         .select_related("season__league")
         .only(
             "id", "rank", "played", "won", "drawn", "lost", "goal_diff", "points",
-            "season__label", "season__league__name", "season__league__name_ar", "season__league__slug",
+            "season__label", "season__league__name", "season__league__name_ar",
+            "season__league__slug", "season__league__logo_url",
         )
         .order_by("-season__is_current", "rank")[:10]
     )

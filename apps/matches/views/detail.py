@@ -19,6 +19,7 @@ from apps.matches.selectors.match_detail import (
     get_match_header,
 )
 from apps.matches.selectors.match_list import filter_matches
+from apps.portal.match_service import _build_pitch_lines
 from apps.sync.services.live_pulse import refresh_single_match_live
 
 
@@ -190,8 +191,15 @@ class MatchDetailView(DashboardPermissionMixin, DetailView):
             ctx["home_standing"] = st_map.get(match.home_team_id)
             ctx["away_standing"] = st_map.get(match.away_team_id)
         elif tab == "lineups":
-            ctx["lineups"] = get_lineups(match)
-            ctx["lineup_side"] = self.request.GET.get("side", "home")
+            lineups = get_lineups(match)
+            side = self.request.GET.get("side", "home")
+            active_lu = lineups.get("away") if (side == "away" and lineups.get("away")) else lineups.get("home")
+            starters = [lp for lp in active_lu.players.all() if lp.role == "starter"] if active_lu else []
+            ctx["lineups"] = lineups
+            ctx["lineup_side"] = side
+            ctx["active_lineup"] = active_lu
+            ctx["active_team_color"] = (match.away_team if side == "away" else match.home_team).primary_color
+            ctx["pitch_rows"] = list(reversed(_build_pitch_lines(starters, active_lu.formation if active_lu else "")))
         elif tab == "changes":
             ctx["changes"] = get_lineup_changes(match)
         elif tab == "events":

@@ -261,49 +261,28 @@
           <a href="?tab=lineups&side=away" class="seg-btn {% if lineup_side == 'away' %}active{% endif %}">{{ match.away_team }}</a>
         </div>
       </div>
-      {% if lineup_side == 'away' and lineups.away %}
-        {% with lu=lineups.away team_color=match.away_team.primary_color %}
-          <div class="football-pitch">
+      {% if active_lineup and pitch_rows %}
+        {% with team_color=active_team_color %}
+          <div class="football-pitch" style="display:flex;flex-direction:column;justify-content:space-between;padding:28px 10px 20px;gap:14px;min-height:540px">
             <div class="pitch-lines"><div class="pitch-box-top"></div><div class="pitch-midline"></div><div class="pitch-center-circle"></div><div class="pitch-box-bottom"></div></div>
-            {% for lp in lu.players.all %}
-              {% if lp.role == 'starter' %}
-                <a href="{% url 'players:detail' lp.player.pk %}" class="pitch-player-node" style="{% pitch_grid_vars lp.grid_row lp.grid_col %}top:var(--row);left:var(--col);text-decoration:none;color:inherit">
-                  <div style="position:relative;width:44px;height:44px;margin:0 auto">
-                    {% if lp.player.avatar_url %}
-                      <img src="{{ lp.player.avatar_url|tsdb_img:'tiny' }}" alt="{{ lp.player }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface-2);border:2.5px solid {{ team_color|default:'#19D3C5' }};box-shadow:0 3px 10px rgba(0,0,0,0.45)">
-                      <div class="pitch-player-shirt" style="display:none;background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
-                    {% else %}
-                      <div class="pitch-player-shirt" style="background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
-                    {% endif %}
-                    <span class="num" style="position:absolute;bottom:-4px;inset-inline-end:-4px;background:{{ team_color|default:'#0f172a' }};color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff">{{ lp.shirt_number|default:"-" }}</span>
-                    {% if lp.subbed_out_minute %}<span class="num" title="{% trans 'خرج بالتبديل' %}" style="position:absolute;top:-5px;inset-inline-start:-6px;background:var(--danger);color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:99px">🔻{{ lp.subbed_out_minute }}'</span>{% endif %}
-                  </div>
-                  <span class="pitch-player-label">{{ lp.player }}</span>
-                </a>
-              {% endif %}
-            {% endfor %}
-          </div>
-        {% endwith %}
-      {% elif lineups.home %}
-        {% with lu=lineups.home team_color=match.home_team.primary_color %}
-          <div class="football-pitch">
-            <div class="pitch-lines"><div class="pitch-box-top"></div><div class="pitch-midline"></div><div class="pitch-center-circle"></div><div class="pitch-box-bottom"></div></div>
-            {% for lp in lu.players.all %}
-              {% if lp.role == 'starter' %}
-                <a href="{% url 'players:detail' lp.player.pk %}" class="pitch-player-node" style="{% pitch_grid_vars lp.grid_row lp.grid_col %}top:var(--row);left:var(--col);text-decoration:none;color:inherit">
-                  <div style="position:relative;width:44px;height:44px;margin:0 auto">
-                    {% if lp.player.avatar_url %}
-                      <img src="{{ lp.player.avatar_url|tsdb_img:'tiny' }}" alt="{{ lp.player }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface-2);border:2.5px solid {{ team_color|default:'#19D3C5' }};box-shadow:0 3px 10px rgba(0,0,0,0.45)">
-                      <div class="pitch-player-shirt" style="display:none;background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
-                    {% else %}
-                      <div class="pitch-player-shirt" style="background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
-                    {% endif %}
-                    <span class="num" style="position:absolute;bottom:-4px;inset-inline-end:-4px;background:{{ team_color|default:'#0f172a' }};color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff">{{ lp.shirt_number|default:"-" }}</span>
-                    {% if lp.subbed_out_minute %}<span class="num" title="{% trans 'خرج بالتبديل' %}" style="position:absolute;top:-5px;inset-inline-start:-6px;background:var(--danger);color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:99px">🔻{{ lp.subbed_out_minute }}'</span>{% endif %}
-                  </div>
-                  <span class="pitch-player-label">{{ lp.player }}</span>
-                </a>
-              {% endif %}
+            {% for row in pitch_rows %}
+              <div style="position:relative;z-index:2;display:flex;justify-content:space-evenly;align-items:flex-start;gap:6px;width:100%">
+                {% for lp in row %}
+                  <a href="{% url 'players:detail' lp.player.pk %}" class="pitch-player-node" style="position:relative;top:auto;left:auto;transform:none;flex:1;max-width:110px;text-decoration:none;color:inherit">
+                    <div style="position:relative;width:44px;height:44px;margin:0 auto">
+                      {% if lp.player.avatar_url %}
+                        <img src="{{ lp.player.avatar_url|tsdb_img:'tiny' }}" alt="{{ lp.player }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--surface-2);border:2.5px solid {{ team_color|default:'#19D3C5' }};box-shadow:0 3px 10px rgba(0,0,0,0.45)">
+                        <div class="pitch-player-shirt" style="display:none;background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
+                      {% else %}
+                        <div class="pitch-player-shirt" style="background:{{ team_color|default:'#1D4ED8' }}">{{ lp.shirt_number|default:"-" }}</div>
+                      {% endif %}
+                      <span class="num" style="position:absolute;bottom:-4px;inset-inline-end:-4px;background:{{ team_color|default:'#0f172a' }};color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:99px;border:1.5px solid #fff">{{ lp.shirt_number|default:"-" }}</span>
+                      {% if lp.subbed_out_minute %}<span class="num" title="{% trans 'خرج بالتبديل' %}" style="position:absolute;top:-5px;inset-inline-start:-6px;background:var(--danger);color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:99px">🔻{{ lp.subbed_out_minute }}'</span>{% endif %}
+                    </div>
+                    <span class="pitch-player-label" style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block">{{ lp.player }}</span>
+                  </a>
+                {% endfor %}
+              </div>
             {% endfor %}
           </div>
         {% endwith %}

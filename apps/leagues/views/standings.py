@@ -12,7 +12,11 @@ from django.views.generic import DetailView
 from apps.core.mixins import DashboardPermissionMixin
 from apps.leagues.forms import ManualStandingEditForm
 from apps.leagues.models import League, Standing
-from apps.leagues.selectors.standings import get_current_season, get_season_standings
+from apps.leagues.selectors.standings import (
+    enrich_standings_with_form,
+    get_current_season,
+    get_season_standings,
+)
 from apps.leagues.services.standing_service import manual_update_standing, toggle_league_active
 from apps.players.models import Player
 from apps.teams.models import Team
@@ -25,7 +29,7 @@ class LeagueStandingsView(DashboardPermissionMixin, DetailView):
     permission_required = "leagues.view_league"
 
     def get_queryset(self):
-        return League.objects.only("id", "name", "name_ar", "country", "country_name", "category")
+        return League.objects.only("id", "name", "name_ar", "country", "country_name", "category", "logo_url")
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         ctx = super().get_context_data(**kwargs)
@@ -53,7 +57,7 @@ class LeagueStandingsView(DashboardPermissionMixin, DetailView):
                 .select_related("venue")
                 .only(
                     "id", "name", "name_ar", "short_name", "coach_name", "coach_name_ar",
-                    "country", "colors", "venue__id", "venue__name",
+                    "country", "colors", "logo_url", "venue__id", "venue__name",
                 )
                 .order_by("name")
             )
@@ -72,8 +76,8 @@ class LeagueStandingsView(DashboardPermissionMixin, DetailView):
                 league.matches.select_related("home_team", "away_team")
                 .only(
                     "id", "league_id", "kickoff_at", "status", "minute", "clock_display", "home_score", "away_score",
-                    "home_team__id", "home_team__name", "home_team__name_ar",
-                    "away_team__id", "away_team__name", "away_team__name_ar",
+                    "home_team__id", "home_team__name", "home_team__name_ar", "home_team__logo_url",
+                    "away_team__id", "away_team__name", "away_team__name_ar", "away_team__logo_url",
                 )
                 .order_by("-kickoff_at")
             )
@@ -87,7 +91,9 @@ class LeagueStandingsView(DashboardPermissionMixin, DetailView):
             page_obj = Paginator(m_qs, per_page).get_page(self.request.GET.get("page"))
             ctx.update({"matches": page_obj.object_list, "page_obj": page_obj, "is_paginated": page_obj.has_other_pages()})
         else:
-            ctx["standings"] = get_season_standings(season)
+            rows = list(get_season_standings(season))
+            ctx["standings"] = rows
+            ctx["standings_summary"] = enrich_standings_with_form(league, rows)
         return ctx
 
 

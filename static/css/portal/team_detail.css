@@ -1,0 +1,204 @@
+/* Public User Portal Team Detail — Pro Hero, Real Club & Player Photos, SVG Form & Winner Highlights */
+
+.tm-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--pt-surface), color-mix(in srgb, var(--tm-c, var(--pt-primary)) 16%, var(--pt-surface)));
+  border: 1px solid var(--pt-border);
+  border-radius: 20px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.tm-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--tm-c, var(--pt-primary)), var(--pt-primary));
+}
+
+.tm-left { display: flex; align-items: center; gap: 16px; }
+
+.tm-crest {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: var(--pt-surface-2);
+  border: 2px solid var(--pt-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--pt-primary);
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.tm-title { margin: 0; font-size: clamp(21px, 2.5vw, 29px); font-weight: 900; line-height: 1.2; }
+
+.tm-meta {
+  font-size: 12px;
+  color: var(--pt-muted);
+  font-weight: 700;
+  margin-top: 7px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pt-surface-2);
+  border: 1px solid var(--pt-border);
+}
+
+/* SVG Form Icons */
+.tm-form-row { display: flex; gap: 6px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+
+.tm-form-icon {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: transform 0.15s ease;
+}
+
+.tm-form-icon:hover { transform: scale(1.12); }
+.tm-form-icon.W { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 2px 7px rgba(22, 163, 74, 0.35); }
+.tm-form-icon.D { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 2px 7px rgba(245, 158, 11, 0.3); }
+.tm-form-icon.L { background: linear-gradient(135deg, #f43f5e, #dc2626); box-shadow: 0 2px 7px rgba(220, 38, 38, 0.32); }
+
+/* Club & League Logos inside Match / Standings Rows */
+.tm-club-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.tm-lg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--pt-muted);
+  margin-top: 3px;
+}
+
+.tm-lg-badge img { width: 14px; height: 14px; object-fit: contain; }
+
+/* Winner / Loser Highlights */
+.hm-team.is-winner .hm-team-name { color: #4ade80; font-weight: 900; }
+.hm-team.is-loser .hm-team-name { opacity: 0.56; }
+.tm-win-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+  flex-shrink: 0;
+}
+
+.hm-score-box .sc-win { color: #4ade80; font-weight: 900; }
+.hm-score-box .sc-lose { opacity: 0.55; }
+
+/* Squad Cards with Real Player Photos */
+.tm-squad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.tm-player-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--pt-surface-2);
+  border: 1px solid var(--pt-border);
+  transition: border-color 0.16s, transform 0.16s;
+}
+
+.tm-player-card:hover { border-color: var(--pt-primary); transform: translateY(-2px); }
+
+.tm-p-avatar-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.tm-p-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--pt-surface);
+  border: 2px solid var(--pt-border);
+}
+
+.tm-p-avatar-fallback {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pt-primary) 18%, var(--pt-surface));
+  border: 2px solid var(--pt-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--pt-primary);
+}
+
+.tm-p-num-badge {
+  position: absolute;
+  bottom: -3px;
+  left: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--pt-primary);
+  color: #03151e;
+  font-size: 10px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--pt-surface-2);
+}
+
+/* Sidebar Info Cards */
+.tm-info-list { display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.tm-info-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--pt-surface-2);
+  border: 1px solid var(--pt-border);
+}
+.tm-coach-img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--pt-border); flex-shrink: 0; }

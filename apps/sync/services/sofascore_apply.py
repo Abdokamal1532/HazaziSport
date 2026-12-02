@@ -16,15 +16,26 @@ from apps.sync.services.sofascore_incidents import (
 )
 from apps.teams.services.squad_enrich import clean_club_name
 
+_COL_SLOTS: dict[int, tuple[int, ...]] = {
+    1: (3,),
+    2: (2, 4),
+    3: (1, 3, 5),
+    4: (1, 2, 4, 5),
+    5: (1, 2, 3, 4, 5),
+}
+
 
 def _grid_for_index(idx: int, formation: str) -> tuple[int, int]:
-    """Map 0-based starter index to (row, col) on a 5-row pitch grid."""
+    """Map 0-based starter index to unique (row, col) on a 5-row pitch grid (no banker-rounding overlap)."""
     if idx == 0:
         return 1, 3
     lines, cursor = [int(x) for x in formation.split("-") if x.isdigit()] or [4, 3, 3], 1
     for row_i, count in enumerate(lines, start=2):
         if idx < cursor + count:
-            return min(5, row_i), max(1, min(5, round(1 + (idx - cursor + 0.5) * 4 / max(1, count))))
+            pos_i = idx - cursor
+            slots = _COL_SLOTS.get(count)
+            col = slots[pos_i] if slots and pos_i < len(slots) else max(1, min(5, pos_i + 1))
+            return min(5, row_i), col
         cursor += count
     return 5, 3
 

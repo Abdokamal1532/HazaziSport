@@ -1,30 +1,71 @@
 {% extends "layouts/dashboard.html" %}
 {% load static i18n ui_tags %}
 
-{% block title %}{{ league }} — {% trans "البطولة | هزازي سبورت" %}{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/matches.css' %}">{% endblock %}
+{% block title %}{{ league.name_ar|default:league.name }} — {% trans "جدول الترتيب | هزازي سبورت" %}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/pages/matches.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/league_standings.css' %}">
+{% endblock %}
 {% block breadcrumbs %}
   <span class="breadcrumb-sep">/</span><a href="{% url 'leagues:list' %}">{% trans "الدوريات والكؤوس" %}</a>
-  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ league }}</span>
+  <span class="breadcrumb-sep">/</span><span class="breadcrumb-current">{{ league.name_ar|default:league.name }}</span>
 {% endblock %}
 
 {% block content %}
-<div class="page-header pro-anim">
-  <div style="display:flex;align-items:center;gap:14px">
-    <span class="pro-mono lg" style="--mono-c:#6366F1">{{ league.country|default:"LG"|slice:":3"|upper }}</span>
-    <div>
-      <h1 class="page-title">{{ league.name_ar|default:league.name }}</h1>
-      <p class="page-subtitle">
-        {{ league.country_name|default:league.country|default:"—" }} · {{ league.get_category_display }}
-        {% if season %}· {% trans "الموسم:" %} <strong class="num">{{ season.label }}</strong>{% endif %}
-      </p>
+<header class="ls-hero pro-anim">
+  <div class="ls-hero-top">
+    <div class="ls-hero-brand">
+      <div class="ls-league-crest">
+        {% if league.logo_url %}
+          <img src="{{ league.logo_url }}" alt="{{ league.name_ar|default:league.name }}" loading="lazy"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+          <span class="pro-mono lg" style="display:none;--mono-c:#6366F1">{{ league.country|default:"LG"|slice:":3"|upper }}</span>
+        {% else %}
+          <span class="pro-mono lg" style="--mono-c:#6366F1">{{ league.country|default:"LG"|slice:":3"|upper }}</span>
+        {% endif %}
+      </div>
+      <div>
+        <h1 class="ls-league-title">{{ league.name_ar|default:league.name }}</h1>
+        <div class="ls-meta-pills">
+          <span class="ls-pill">🌍 {{ league.country_name|default:league.country|default:"—" }}</span>
+          <span class="ls-pill">🏆 {{ league.get_category_display }}</span>
+          {% if season %}
+            <span class="ls-pill season num">📅 {% trans "الموسم" %} {{ season.label }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="{% url 'leagues:edit' league.pk %}" class="btn btn-primary btn-sm">{% ui_icon "edit-3" 14 %} {% trans "تعديل البطولة" %}</a>
+      <a href="{% url 'leagues:list' %}" class="btn btn-secondary btn-sm">→ {% trans "كل البطولات" %}</a>
     </div>
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a href="{% url 'leagues:edit' league.pk %}" class="btn btn-primary btn-sm">{% ui_icon "edit-3" 14 %} {% trans "تعديل البطولة" %}</a>
-    <a href="{% url 'leagues:list' %}" class="btn btn-secondary btn-sm">→ {% trans "كل البطولات" %}</a>
-  </div>
-</div>
+
+  {% if tab == 'standings' and standings_summary and standings_summary.teams_count %}
+    <div class="ls-kpis">
+      <div class="ls-kpi">
+        <span class="ls-kpi-label">🥇 {% trans "المتصدر الحالي" %}</span>
+        <span class="ls-kpi-val accent">
+          {{ standings_summary.leader.team.name_ar|default:standings_summary.leader.team.name }}
+          <small class="num" style="font-size:12px;opacity:.85">({{ standings_summary.leader.points }} {% trans "نقطة" %})</small>
+        </span>
+      </div>
+      <div class="ls-kpi">
+        <span class="ls-kpi-label">🛡️ {% trans "الأندية المشاركة" %}</span>
+        <span class="ls-kpi-val num">{{ standings_summary.teams_count }}</span>
+      </div>
+      <div class="ls-kpi">
+        <span class="ls-kpi-label">⚽ {% trans "المباريات الملعوبة" %}</span>
+        <span class="ls-kpi-val num">{{ standings_summary.total_matches }}</span>
+      </div>
+      <div class="ls-kpi">
+        <span class="ls-kpi-label">🔥 {% trans "إجمالي الأهداف" %}</span>
+        <span class="ls-kpi-val num">{{ standings_summary.total_goals }}</span>
+      </div>
+    </div>
+  {% endif %}
+</header>
 
 <nav class="tabs-nav">
   <a href="?tab=standings" class="tab-btn {% if tab == 'standings' %}active{% endif %}">🏆 {% trans "1. جدول الترتيب" %}</a>
@@ -33,52 +74,91 @@
 </nav>
 
 {% if tab == 'standings' %}
-  <section class="card pro-anim" style="padding:var(--sp-4)">
-    <div style="display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:14px;flex-wrap:wrap">
-      <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent)"></i> {% trans "دوري الأبطال" %}</span>
-      <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--warning)"></i> {% trans "بطولات قارية" %}</span>
-      <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--danger)"></i> {% trans "منطقة الهبوط" %}</span>
+  <section class="ls-table-card pro-anim">
+    <div class="ls-card-head">
+      <div style="font-weight:800;font-size:15px">📊 {% trans "جدول الترتيب الرسمي" %}</div>
+      <div class="ls-legend">
+        <span class="ls-legend-chip"><i class="ls-dot ucl"></i> {% trans "دوري الأبطال" %}</span>
+        <span class="ls-legend-chip"><i class="ls-dot uel"></i> {% trans "بطولات قارية" %}</span>
+        <span class="ls-legend-chip"><i class="ls-dot rel"></i> {% trans "منطقة الهبوط" %}</span>
+      </div>
     </div>
+
     {% if standings %}
       <div class="table-wrap">
-        <table class="data-table responsive-cards">
+        <table class="ls-table">
           <thead>
-            <tr><th>#</th><th>{% trans "الفريق" %}</th><th>{% trans "لعب" %}</th><th>{% trans "ف" %}</th><th>{% trans "ت" %}</th><th>{% trans "خ" %}</th><th>{% trans "له" %}</th><th>{% trans "عليه" %}</th><th>{% trans "الفارق" %}</th><th>{% trans "النقاط" %}</th><th>{% trans "آخر 5" %}</th><th>{% trans "تعديل يدوي" %}</th></tr>
+            <tr>
+              <th style="width:56px">#</th>
+              <th class="col-team">{% trans "الفريق" %}</th>
+              <th>{% trans "لعب" %}</th>
+              <th>{% trans "ف" %}</th>
+              <th>{% trans "ت" %}</th>
+              <th>{% trans "خ" %}</th>
+              <th>{% trans "له" %}</th>
+              <th>{% trans "عليه" %}</th>
+              <th>{% trans "الفارق" %}</th>
+              <th>{% trans "النقاط" %}</th>
+              <th style="min-width:165px">{% trans "آخر 5 مباريات" %}</th>
+            </tr>
           </thead>
           <tbody>
             {% for row in standings %}
-              <tr style="box-shadow:inset -4px 0 0 {% if row.zone == 'ucl' %}var(--accent){% elif row.zone == 'uel' %}var(--warning){% elif row.zone == 'rel' %}var(--danger){% else %}transparent{% endif %}">
-                <td data-label="#" class="score-num">{{ row.rank }}</td>
-                <td data-label="{% trans 'الفريق' %}">
-                  <a href="{% url 'teams:detail' row.team.pk %}" style="display:flex;align-items:center;gap:8px;font-weight:700">
-                    <span class="pro-mono" style="--mono-c:{{ row.team.primary_color|default:'#0EA5E9' }}">{{ row.team.short_name|default:row.team.name|slice:":3"|upper }}</span>
-                    <span>{{ row.team }}</span>
-                    {% if row.is_manual %}<span title="{{ row.manual_edit_reason }}">🔒</span>{% endif %}
+              <tr class="{% if row.zone == 'ucl' %}ls-row-ucl{% elif row.zone == 'uel' %}ls-row-uel{% elif row.zone == 'rel' %}ls-row-rel{% endif %}">
+                <td>
+                  <span class="ls-rank num {% if row.rank == 1 %}r1{% elif row.zone == 'ucl' %}ucl{% elif row.zone == 'uel' %}uel{% elif row.zone == 'rel' %}rel{% endif %}">
+                    {{ row.rank }}
+                  </span>
+                </td>
+                <td>
+                  <a href="{% url 'teams:detail' row.team.pk %}" class="ls-team-link">
+                    <span class="ls-team-logo">
+                      {% if row.team.logo_url %}
+                        <img src="{{ row.team.logo_url }}" alt="{{ row.team }}" loading="lazy"
+                             onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                        <span class="pro-mono" style="display:none;--mono-c:{{ row.team.primary_color|default:'#0EA5E9' }}">{{ row.team.short_name|default:row.team.name|slice:":3"|upper }}</span>
+                      {% else %}
+                        <span class="pro-mono" style="--mono-c:{{ row.team.primary_color|default:'#0EA5E9' }}">{{ row.team.short_name|default:row.team.name|slice:":3"|upper }}</span>
+                      {% endif %}
+                    </span>
+                    <div>
+                      <div class="ls-team-name">{{ row.team.name_ar|default:row.team.name }}</div>
+                      {% if row.team.short_name %}<div class="ls-team-code">{{ row.team.short_name }}</div>{% endif %}
+                    </div>
                   </a>
                 </td>
-                <td data-label="{% trans 'لعب' %}" class="num">{{ row.played }}</td>
-                <td data-label="{% trans 'ف' %}" class="num">{{ row.won }}</td>
-                <td data-label="{% trans 'ت' %}" class="num">{{ row.drawn }}</td>
-                <td data-label="{% trans 'خ' %}" class="num">{{ row.lost }}</td>
-                <td data-label="{% trans 'له' %}" class="num">{{ row.goals_for }}</td>
-                <td data-label="{% trans 'عليه' %}" class="num">{{ row.goals_against }}</td>
-                <td data-label="{% trans 'الفارق' %}" class="num">{{ row.goal_diff }}</td>
-                <td data-label="{% trans 'النقاط' %}" class="score-num" style="color:var(--primary);font-size:16px">{{ row.points }}</td>
-                <td data-label="{% trans 'آخر 5' %}">
-                  <div style="display:flex;gap:4px">
-                    {% for ch in row.form %}
-                      <span class="form-circle {{ ch }}" style="width:20px;height:20px;font-size:10px">{% if ch == 'W' %}✔{% elif ch == 'L' %}✖{% else %}–{% endif %}</span>
+                <td class="num" style="font-weight:700">{{ row.played }}</td>
+                <td class="num ls-won">{{ row.won }}</td>
+                <td class="num" style="color:var(--muted);font-weight:700">{{ row.drawn }}</td>
+                <td class="num ls-lost">{{ row.lost }}</td>
+                <td class="num">{{ row.goals_for }}</td>
+                <td class="num">{{ row.goals_against }}</td>
+                <td class="num">
+                  <span class="ls-gd {% if row.goal_diff > 0 %}pos{% elif row.goal_diff < 0 %}neg{% else %}zero{% endif %}">
+                    {% if row.goal_diff > 0 %}+{{ row.goal_diff }}{% else %}{{ row.goal_diff }}{% endif %}
+                  </span>
+                </td>
+                <td class="num"><span class="ls-pts">{{ row.points }}</span></td>
+                <td>
+                  <div class="ls-form" aria-label="{% trans 'آخر 5 مباريات' %}">
+                    {% for item in row.form_items %}
+                      <span class="ls-form-icon {{ item.css }}" title="{{ item.label }}">
+                        {% if item.code == 'W' %}
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        {% elif item.code == 'L' %}
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        {% else %}
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        {% endif %}
+                      </span>
+                    {% empty %}
+                      <span class="ls-form-empty" title="{% trans 'لا توجد مباريات منتهية بعد' %}"></span>
+                      <span class="ls-form-empty"></span>
+                      <span class="ls-form-empty"></span>
+                      <span class="ls-form-empty"></span>
+                      <span class="ls-form-empty"></span>
                     {% endfor %}
                   </div>
-                </td>
-                <td data-label="{% trans 'تعديل' %}">
-                  <form method="post" action="{% url 'leagues:standing_edit' row.pk %}" style="display:flex;gap:4px;align-items:center">
-                    {% csrf_token %}
-                    <input type="number" name="points" value="{{ row.points }}" class="input num" style="width:62px;min-height:32px;padding:4px" aria-label="النقاط">
-                    <input type="hidden" name="goal_diff" value="{{ row.goal_diff }}">
-                    <input type="text" name="reason" placeholder="{% trans 'السبب...' %}" required class="input" style="width:110px;min-height:32px;padding:4px;font-size:11px">
-                    <button type="submit" class="btn btn-secondary btn-sm">{% trans "حفظ" %}</button>
-                  </form>
                 </td>
               </tr>
             {% endfor %}
@@ -86,7 +166,9 @@
         </table>
       </div>
     {% else %}
-      {% include "components/empty_state.html" with icon_name="award" title="لا يوجد جدول ترتيب لهذا الموسم — يمكنك استعراض الأندية المشاركة أو المباريات من التبويبات بالأعلى" %}
+      <div style="padding:28px">
+        {% include "components/empty_state.html" with icon_name="award" title="لا يوجد جدول ترتيب لهذا الموسم — يمكنك استعراض الأندية المشاركة أو المباريات من التبويبات بالأعلى" %}
+      </div>
     {% endif %}
   </section>
 
@@ -107,7 +189,15 @@
       {% for team in clubs %}
         <article class="pro-card">
           <div style="display:flex;align-items:center;gap:12px">
-            <span class="pro-mono lg" style="--mono-c:{{ team.primary_color|default:'#0EA5E9' }}">{{ team.short_name|default:team.name|slice:":3"|upper }}</span>
+            <span class="ls-team-logo" style="width:46px;height:46px;border-radius:12px">
+              {% if team.logo_url %}
+                <img src="{{ team.logo_url }}" alt="{{ team }}" loading="lazy"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                <span class="pro-mono" style="display:none;--mono-c:{{ team.primary_color|default:'#0EA5E9' }}">{{ team.short_name|default:team.name|slice:":3"|upper }}</span>
+              {% else %}
+                <span class="pro-mono" style="--mono-c:{{ team.primary_color|default:'#0EA5E9' }}">{{ team.short_name|default:team.name|slice:":3"|upper }}</span>
+              {% endif %}
+            </span>
             <div>
               <h3 style="font-size:16px;font-weight:800;margin:0">{{ team.name_ar|default:team.name }}</h3>
               <div style="font-size:12px;color:var(--muted)">{{ team.coach_name_ar|default:team.coach_name|default:"—" }} · {{ team.country|default:"—" }}</div>
@@ -151,11 +241,45 @@
   </section>
   <section class="pro-stagger" style="display:flex;flex-direction:column;gap:10px">
     {% for m in matches %}
-      <a href="{% url 'matches:detail' m.pk %}" class="pro-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;text-decoration:none;color:inherit;padding:12px 16px">
-        <span class="num" style="font-size:12px;color:var(--muted)">📅 {{ m.kickoff_at|jordan_time }} الأردن · {{ m.kickoff_at|date:"H:i" }} UTC</span>
-        <strong>{{ m.home_team }} × {{ m.away_team }}</strong>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="match-score-pill" style="color:var(--primary)">{% if m.home_score is not None %}{{ m.home_score }} - {{ m.away_score }}{% else %}VS{% endif %}</span>
+      <a href="{% url 'matches:detail' m.pk %}" class="ls-match-card">
+        <div class="ls-match-meta num">
+          <strong style="color:var(--text);font-size:12.5px">📅 {{ m.kickoff_at|jordan_time }}</strong>
+          <span>الأردن · {{ m.kickoff_at|date:"H:i" }} UTC</span>
+        </div>
+
+        <div class="ls-match-board">
+          <div class="ls-m-side home {% if m.status == 'finished' and m.home_score is not None and m.away_score is not None %}{% if m.home_score > m.away_score %}winner{% elif m.home_score < m.away_score %}loser{% endif %}{% endif %}">
+            {% if m.status == 'finished' and m.home_score is not None and m.away_score is not None and m.home_score > m.away_score %}
+              <span class="ls-win-dot" title="{% trans 'الفائز' %}"></span>
+            {% endif %}
+            <span>{{ m.home_team.name_ar|default:m.home_team.name }}</span>
+            {% if m.home_team.logo_url %}
+              <img src="{{ m.home_team.logo_url }}" alt="" class="ls-m-logo" loading="lazy" onerror="this.style.display='none'">
+            {% endif %}
+          </div>
+
+          <div class="ls-score-pill num {% if m.is_live_now %}live{% endif %}">
+            {% if m.home_score is not None and m.away_score is not None %}
+              <span class="{% if m.status == 'finished' %}{% if m.home_score > m.away_score %}sc-win{% elif m.home_score < m.away_score %}sc-lose{% endif %}{% endif %}">{{ m.home_score }}</span>
+              <span class="sc-sep">-</span>
+              <span class="{% if m.status == 'finished' %}{% if m.away_score > m.home_score %}sc-win{% elif m.away_score < m.home_score %}sc-lose{% endif %}{% endif %}">{{ m.away_score }}</span>
+            {% else %}
+              <span style="font-size:13px;color:var(--muted)">VS</span>
+            {% endif %}
+          </div>
+
+          <div class="ls-m-side away {% if m.status == 'finished' and m.home_score is not None and m.away_score is not None %}{% if m.away_score > m.home_score %}winner{% elif m.away_score < m.home_score %}loser{% endif %}{% endif %}">
+            {% if m.away_team.logo_url %}
+              <img src="{{ m.away_team.logo_url }}" alt="" class="ls-m-logo" loading="lazy" onerror="this.style.display='none'">
+            {% endif %}
+            <span>{{ m.away_team.name_ar|default:m.away_team.name }}</span>
+            {% if m.status == 'finished' and m.home_score is not None and m.away_score is not None and m.away_score > m.home_score %}
+              <span class="ls-win-dot" title="{% trans 'الفائز' %}"></span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="ls-match-status">
           <span class="badge {% if m.is_live_now %}badge-live{% else %}badge-finished{% endif %}">{{ m.clock_badge_text }}</span>
         </div>
       </a>

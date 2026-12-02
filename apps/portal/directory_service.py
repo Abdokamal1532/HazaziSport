@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.editorial.models import Article
 from apps.leagues.models import League, Season, Standing
+from apps.leagues.selectors.standings import enrich_standings_with_form
 from apps.matches.models import Match
 from apps.portal.context_processors import COMPETITION_GROUPS_META
 
@@ -59,7 +60,7 @@ def get_competitions_page_data(*, category: str = "", q: str = "") -> dict[str, 
 
 def get_league_detail_data(slug: str, season_id: str = "") -> dict[str, Any]:
     """Load full League Detail page (Seasons, Standings, Fixtures, Results, Teams, News)."""
-    cache_key = f"portal:league_v1:{slug}:{season_id}"
+    cache_key = f"portal:league_v2:{slug}:{season_id}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
@@ -80,10 +81,11 @@ def get_league_detail_data(slug: str, season_id: str = "") -> dict[str, Any]:
             .only(
                 "id", "rank", "played", "won", "drawn", "lost", "goals_for", "goals_against",
                 "goal_diff", "points", "form", "zone",
-                "team__id", "team__name", "team__name_ar", "team__logo_url",
+                "team__id", "team__name", "team__name_ar", "team__short_name", "team__logo_url",
             )
             .order_by("rank", "-points")[:40]
         )
+    standings_summary = enrich_standings_with_form(league, standings)
 
     base_mq = (
         Match.objects.filter(league_id=league.pk, is_hidden=False)
@@ -128,6 +130,7 @@ def get_league_detail_data(slug: str, season_id: str = "") -> dict[str, Any]:
         "seasons": seasons,
         "active_season": active_season,
         "standings": standings,
+        "standings_summary": standings_summary,
         "upcoming_matches": upcoming_matches,
         "recent_results": recent_results,
         "teams": list(teams_map.values())[:40],

@@ -5,42 +5,11 @@
 {% block meta_description %}تابع مباريات نادي {{ team.name_ar|default:team.name }}، قائمة اللاعبين، الترتيب في البطولات، وأحدث الأخبار على هزازي سبورت.{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/portal/home.css' %}">
-<style>
-  .tm-hero {
-    background:linear-gradient(135deg,var(--pt-surface),color-mix(in srgb,var(--pt-primary) 12%,var(--pt-surface)));
-    border:1px solid var(--pt-border); border-radius:20px; padding:20px; margin-bottom:18px;
-    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
-  }
-  .tm-left { display:flex; align-items:center; gap:14px; }
-  .tm-crest {
-    width:64px; height:64px; border-radius:18px; background:var(--pt-surface-2); border:2px solid var(--pt-border);
-    display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:var(--pt-primary);
-  }
-  .tm-title { margin:0; font-size:clamp(20px,2.5vw,28px); font-weight:900; }
-  .tm-meta { font-size:12px; color:var(--pt-muted); font-weight:700; margin-top:4px; display:flex; gap:12px; flex-wrap:wrap; }
-  .tm-form-row { display:flex; gap:5px; align-items:center; margin-top:8px; }
-  .tm-form-dot {
-    width:24px; height:24px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center;
-    font-size:11px; font-weight:900; color:#fff;
-  }
-  .tm-form-W { background:#10b981; }
-  .tm-form-D { background:#f59e0b; color:#111827; }
-  .tm-form-L { background:#ef4444; }
-  .tm-squad-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(195px,1fr)); gap:10px; margin-bottom:16px; }
-  .tm-player-card {
-    display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px;
-    background:var(--pt-surface-2); border:1px solid var(--pt-border); transition:border-color .16s, transform .16s;
-  }
-  .tm-player-card:hover { border-color:var(--pt-primary); transform:translateY(-1px); }
-  .tm-p-num {
-    width:32px; height:32px; border-radius:10px; background:var(--pt-surface); border:1px solid var(--pt-border);
-    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:12px; color:var(--pt-primary); flex-shrink:0;
-  }
-</style>
+<link rel="stylesheet" href="{% static 'css/portal/team_detail.css' %}">
 {% endblock %}
 
 {% block portal_content %}
-<section class="tm-hero">
+<section class="tm-hero" style="--tm-c:{{ team.primary_color|default:'#0ea5e9' }}">
   <div class="tm-left">
     <div class="tm-crest">
       {% if team.logo_url %}
@@ -53,14 +22,25 @@
     <div>
       <h1 class="tm-title">{{ team.name_ar|default:team.name }}</h1>
       <div class="tm-meta">
-        <span>🌍 {{ team.country|default:"—" }}</span>
-        {% if team.venue %}<span>🏟️ {{ team.venue.name }}{% if team.venue.city %} ({{ team.venue.city }}){% endif %}</span>{% endif %}
-        <span>👥 {{ players_total }} لاعب</span>
+        <span class="tm-pill">🌍 {{ team.country|default:"—" }}</span>
+        {% if team.venue %}<span class="tm-pill">🏟️ {{ team.venue.name }}</span>{% endif %}
+        {% if team.founded %}<span class="tm-pill">📅 تأسس {{ team.founded }}</span>{% endif %}
+        <span class="tm-pill">👥 {{ players_total }} لاعب</span>
       </div>
       {% if form_badges %}
         <div class="tm-form-row">
-          <span class="pt-muted" style="font-size:11px;font-weight:800;margin-left:4px">آخر 5 مباريات:</span>
-          {% for f in form_badges %}<span class="tm-form-dot tm-form-{{ f }}">{{ f }}</span>{% endfor %}
+          <span class="pt-muted" style="font-size:11.5px;font-weight:800;margin-left:4px">آخر 5 مباريات:</span>
+          {% for f in form_badges %}
+            <span class="tm-form-icon {{ f }}" title="{% if f == 'W' %}فوز{% elif f == 'L' %}خسارة{% else %}تعادل{% endif %}">
+              {% if f == 'W' %}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              {% elif f == 'L' %}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              {% else %}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              {% endif %}
+            </span>
+          {% endfor %}
         </div>
       {% endif %}
     </div>
@@ -89,19 +69,30 @@
                 <button type="button" class="hm-fav-btn" data-fav-match="{{ m.pk }}">☆</button>
                 <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-home">
                   <span class="hm-team-name">{{ m.home_team.name_ar|default:m.home_team.name }}</span>
-                  <span class="hm-team-mono">{{ m.home_team.name|slice:":2"|upper }}</span>
+                  {% if m.home_team.logo_url %}
+                    <img src="{{ m.home_team.logo_url }}" alt="" class="tm-club-img" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                    <span class="hm-team-mono" style="display:none">{{ m.home_team.name|slice:":2"|upper }}</span>
+                  {% else %}
+                    <span class="hm-team-mono">{{ m.home_team.name|slice:":2"|upper }}</span>
+                  {% endif %}
                 </a>
                 <a href="{% url 'portal:match_detail' m.pk %}" class="hm-center">
                   {% if m.status == 'scheduled' %}
                     <span class="hm-kickoff" data-utc-time="{{ m.kickoff_at|date:'c' }}">{{ m.kickoff_at|date:"H:i" }}</span>
                     <span class="hm-status-sub">{{ m.kickoff_at|date:"m-d" }}</span>
                   {% else %}
-                    <div class="hm-score-box"><span data-home-score>{{ m.home_score|default:0 }}</span>-<span data-away-score>{{ m.away_score|default:0 }}</span></div>
+                    <div class="hm-score-box" style="direction:rtl"><span data-home-score>{{ m.home_score|default:0 }}</span>-<span data-away-score>{{ m.away_score|default:0 }}</span></div>
                     <span class="hm-clock-pill live" data-clock-badge>{{ m.clock_badge_text }}</span>
                   {% endif %}
+                  {% if m.league %}<span class="tm-lg-badge">{{ m.league.name_ar|default:m.league.name|truncatechars:20 }}</span>{% endif %}
                 </a>
                 <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-away">
-                  <span class="hm-team-mono">{{ m.away_team.name|slice:":2"|upper }}</span>
+                  {% if m.away_team.logo_url %}
+                    <img src="{{ m.away_team.logo_url }}" alt="" class="tm-club-img" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                    <span class="hm-team-mono" style="display:none">{{ m.away_team.name|slice:":2"|upper }}</span>
+                  {% else %}
+                    <span class="hm-team-mono">{{ m.away_team.name|slice:":2"|upper }}</span>
+                  {% endif %}
                   <span class="hm-team-name">{{ m.away_team.name_ar|default:m.away_team.name }}</span>
                 </a>
                 <div>{% if m.has_lineups %}📋{% endif %}</div>
@@ -120,17 +111,33 @@
             {% for m in recent_results %}
               <div class="hm-match-row" data-match-id="{{ m.pk }}">
                 <button type="button" class="hm-fav-btn" data-fav-match="{{ m.pk }}">☆</button>
-                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-home">
+                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-home {% if m.home_score is not None and m.away_score is not None %}{% if m.home_score > m.away_score %}is-winner{% elif m.home_score < m.away_score %}is-loser{% endif %}{% endif %}">
+                  {% if m.home_score is not None and m.away_score is not None and m.home_score > m.away_score %}<span class="tm-win-dot" title="الفائز"></span>{% endif %}
                   <span class="hm-team-name">{{ m.home_team.name_ar|default:m.home_team.name }}</span>
-                  <span class="hm-team-mono">{{ m.home_team.name|slice:":2"|upper }}</span>
+                  {% if m.home_team.logo_url %}
+                    <img src="{{ m.home_team.logo_url }}" alt="" class="tm-club-img" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                    <span class="hm-team-mono" style="display:none">{{ m.home_team.name|slice:":2"|upper }}</span>
+                  {% else %}
+                    <span class="hm-team-mono">{{ m.home_team.name|slice:":2"|upper }}</span>
+                  {% endif %}
                 </a>
                 <a href="{% url 'portal:match_detail' m.pk %}" class="hm-center">
-                  <div class="hm-score-box"><span>{{ m.home_score|default:0 }}</span>-<span>{{ m.away_score|default:0 }}</span></div>
+                  <div class="hm-score-box" style="direction:rtl">
+                    <span class="{% if m.home_score is not None and m.away_score is not None %}{% if m.home_score > m.away_score %}sc-win{% elif m.home_score < m.away_score %}sc-lose{% endif %}{% endif %}">{{ m.home_score|default:0 }}</span>
+                    <span>-</span>
+                    <span class="{% if m.home_score is not None and m.away_score is not None %}{% if m.away_score > m.home_score %}sc-win{% elif m.away_score < m.home_score %}sc-lose{% endif %}{% endif %}">{{ m.away_score|default:0 }}</span>
+                  </div>
                   <span class="hm-status-sub">{{ m.kickoff_at|date:"Y-m-d" }}</span>
                 </a>
-                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-away">
-                  <span class="hm-team-mono">{{ m.away_team.name|slice:":2"|upper }}</span>
+                <a href="{% url 'portal:match_detail' m.pk %}" class="hm-team hm-away {% if m.home_score is not None and m.away_score is not None %}{% if m.away_score > m.home_score %}is-winner{% elif m.away_score < m.home_score %}is-loser{% endif %}{% endif %}">
+                  {% if m.away_team.logo_url %}
+                    <img src="{{ m.away_team.logo_url }}" alt="" class="tm-club-img" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                    <span class="hm-team-mono" style="display:none">{{ m.away_team.name|slice:":2"|upper }}</span>
+                  {% else %}
+                    <span class="hm-team-mono">{{ m.away_team.name|slice:":2"|upper }}</span>
+                  {% endif %}
                   <span class="hm-team-name">{{ m.away_team.name_ar|default:m.away_team.name }}</span>
+                  {% if m.home_score is not None and m.away_score is not None and m.away_score > m.home_score %}<span class="tm-win-dot" title="الفائز"></span>{% endif %}
                 </a>
                 <div>{% if m.has_lineups %}📋{% endif %}</div>
               </div>
@@ -149,10 +156,19 @@
             <div class="tm-squad-grid">
               {% for p in grp.players %}
                 <a href="{% url 'portal:player_detail' p.pk %}" class="tm-player-card">
-                  <span class="tm-p-num">{{ p.shirt_number|default:"—" }}</span>
+                  <div class="tm-p-avatar-wrap">
+                    {% if p.thumb %}
+                      <img src="{{ p.thumb }}" alt="{{ p.name_ar|default:p.name }}" class="tm-p-avatar" loading="lazy"
+                           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                      <span class="tm-p-avatar-fallback" style="display:none">{{ p.name|slice:":2"|upper }}</span>
+                    {% else %}
+                      <span class="tm-p-avatar-fallback">{{ p.name|slice:":2"|upper }}</span>
+                    {% endif %}
+                    {% if p.shirt_number is not None %}<span class="tm-p-num-badge">{{ p.shirt_number }}</span>{% endif %}
+                  </div>
                   <div style="min-width:0">
-                    <div style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name_ar|default:p.name }}</div>
-                    <div class="hm-meta-mini">{{ p.position|default:"لاعب" }}{% if p.nationality %} · {{ p.nationality }}{% endif %}</div>
+                    <div style="font-size:13.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name_ar|default:p.name }}</div>
+                    <div class="hm-meta-mini">{{ p.position_detail|default:p.position|default:"لاعب" }}{% if p.nationality %} · {{ p.nationality }}{% endif %}</div>
                   </div>
                 </a>
               {% endfor %}
@@ -171,12 +187,17 @@
             <tbody>
               {% for st in standings %}
                 <tr>
-                  <td class="hm-stand-team"><a href="{% url 'portal:league_detail' st.season.league.slug %}" style="color:var(--pt-primary)">{{ st.season.league.name_ar|default:st.season.league.name }}</a></td>
+                  <td class="hm-stand-team">
+                    <a href="{% url 'portal:league_detail' st.season.league.slug %}" style="display:inline-flex;align-items:center;gap:8px;color:var(--pt-primary);font-weight:800">
+                      {% if st.season.league.logo_url %}<img src="{{ st.season.league.logo_url }}" alt="" width="22" height="22" style="object-fit:contain" loading="lazy" onerror="this.style.display='none'">{% endif %}
+                      <span>{{ st.season.league.name_ar|default:st.season.league.name }}</span>
+                    </a>
+                  </td>
                   <td>{{ st.season.label }}</td>
                   <td><span class="hm-rank top">{{ st.rank }}</span></td>
                   <td>{{ st.played }}</td>
                   <td>{% if st.goal_diff > 0 %}+{% endif %}{{ st.goal_diff }}</td>
-                  <td><strong>{{ st.points }}</strong></td>
+                  <td><strong style="color:var(--pt-primary)">{{ st.points }}</strong></td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -213,15 +234,33 @@
 
   <aside class="hm-side-col">
     <div>{% render_ad "sidebar" %}</div>
-    {% if team.venue %}
-    <section class="hm-card">
-      <h3 class="hm-card-title" style="margin-bottom:8px">🏟️ ملعب النادي</h3>
-      <div style="font-size:13px;display:flex;flex-direction:column;gap:5px">
-        <strong>{{ team.venue.name }}</strong>
-        {% if team.venue.city %}<span class="pt-muted">📍 {{ team.venue.city }}{% if team.venue.country %}, {{ team.venue.country }}{% endif %}</span>{% endif %}
-        {% if team.venue.capacity %}<span class="pt-muted">👥 السعة: {{ team.venue.capacity }} متفرج</span>{% endif %}
-      </div>
-    </section>
+    {% if team.coach_name or team.venue or team.founded %}
+      <section class="hm-card">
+        <h3 class="hm-card-title" style="margin-bottom:12px">🏟️ بطاقة النادي</h3>
+        <div class="tm-info-list">
+          {% if team.coach_name or team.coach_name_ar %}
+            <div class="tm-info-row">
+              {% if team.coach_photo_url %}
+                <img src="{{ team.coach_photo_url }}" alt="" class="tm-coach-img" loading="lazy" onerror="this.style.display='none'">
+              {% endif %}
+              <div>
+                <div class="pt-muted" style="font-size:11px;font-weight:700">المدير الفني</div>
+                <strong>{{ team.coach_name_ar|default:team.coach_name }}</strong>
+              </div>
+            </div>
+          {% endif %}
+          {% if team.venue %}
+            <div class="tm-info-row">
+              <span style="font-size:22px">🏟️</span>
+              <div>
+                <strong>{{ team.venue.name }}</strong>
+                {% if team.venue.city %}<div class="pt-muted" style="font-size:11.5px">📍 {{ team.venue.city }}{% if team.venue.country %}, {{ team.venue.country }}{% endif %}</div>{% endif %}
+                {% if team.venue.capacity %}<div class="pt-muted" style="font-size:11.5px">👥 السعة: {{ team.venue.capacity }} متفرج</div>{% endif %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </section>
     {% endif %}
   </aside>
 </div>
