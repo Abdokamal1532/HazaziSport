@@ -45,8 +45,8 @@ def news_cron_api(request: HttpRequest) -> JsonResponse:
     if not expected and not (request.user.is_authenticated and request.user.is_staff):
         return JsonResponse({"ok": False, "error": "CRON_SECRET not configured"}, status=403)
 
-    raw_max = request.GET.get("max", "0")
-    max_articles = int(raw_max) if raw_max.isdigit() else 0
+    raw_max = request.GET.get("max", "3")
+    max_articles = int(raw_max) if raw_max.isdigit() else 3
     print("[NEWS CRON API] Incoming 5-minute check request -> scanning Yalla Shoot...", flush=True)
     res = sync_yallashoot_news(
         max_articles=max_articles,

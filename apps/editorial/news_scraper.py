@@ -40,6 +40,20 @@ def extract_ys_id(url: str) -> int:
     return int(m.group(1)) if m else 0
 
 
+def _extract_html_hero_urls(client: httpx.Client) -> list[tuple[int, str]]:
+    """Collect hero/featured & latest article URLs from /ar/news HTML (excludes promo/app links)."""
+    r = client.get(YS_NEWS_BASE, timeout=15.0, follow_redirects=True)
+    if r.status_code != 200:
+        return []
+    out: dict[int, str] = {}
+    for raw_href in re.findall(r'href=["\']([^"\']*/ar/news/\d+[^"\']*)["\']', r.text, re.I):
+        full_u = normalize_ys_url(urljoin(YS_NEWS_BASE, raw_href))
+        item_id = extract_ys_id(full_u)
+        if item_id >= 10_000_000 and "download-yalla-shoot" not in full_u.lower():
+            out.setdefault(item_id, full_u)
+    return sorted(out.items(), key=lambda x: x[0], reverse=True)
+
+
 def fetch_new_article_urls(
     client: httpx.Client,
     existing_urls: set[str],
@@ -49,13 +63,22 @@ def fetch_new_article_urls(
     max_articles: int = 0,
     log=None,
 ) -> list[str]:
-    """Walk Yalla Shoot chronological JSON feed (get_news_more?page=N) to catch EVERY new article since last check."""
+    """Combine /ar/news HTML (hero slider) + get_news_more JSON pages to catch EVERY missing/new article."""
     emit = log or (lambda _msg: None)
-    new_urls: list[str] = []
-    seen_ids: set[int] = set()
-    is_cold_start = len(existing_urls) == 0
-    max_saved_id = max((extract_ys_id(u) for u in existing_urls), default=0)
+    existing_ids = {extract_ys_id(u) for u in existing_urls if extract_ys_id(u)}
+    is_cold_start = len(existing_ids) == 0
+    found_map: dict[int, str] = {}
 
+    # 1) Always scan /ar/news HTML first (Yalla Shoot hides Hero/Featured articles from get_news_more!)
+    hero_items = _extract_html_hero_urls(client)
+    hero_new = 0
+    for item_id, full_u in hero_items:
+        if item_id not in existing_ids and full_u not in existing_urls:
+            found_map[item_id] = full_u
+            hero_new += 1
+    emit(f"  [SCAN] HTML /ar/news: {len(hero_items)} articles | missing_new={hero_new}")
+
+    # 2) Walk chronological get_news_more JSON pages (with cache-busting)
     for page_num in range(1, max_pages + 1):
         r = client.get(f"{YS_NEWS_API}?page={page_num}", timeout=15.0, follow_redirects=True)
         if r.status_code != 200:
@@ -64,7 +87,6 @@ def fetch_new_article_urls(
         try:
             items = r.json().get("items") or []
         except ValueError:
-            emit(f"  [SCAN] Page {page_num}: invalid JSON (stopped)")
             break
         if not items:
             break
@@ -74,28 +96,31 @@ def fetch_new_article_urls(
         first_id = int(items[0].get("id") or 0)
         for it in items:
             item_id = int(it.get("id") or 0)
-            if not item_id or item_id in seen_ids:
+            if item_id < 10_000_000:
                 continue
-            seen_ids.add(item_id)
             slug = str(it.get("slug") or "").strip("/")
             raw_link = str(it.get("link") or "").strip()
             full_u = normalize_ys_url(raw_link or f"{YS_NEWS_BASE}/{item_id}/{slug}")
-            if full_u in existing_urls or (max_saved_id and item_id <= max_saved_id):
-                hit_known = True
-                break
-            new_urls.append(full_u)
-            page_new += 1
-            if is_cold_start and initial_limit > 0 and len(new_urls) >= initial_limit:
-                emit(f"  [SCAN] Page {page_num}: {len(items)} items | new={page_new} (cold-start cap={initial_limit})")
-                return new_urls
-            if max_articles > 0 and len(new_urls) >= max_articles:
-                emit(f"  [SCAN] Page {page_num}: {len(items)} items | new={page_new} (max_articles cap={max_articles})")
-                return new_urls
+            if item_id in existing_ids or full_u in existing_urls:
+                if page_num >= 2:
+                    hit_known = True
+                    break
+                continue
+            if item_id not in found_map:
+                found_map[item_id] = full_u
+                page_new += 1
 
         emit(f"  [SCAN] Page {page_num}: {len(items)} items | top_id={first_id} | new={page_new} | caught_up={hit_known}")
-        if hit_known:
+        if hit_known or (page_num == 1 and page_new == 0) or is_cold_start:
             break
-    return new_urls
+
+    # Return newest-first, applying cold-start or batch cap if set
+    ordered = [u for _, u in sorted(found_map.items(), key=lambda x: x[0], reverse=True)]
+    if is_cold_start and initial_limit > 0:
+        return ordered[:initial_limit]
+    if max_articles > 0:
+        return ordered[:max_articles]
+    return ordered
 
 
 def fetch_and_parse_article(client: httpx.Client, url: str) -> dict[str, Any]:
