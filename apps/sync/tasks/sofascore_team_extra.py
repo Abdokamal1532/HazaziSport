@@ -96,7 +96,7 @@ def enrich_top_players_batch(limit: int = 500, *, log: Callable[[str], None] | N
         .order_by("-user_count", "-market_value", "id")[: limit * 2]
     )
     done = 0
-    emit(f"\n⭐ بدء الإثراء العميق لأشهر {limit} نجم (سجل المباريات + الرادار + الانتقالات + المنتخب)...")
+    emit(f"\n[STARS] Starting deep enrich for top {limit} players (Match Log + Radar + Transfers + National)...")
     for p in qs:
         if done >= limit:
             break
@@ -105,7 +105,6 @@ def enrich_top_players_batch(limit: int = 500, *, log: Callable[[str], None] | N
         close_old_connections()
         if maybe_enrich_player(p):
             done += 1
-            if done % 10 == 0 or done == limit:
-                emit(f"  ⭐ تم إثراء {done}/{limit}: {p.name_ar or p.name}")
-    emit(f"  ✅ اكتمل الإثراء العميق للنجوم: {done} لاعب.")
+            emit(f"  [STAR {done}/{limit}] Enriched: {p.name} (Team: {p.team.name if p.team_id and p.team else 'N/A'})")
+    emit(f"  [STARS DONE] Deep-enriched {done} top players.")
     return done

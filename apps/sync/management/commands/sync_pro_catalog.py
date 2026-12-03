@@ -33,10 +33,11 @@ class Command(BaseCommand):
     def handle(self, *args, **options) -> None:
         self.stdout.write(
             self.style.SUCCESS(
-                "🚀 بدء المحرك الاحترافي ذو الأولويات (sync_pro_catalog)\n"
-                f"   الحد الأدنى للمتابعين: {options['min_users']} | المرحلة: {options['stage']} | "
-                f"الإيقاع: {options['delay_min']}–{options['delay_max']}s | "
-                f"استراحة: {int(options['cooldown_secs'])}s كل {options['cooldown_every']} طلب"
+                "[START] Prioritized Pro Catalog Engine (sync_pro_catalog)\n"
+                f"        min_users={options['min_users']} | stage={options['stage']} | "
+                f"enrich_top_players={options['enrich_top_players']} | "
+                f"delay={options['delay_min']}-{options['delay_max']}s | "
+                f"cooldown={int(options['cooldown_secs'])}s every {options['cooldown_every']} reqs"
             )
         )
         try:
@@ -55,15 +56,15 @@ class Command(BaseCommand):
             )
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"\n🎉 اكتمل الكتالوج الاحترافي بنجاح! "
-                    f"البطولات: {res['leagues_done']} | الأندية: {res['teams_synced']} | "
-                    f"اللاعبون: {res['players_synced']} | المباريات: {res['matches_synced']}"
+                    f"\n[COMPLETE] Pro Catalog Sync finished! "
+                    f"Leagues: {res['leagues_done']} | Teams: {res['teams_synced']} | "
+                    f"Players: {res['players_synced']} | Matches: {res['matches_synced']}"
                 )
             )
         except KeyboardInterrupt:
             self.stdout.write(
                 self.style.WARNING(
-                    "\n⏸️ تم الإيقاف اليدوي بأمان — جميع البطولات والأندية المكتملة محفوظة في Checkpoint! "
-                    "شغّل نفس الأمر مجدداً للاستكمال من نفس النقطة."
+                    "\n[PAUSED] Stopped safely (Ctrl+C). All completed leagues & teams are saved in Neon Checkpoint. "
+                    "Re-run the same command to resume."
                 )
             )

@@ -27,8 +27,8 @@ def _ar(obj: dict[str, Any]) -> str:
 
 def _ts_to_date(ts: Any) -> date | None:
     if ts:
-        with suppress(ValueError, TypeError, OSError):
-            return datetime.fromtimestamp(int(ts), tz=UTC).date()
+        with suppress(ValueError, TypeError, OverflowError, OSError):
+            return (datetime(1970, 1, 1, tzinfo=UTC) + timedelta(seconds=int(ts))).date()
     return None
 
 
