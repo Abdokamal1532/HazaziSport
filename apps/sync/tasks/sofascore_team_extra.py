@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import json
+import time
 from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
+from django.conf import settings
 from django.db import close_old_connections
 from django.utils import timezone
 
@@ -15,7 +19,24 @@ from apps.portal.player_enrich import maybe_enrich_player, player_needs_enrich
 from apps.portal.players_service import format_market_value
 from apps.sync.providers.base import ProviderError
 from apps.sync.providers.sofascore import SofaScoreProvider
+from apps.sync.tasks.sofascore_bootstrap import discover_tournaments_dynamic
 from apps.teams.models import Team
+
+
+def load_or_discover_tournaments(provider: SofaScoreProvider, emit: Callable[[str], None]) -> list[dict[str, Any]]:
+    """Cache 278-category discovery list locally for 7 days so restarts never waste 278 requests."""
+    c_path = Path(settings.BASE_DIR) / ".sofascore_tournaments_cache.json"
+    if c_path.exists() and (time.time() - c_path.stat().st_mtime) < 7 * 86400:
+        with suppress(Exception):
+            data = json.loads(c_path.read_text(encoding="utf-8"))
+            if isinstance(data, list) and len(data) > 500:
+                emit(f"[DISCOVER] Loaded {len(data)} tournaments from 7-day local cache (0 HTTP requests!).")
+                return data
+    raw = discover_tournaments_dynamic(provider, max_categories=-1)
+    if raw:
+        with suppress(Exception):
+            c_path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+    return raw
 
 
 def _parse_club_transfers(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

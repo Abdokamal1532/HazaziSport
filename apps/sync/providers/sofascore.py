@@ -108,7 +108,7 @@ class SofaScoreProvider(BaseProvider):
         for attempt in range(len(backoff_waits) + 1):
             if self.calm_mode and self._req_counter > 0 and self._req_counter % self.cooldown_every == 0:
                 if callable(self.on_wait):
-                    self.on_wait(f"⏸️ استراحة تلقائية {int(self.cooldown_seconds)} ثانية بعد {self._req_counter} طلب...")
+                    self.on_wait(f"[COOLDOWN] Auto-rest {int(self.cooldown_seconds)}s after {self._req_counter} requests...")
                 time.sleep(self.cooldown_seconds)
             with _SOFA_PACE_LOCK:
                 delay = random.uniform(*self.delay_range)
@@ -128,7 +128,7 @@ class SofaScoreProvider(BaseProvider):
                 if attempt < len(backoff_waits):
                     wait_s = backoff_waits[attempt]
                     if callable(self.on_wait):
-                        self.on_wait(f"⚠️ انقطاع شبكة مؤقت — انتظار {int(wait_s)} ثانية وإعادة تهيئة الجلسة...")
+                        self.on_wait(f"[NETWORK] Temporary disconnect - waiting {int(wait_s)}s and resetting session...")
                     time.sleep(wait_s)
                     self._reset_session()
                     continue
@@ -139,7 +139,7 @@ class SofaScoreProvider(BaseProvider):
             if status in (403, 429) and attempt < len(backoff_waits):
                 wait_s = backoff_waits[attempt] + random.uniform(0.5, 2.5)
                 if callable(self.on_wait):
-                    self.on_wait(f"🛡️ حماية HTTP {status} — تبريد {int(wait_s)} ثانية وتبديل الجلسة تلقائياً...")
+                    self.on_wait(f"[SHIELD] HTTP {status} rate limit - cooling down {int(wait_s)}s & rotating TLS session...")
                 time.sleep(wait_s)
                 self._reset_session()
                 continue

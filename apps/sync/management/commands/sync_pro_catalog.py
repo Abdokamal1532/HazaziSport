@@ -24,10 +24,10 @@ class Command(BaseCommand):
         parser.add_argument("--enrich-top-players", type=int, default=500, help="Pre-enrich top N stars (0 to skip, default 500).")
         parser.add_argument("--max-leagues", type=int, default=0, help="Limit leagues for testing (0 = ALL).")
         parser.add_argument("--matches-pages", type=int, default=3, help="Max match pages per league (default 3).")
-        parser.add_argument("--delay-min", type=float, default=0.8, help="Min random delay in seconds (default 0.8).")
-        parser.add_argument("--delay-max", type=float, default=1.5, help="Max random delay in seconds (default 1.5).")
-        parser.add_argument("--cooldown-every", type=int, default=150, help="Rest after every N requests (default 150).")
-        parser.add_argument("--cooldown-secs", type=float, default=30.0, help="Rest duration in seconds (default 30).")
+        parser.add_argument("--delay-min", type=float, default=1.5, help="Min random delay in seconds (default 1.5).")
+        parser.add_argument("--delay-max", type=float, default=2.5, help="Max random delay in seconds (default 2.5).")
+        parser.add_argument("--cooldown-every", type=int, default=80, help="Rest after every N requests (default 80).")
+        parser.add_argument("--cooldown-secs", type=float, default=45.0, help="Rest duration in seconds (default 45).")
         parser.add_argument("--ban-wait", type=float, default=300.0, help="Cooldown on HTTP 403/429 (default 300s).")
 
     def handle(self, *args, **options) -> None:

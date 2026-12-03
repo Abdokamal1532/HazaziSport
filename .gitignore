@@ -9,4 +9,5 @@ staticfiles/
 .ruff_cache/
 
 cogent-splicer-*.json
+.sofascore_tournaments_cache.json
 *service-account*.json

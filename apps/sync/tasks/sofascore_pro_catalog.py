@@ -21,13 +21,13 @@ from apps.sync.tasks.sofascore_bootstrap import (
     _ar,
     _sync_team_squad_sofascore,
     _upsert_team_full,
-    discover_tournaments_dynamic,
     sync_sofascore_live_and_scheduled,
 )
 from apps.sync.tasks.sofascore_catalog import _extract_league_teams, _needs_team_detail
 from apps.sync.tasks.sofascore_history import ingest_season_events
 from apps.sync.tasks.sofascore_team_extra import (
     enrich_top_players_batch,
+    load_or_discover_tournaments,
     sync_team_extras_sofascore,
 )
 from apps.teams.models import Team, Venue
@@ -80,9 +80,9 @@ def run_pro_catalog_sync(
     force: bool = False,
     max_leagues: int = 0,
     matches_pages: int = 3,
-    delay_range: tuple[float, float] = (0.8, 1.5),
-    cooldown_every: int = 150,
-    cooldown_seconds: float = 30.0,
+    delay_range: tuple[float, float] = (1.5, 2.5),
+    cooldown_every: int = 80,
+    cooldown_seconds: float = 45.0,
     ban_wait_seconds: float = 300.0,
     log: Callable[[str], None] | None = None,
 ) -> dict[str, int]:
@@ -93,8 +93,8 @@ def run_pro_catalog_sync(
         cooldown_seconds=cooldown_seconds, ban_wait_seconds=ban_wait_seconds, on_wait=emit,
     )
 
-    emit(f"[DISCOVER] Scanning all SofaScore tournaments (min_users >= {min_users})...")
-    raw_tournaments = discover_tournaments_dynamic(provider, max_categories=-1)
+    emit(f"[DISCOVER] Scanning SofaScore tournaments (min_users >= {min_users})...")
+    raw_tournaments = load_or_discover_tournaments(provider, emit)
     if not raw_tournaments:
         raise ProviderError("forbidden", "No tournaments discovered from SofaScore.", "empty discovery")
 
@@ -227,15 +227,17 @@ def run_pro_catalog_sync(
                     c_p, u_p = _sync_team_squad_sofascore(provider, team)
                     totals["players_synced"] += c_p + u_p
                     team_player_counts[str(tm_id)] = p_count + c_p
-                ext_ok = sync_team_extras_sofascore(provider, team, force=force)
+                sync_team_extras_sofascore(provider, team, force=force)
                 Team.objects.filter(pk=team.pk).update(last_synced_at=timezone.now())
                 totals["teams_synced"] += 1
 
-                sample_names = list(Player.objects.filter(team=team).order_by("-user_count").values_list("name", flat=True)[:5]) if (c_p or u_p) else []
-                p_str = f" | Players: {', '.join(sample_names)}" if sample_names else ""
+                sample_names = list(Player.objects.filter(team=team).order_by("-user_count").values_list("name", flat=True)[:8])
+                p_str = f"\n       Players ({len(sample_names)}+): {', '.join(sample_names)}" if sample_names else ""
                 v_str = f" | Venue: {team.venue.name}" if team.venue_id and team.venue else ""
                 c_str = f" | Coach: {team.coach_name}" if team.coach_name else ""
-                emit(f"    -> Team {t_idx}/{len(league_teams)}: {team.name}{v_str}{c_str} | Squad +{c_p}/~{u_p} | Extras={'OK' if ext_ok else 'cached'}{p_str}")
+                ex = (team.raw_api_data or {}).get("club_extras") or {}
+                t_str = f" | Transfers: +{len(ex.get('transfers_in', []))}/-{len(ex.get('transfers_out', []))}" if ex else ""
+                emit(f"    -> Team {t_idx}/{len(league_teams)}: {team.name}{v_str}{c_str} | Squad +{c_p}/~{u_p}{t_str}{p_str}")
             except Exception as exc:
                 emit(f"    -> [WARN] Team {t_idx}/{len(league_teams)} (#{tm_id}) skipped error: {exc}")
 
