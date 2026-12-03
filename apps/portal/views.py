@@ -16,12 +16,13 @@ from apps.portal.entity_service import (
 )
 from apps.portal.match_service import get_match_detail_data
 from apps.portal.news_service import get_article_detail_data, get_news_list_data
+from apps.portal.personalized_news import get_personalized_for_you_news
 from apps.portal.players_service import get_home_stars_data
 from apps.portal.services import get_homepage_data, get_matches_page_data
 
 
 class PortalHomeView(TemplateView):
-    """Phase 1: Full public Homepage with Live/Today Matches, Hero News, 7 Competitions & Standings."""
+    """Phase 1: Full public Homepage with Bento Hero News, Personalized For-You, Matches & Standings."""
 
     template_name = "portal/home.html"
 
@@ -29,6 +30,7 @@ class PortalHomeView(TemplateView):
         ctx = super().get_context_data(**kwargs)
         ctx.update(get_homepage_data())
         ctx.update(get_home_stars_data())
+        ctx.update(get_personalized_for_you_news(self.request, limit=4))
         return ctx
 
 

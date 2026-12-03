@@ -1,7 +1,7 @@
 {% extends "layouts/dashboard.html" %}
 {% load i18n ui_tags %}
 
-{% block title %}{% trans "نظرة عامة — المحتوى الرياضي | هزازي سبورت" %}{% endblock %}
+{% block title %}{% trans "نظرة عامة — لوحة التحكم | هزازي سبورت" %}{% endblock %}
 
 {% block breadcrumbs %}
   <span class="breadcrumb-sep">/</span>
@@ -9,21 +9,131 @@
 {% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
   <div>
-    <h1 class="page-title">{% trans "قسم المحتوى الرياضي" %}</h1>
-    <p class="page-subtitle">{% trans "المرحلة 1 جاهزة: القالب الأساسي، نظام الألوان والحركات، الوضع الداكن/الفاتح، ودعم RTL/LTR." %}</p>
+    <h1 class="page-title">{% trans "مركز قيادة هزازي سبورت" %}</h1>
+    <p class="page-subtitle">{% trans "متابعة فورية لنبض الأخبار، اهتمامات الجمهور، والمباريات المباشرة." %}</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="{% url 'editorial:news_fetch_now' %}" style="margin:0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-sm">⚡ {% trans "جلب الأخبار الآن" %}</button>
+    </form>
+    <a href="{% url 'editorial:news_create' %}" class="btn btn-secondary btn-sm">＋ {% trans "خبر جديد" %}</a>
+    <a href="{% url 'portal:home' %}" target="_blank" class="btn btn-secondary btn-sm">🌐 {% trans "معاينة الموقع" %}</a>
   </div>
 </div>
 
-<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-4)">
+<!-- ═══ 1. مؤشرات الأداء الفورية (KPIs) ═══ -->
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--sp-4);margin-bottom:20px">
+  <a href="{% url 'editorial:news_list' %}" class="card card-hover" style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;color:var(--muted)">📰 {% trans "الأخبار المنشورة" %}</span>
+    <div style="display:flex;align-items:baseline;gap:8px">
+      <strong class="num" style="font-size:26px">{{ kpi_published_total }}</strong>
+      <span class="badge badge-teal">+{{ kpi_published_today }} اليوم</span>
+    </div>
+  </a>
+  <a href="{% url 'editorial:news_list' %}?status=draft" class="card card-hover" style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;color:var(--muted)">📝 {% trans "مسودات بانتظار المراجعة" %}</span>
+    <strong class="num" style="font-size:26px;color:{% if kpi_drafts_count %}#f59e0b{% else %}inherit{% endif %}">{{ kpi_drafts_count }}</strong>
+  </a>
+  <a href="{% url 'matches:list' %}" class="card card-hover" style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;color:var(--muted)">🔴 {% trans "مباريات مباشرة الآن" %}</span>
+    <strong class="num" style="font-size:26px">{{ kpi_live_matches }}</strong>
+  </a>
+  <a href="{% url 'analytics:fans' %}" class="card card-hover" style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;color:var(--muted)">👥 {% trans "بروفايلات الجمهور" %}</span>
+    <strong class="num" style="font-size:26px">{{ kpi_fans_total }}</strong>
+  </a>
+</section>
+
+<!-- ═══ 2. نبض المحتوى والجمهور (Editorial & Fan Pulse) ═══ -->
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:var(--sp-4);margin-bottom:22px">
+  <!-- أكثر الأخبار قراءة -->
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:15px;font-weight:900">🔥 {% trans "أكثر الأخبار قراءة" %}</h3>
+      <a href="{% url 'editorial:news_list' %}" style="font-size:12px;font-weight:700;color:var(--primary)">{% trans "إدارة الأخبار ←" %}</a>
+    </div>
+    {% if top_articles %}
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% for a in top_articles %}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--surface-2)">
+            <a href="{% url 'editorial:news_edit' a.pk %}" style="font-size:13px;font-weight:700;line-height:1.4;flex:1">{{ a.title|truncatechars:56 }}</a>
+            <span class="badge badge-neutral num" style="flex-shrink:0">👁 {{ a.views_count }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="font-size:13px;color:var(--muted);margin:0">{% trans "لا توجد أخبار منشورة بعد." %}</p>
+    {% endif %}
+  </div>
+
+  <!-- أحدث الأخبار وحالة المحرك التلقائي -->
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:15px;font-weight:900">⚡ {% trans "نبض الأخبار التلقائي" %}</h3>
+      <span class="badge badge-teal num">{{ auto_news_today }} خبر اليوم</span>
+    </div>
+    {% if auto_news_last %}
+      <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:12px">
+        <div style="color:var(--muted);margin-bottom:4px">آخر سحب تلقائي: <strong class="num">{{ auto_news_last.created_at|date:"Y-m-d H:i" }}</strong></div>
+        <a href="{% url 'editorial:news_edit' auto_news_last.pk %}" style="font-weight:800">{{ auto_news_last.title|truncatechars:64 }}</a>
+      </div>
+    {% endif %}
+    <div style="display:flex;flex-direction:column;gap:7px">
+      {% for a in latest_articles %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding-bottom:6px;border-bottom:1px solid var(--border)">
+          <a href="{% url 'editorial:news_edit' a.pk %}" style="font-weight:700;flex:1">{{ a.title|truncatechars:48 }}</a>
+          <span class="badge {% if a.status == 'published' %}badge-teal{% else %}badge-neutral{% endif %}">{{ a.get_status_display }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- رادار اهتمامات وبحث الجمهور -->
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:15px;font-weight:900">📡 {% trans "رادار اهتمامات الجمهور" %}</h3>
+      <a href="{% url 'analytics:fans' %}" style="font-size:12px;font-weight:700;color:var(--primary)">{% trans "تحليلات الجمهور ←" %}</a>
+    </div>
+    <div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:6px">🔍 {% trans "أكثر ما يبحث عنه الزوار (7 أيام)" %}</div>
+      {% if hot_searches %}
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          {% for s in hot_searches %}
+            <span class="badge badge-neutral">{{ s.query }} <strong class="num">({{ s.hits }})</strong></span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <span style="font-size:12px;color:var(--muted)">{% trans "بانتظار عمليات بحث جديدة من الزوار." %}</span>
+      {% endif %}
+    </div>
+    <div style="padding-top:8px;border-top:1px solid var(--border)">
+      <div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:6px">⭐ {% trans "الأكثر تفضيلاً لدى الجمهور" %}</div>
+      {% if hot_favorites %}
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          {% for f in hot_favorites %}
+            <span class="badge badge-teal">{{ f.title }} <strong class="num">({{ f.hits }})</strong></span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <span style="font-size:12px;color:var(--muted)">{% trans "ستظهر هنا الأندية واللاعبون الأكثر تفضيلاً تلقائياً." %}</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 3. الوصول السريع لأقسام المحتوى الرياضي ═══ -->
+<h2 style="font-size:14px;font-weight:900;color:var(--muted);margin:0 0 12px">{% trans "الوصول السريع للأقسام" %}</h2>
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--sp-4)">
   {% for item in sports_nav %}
     <a href="{{ item.url }}" class="card card-hover" style="display:flex;align-items:center;justify-content:space-between;gap:14px">
       <div style="display:flex;align-items:center;gap:12px">
         <span class="stat-icon">{% ui_icon item.icon 20 %}</span>
         <div>
-          <div style="font-weight:800;font-size:15px">{{ item.label }}</div>
-          <div style="font-size:12px;color:var(--muted)">{% if item.url == '#' %}{% trans "قيد البناء في المراحل القادمة" %}{% else %}{% trans "جاهز للاستعراض" %}{% endif %}</div>
+          <div style="font-weight:800;font-size:14px">{{ item.label }}</div>
+          <div style="font-size:11.5px;color:var(--muted)">{% trans "فتح القسم" %}</div>
         </div>
       </div>
       {% if item.live_count %}
