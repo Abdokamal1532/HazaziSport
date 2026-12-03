@@ -27,6 +27,11 @@ SOFASCORE_HEADERS = {
     "Sec-Fetch-Mode": "cors",
     "Sec-Fetch-Site": "same-origin",
 }
+_HTTPX_UA_LIST = (
+    "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15",
+)
 ALLOWED_IMG_KINDS = {"team", "player", "manager", "unique-tournament"}
 _SOFA_PACE_LOCK = threading.Lock()
 _LAST_SOFA_REQ = 0.0
@@ -70,6 +75,11 @@ class SofaScoreProvider(BaseProvider):
     ) -> None:
         super().__init__()
         self._session = cffi_requests.Session(impersonate="chrome") if cffi_requests is not None else None
+        self._httpx_client = None if self._session is not None else httpx.Client(
+            timeout=self.timeout_seconds,
+            headers={**SOFASCORE_HEADERS, "User-Agent": _HTTPX_UA_LIST[0]},
+            follow_redirects=True,
+        )
         self._warmed = False
         self.calm_mode = calm_mode
         self.delay_range = delay_range or ((2.5, 4.5) if calm_mode else SOFA_DELAY_RANGE)
@@ -84,16 +94,28 @@ class SofaScoreProvider(BaseProvider):
         return True
 
     def _ensure_session(self) -> None:
-        if self._session is not None and not self._warmed:
+        if not self._warmed:
             with suppress(Exception):
-                self._session.get("https://www.sofascore.com/", timeout=8)
+                if self._session is not None:
+                    self._session.get("https://www.sofascore.com/", timeout=8)
+                elif self._httpx_client is not None:
+                    self._httpx_client.get("https://www.sofascore.com/", timeout=8)
             self._warmed = True
 
     def _reset_session(self) -> None:
         if cffi_requests is not None:
             profile = random.choice(_IMPERSONATE_PROFILES)
             self._session = cffi_requests.Session(impersonate=profile)
-            self._warmed = False
+        else:
+            with suppress(Exception):
+                if self._httpx_client is not None:
+                    self._httpx_client.close()
+            self._httpx_client = httpx.Client(
+                timeout=self.timeout_seconds,
+                headers={**SOFASCORE_HEADERS, "User-Agent": random.choice(_HTTPX_UA_LIST)},
+                follow_redirects=True,
+            )
+        self._warmed = False
 
     def request(
         self,
@@ -118,12 +140,11 @@ class SofaScoreProvider(BaseProvider):
                 _LAST_SOFA_REQ = time.monotonic()
             self._req_counter += 1
             try:
+                self._ensure_session()
                 if self._session is not None:
-                    self._ensure_session()
                     resp = self._session.get(url, params=params, headers=SOFASCORE_HEADERS, timeout=self.timeout_seconds)
                 else:
-                    with httpx.Client(timeout=self.timeout_seconds) as client:
-                        resp = client.get(url, params=params, headers=SOFASCORE_HEADERS)
+                    resp = self._httpx_client.get(url, params=params)
             except Exception as exc:
                 if attempt < len(backoff_waits):
                     wait_s = backoff_waits[attempt]
