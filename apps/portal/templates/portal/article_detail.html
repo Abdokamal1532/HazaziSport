@@ -32,6 +32,32 @@
   .ar-gal-item img { width:100%; height:120px; object-fit:cover; display:block; transition:transform .2s; }
   .ar-gal-item:hover img { transform:scale(1.05); }
   .ar-links-row { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+  .ar-sections-card {
+    margin:24px 0 18px; padding:18px 20px; border-radius:18px;
+    border:1px solid var(--pt-border); background:var(--pt-surface-2);
+  }
+  .ar-sections-head { font-size:17px; font-weight:900; color:var(--pt-primary); margin:0 0 14px; }
+  .ar-sec-group { padding:12px 0; border-top:1px solid var(--pt-border); }
+  .ar-sec-group:first-of-type { border-top:0; padding-top:0; }
+  .ar-sec-group:last-of-type { padding-bottom:0; }
+  .ar-sec-label { font-size:12px; font-weight:800; color:var(--pt-muted); margin-bottom:10px; }
+  .ar-sec-pills { display:flex; flex-wrap:wrap; gap:10px; }
+  .ar-sec-pill {
+    display:inline-flex; align-items:center; gap:10px; padding:6px 14px 6px 8px;
+    border-radius:999px; border:1px solid var(--pt-border); background:var(--pt-surface);
+    color:var(--pt-text); text-decoration:none; font-size:13px; font-weight:800;
+    transition:border-color .18s, transform .18s, box-shadow .18s;
+  }
+  .ar-sec-pill:hover { border-color:var(--pt-primary); transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.12); }
+  .ar-sec-ava {
+    width:32px; height:32px; border-radius:50%; background:var(--pt-surface-2);
+    border:1px solid var(--pt-border); display:inline-flex; align-items:center; justify-content:center;
+    overflow:hidden; flex-shrink:0; font-size:14px;
+  }
+  .ar-sec-ava img { width:100%; height:100%; object-fit:contain; padding:3px; display:block; }
+  .ar-sec-ava.is-player img { object-fit:cover; padding:0; }
+  .ar-sec-text { display:flex; flex-direction:column; line-height:1.25; }
+  .ar-sec-sub { font-size:11px; font-weight:700; color:var(--pt-muted); margin-top:2px; }
   .ar-share-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding-top:16px; border-top:1px solid var(--pt-border); margin-top:18px; }
   .ar-lightbox {
     position:fixed; inset:0; z-index:999; background:rgba(0,0,0,.86); display:none;
@@ -137,22 +163,78 @@
         </div>
       {% endif %}
 
-      <!-- بطاقات الربط الذكية (الدوري / المباراة / النادي / اللاعب) -->
-      {% if article.league or article.match or article.team or article.player %}
-        <div class="ar-links-row">
-          {% if article.league %}
-            <a href="{% url 'portal:league_detail' article.league.slug %}" class="hm-tab">🏆 {{ article.league.name_ar|default:article.league.name }}</a>
+      <!-- أقسام الخبر (البطولات / الأندية / اللاعبون / المباريات) -->
+      {% if linked_leagues or linked_teams or linked_players or linked_matches %}
+        <section class="ar-sections-card" aria-label="أقسام الخبر">
+          <h3 class="ar-sections-head">أقسام الخبر</h3>
+
+          {% if linked_leagues %}
+            <div class="ar-sec-group">
+              <div class="ar-sec-label">{% if linked_leagues|length == 1 %}البطولة{% else %}البطولات{% endif %}</div>
+              <div class="ar-sec-pills">
+                {% for lg in linked_leagues %}
+                  <a href="{% url 'portal:league_detail' lg.slug %}" class="ar-sec-pill">
+                    <span class="ar-sec-ava">
+                      {% if lg.logo_url %}<img src="{{ lg.logo_url }}" alt="{{ lg.name_ar|default:lg.name }}" loading="lazy">{% else %}🏆{% endif %}
+                    </span>
+                    <span class="ar-sec-text"><span>{{ lg.name_ar|default:lg.name }}</span></span>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
           {% endif %}
-          {% if article.match %}
-            <a href="{% url 'portal:match_detail' article.match.pk %}" class="hm-tab">🏟️ {{ article.match.home_team.name_ar|default:article.match.home_team.name }} × {{ article.match.away_team.name_ar|default:article.match.away_team.name }}</a>
+
+          {% if linked_teams %}
+            <div class="ar-sec-group">
+              <div class="ar-sec-label">{% if linked_teams|length == 1 %}النادي{% else %}الأندية{% endif %}</div>
+              <div class="ar-sec-pills">
+                {% for tm in linked_teams %}
+                  <a href="{% url 'portal:team_detail' tm.pk %}" class="ar-sec-pill">
+                    <span class="ar-sec-ava">
+                      {% if tm.logo_url %}<img src="{{ tm.logo_url }}" alt="{{ tm.name_ar|default:tm.name }}" loading="lazy">{% else %}🛡️{% endif %}
+                    </span>
+                    <span class="ar-sec-text"><span>{{ tm.name_ar|default:tm.name }}</span></span>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
           {% endif %}
-          {% if article.team %}
-            <a href="{% url 'portal:team_detail' article.team.pk %}" class="hm-tab">🛡️ {{ article.team.name_ar|default:article.team.name }}</a>
+
+          {% if linked_players %}
+            <div class="ar-sec-group">
+              <div class="ar-sec-label">{% if linked_players|length == 1 %}اللاعب{% else %}اللاعبون{% endif %}</div>
+              <div class="ar-sec-pills">
+                {% for pl in linked_players %}
+                  <a href="{% url 'portal:player_detail' pl.pk %}" class="ar-sec-pill">
+                    <span class="ar-sec-ava is-player">
+                      {% if pl.avatar_url %}<img src="{{ pl.avatar_url }}" alt="{{ pl.name_ar|default:pl.name }}" loading="lazy">{% else %}⚽{% endif %}
+                    </span>
+                    <span class="ar-sec-text">
+                      <span>{{ pl.name_ar|default:pl.name }}</span>
+                      {% if pl.position %}<span class="ar-sec-sub">{{ pl.get_position_display }}</span>{% endif %}
+                    </span>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
           {% endif %}
-          {% if article.player %}
-            <a href="{% url 'portal:player_detail' article.player.pk %}" class="hm-tab">⚽ {{ article.player.name_ar|default:article.player.name }}</a>
+
+          {% if linked_matches %}
+            <div class="ar-sec-group">
+              <div class="ar-sec-label">{% if linked_matches|length == 1 %}المباراة{% else %}المباريات{% endif %}</div>
+              <div class="ar-sec-pills">
+                {% for m in linked_matches %}
+                  <a href="{% url 'portal:match_detail' m.pk %}" class="ar-sec-pill">
+                    <span class="ar-sec-ava">🏟️</span>
+                    <span class="ar-sec-text">
+                      <span>{{ m.home_team.name_ar|default:m.home_team.name }} × {{ m.away_team.name_ar|default:m.away_team.name }}</span>
+                    </span>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
           {% endif %}
-        </div>
+        </section>
       {% endif %}
 
       <!-- الوسوم -->

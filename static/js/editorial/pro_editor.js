@@ -42,6 +42,7 @@
       const urlBase = picker.dataset.url;
       const inputId = picker.dataset.inputId;
       const placeholder = picker.dataset.placeholder || "اختر أو ابحث...";
+      const isMulti = picker.dataset.multi === "1";
       const hiddenInput = document.getElementById(inputId);
       const trigger = picker.querySelector(".ed-picker-trigger");
       const valueEl = picker.querySelector(".ed-picker-value");
@@ -54,14 +55,53 @@
       let loadedOnce = false;
       let currentQuery = "";
       let debounceTimer = null;
+      let selectedItems = [];
 
-      function renderChip(label) {
+      if (isMulti) {
+        try {
+          const parsed = JSON.parse(picker.dataset.initialItems || "[]");
+          if (Array.isArray(parsed)) {
+            selectedItems = parsed.filter((x) => x && x.id != null).map((x) => ({ id: String(x.id), label: String(x.label || "") }));
+          }
+        } catch (_e) {
+          selectedItems = [];
+        }
+      }
+
+      function syncMultiInput() {
+        if (hiddenInput) hiddenInput.value = selectedItems.map((x) => x.id).join(",");
+      }
+
+      function renderChips() {
+        if (isMulti) {
+          syncMultiInput();
+          if (!selectedItems.length) {
+            valueEl.innerHTML = `<span class="ed-picker-placeholder">${escapeHtml(placeholder)}</span>`;
+            return;
+          }
+          valueEl.innerHTML = selectedItems
+            .map((it) => `<span class="ed-picker-chip" data-chip-id="${escapeHtml(it.id)}"><span>${escapeHtml(it.label)}</span><button type="button" class="ed-picker-clear" data-remove-id="${escapeHtml(it.id)}" title="إزالة">×</button></span>`)
+            .join("");
+          valueEl.querySelectorAll(".ed-picker-clear").forEach((btn) => {
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              const remId = btn.dataset.removeId;
+              selectedItems = selectedItems.filter((x) => x.id !== remId);
+              renderChips();
+              listEl.querySelectorAll(`.ed-picker-option[data-opt-id="${remId}"]`).forEach((o) => o.classList.remove("selected"));
+              picker.dispatchEvent(new CustomEvent("picker:change", { detail: { items: selectedItems } }));
+            });
+          });
+          return;
+        }
+        const label = picker._singleLabel || "";
         if (label) {
           valueEl.innerHTML = `<span class="ed-picker-chip"><span>${escapeHtml(label)}</span><button type="button" class="ed-picker-clear" title="إزالة">×</button></span>`;
           valueEl.querySelector(".ed-picker-clear").addEventListener("click", (ev) => {
             ev.stopPropagation();
             if (hiddenInput) hiddenInput.value = "";
-            renderChip("");
+            picker._singleLabel = "";
+            renderChips();
             picker.dispatchEvent(new CustomEvent("picker:change", { detail: { id: "", label: "", thumb: "" } }));
           });
         } else {
@@ -69,7 +109,8 @@
         }
       }
 
-      renderChip(picker.dataset.initialLabel || "");
+      picker._singleLabel = picker.dataset.initialLabel || "";
+      renderChips();
 
       async function fetchPage(reset) {
         if (loading) return;
@@ -99,21 +140,40 @@
             listEl.innerHTML = `<div class="ed-picker-status">لا توجد نتائج مطابقة</div>`;
           } else {
             const currentVal = hiddenInput ? String(hiddenInput.value) : "";
+            const selectedSet = new Set(selectedItems.map((x) => x.id));
             items.forEach((item) => {
+              const idStr = String(item.id);
+              const isSelected = isMulti ? selectedSet.has(idStr) : idStr === currentVal;
               const btn = document.createElement("button");
               btn.type = "button";
-              btn.className = "ed-picker-option" + (String(item.id) === currentVal ? " selected" : "");
+              btn.dataset.optId = idStr;
+              btn.className = "ed-picker-option" + (isSelected ? " selected" : "");
               const visual = item.thumb
                 ? `<img src="${escapeHtml(item.thumb)}" class="ed-picker-thumb" alt="">`
                 : `<span>${escapeHtml(item.icon || "•")}</span>`;
               btn.innerHTML = `${visual}<span class="ed-picker-opt-text"><span class="ed-picker-opt-label">${escapeHtml(item.label)}</span><span class="ed-picker-opt-sub">${escapeHtml(item.sub || "")}</span></span>`;
-              btn.addEventListener("click", () => {
-                if (hiddenInput) hiddenInput.value = item.id;
-                renderChip(item.label);
-                picker.classList.remove("open");
-                const card = picker.closest(".ed-card");
-                if (card) card.classList.remove("ed-card-elevated");
-                picker.dispatchEvent(new CustomEvent("picker:change", { detail: item }));
+              btn.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                if (isMulti) {
+                  const idx = selectedItems.findIndex((x) => x.id === idStr);
+                  if (idx >= 0) {
+                    selectedItems.splice(idx, 1);
+                    btn.classList.remove("selected");
+                  } else {
+                    selectedItems.push({ id: idStr, label: item.label });
+                    btn.classList.add("selected");
+                  }
+                  renderChips();
+                  picker.dispatchEvent(new CustomEvent("picker:change", { detail: { items: selectedItems } }));
+                } else {
+                  if (hiddenInput) hiddenInput.value = item.id;
+                  picker._singleLabel = item.label;
+                  renderChips();
+                  picker.classList.remove("open");
+                  const card = picker.closest(".ed-card");
+                  if (card) card.classList.remove("ed-card-elevated");
+                  picker.dispatchEvent(new CustomEvent("picker:change", { detail: item }));
+                }
               });
               listEl.appendChild(btn);
             });

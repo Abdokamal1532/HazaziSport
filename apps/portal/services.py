@@ -102,7 +102,7 @@ def get_homepage_data() -> dict[str, Any]:
         .only(
             "id", "title", "subtitle", "slug", "excerpt", "category",
             "published_at", "is_breaking", "is_pinned", "pin_order",
-            "views_count", "reading_time_minutes", "cover_image",
+            "views_count", "reading_time_minutes", "cover_image", "cover_image_url",
             "cover_media__id", "cover_media__file",
             "league__id", "league__name", "league__name_ar",
         )

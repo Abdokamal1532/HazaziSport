@@ -185,11 +185,15 @@ def get_match_detail_data(match_id: int) -> dict[str, Any]:
         .filter(Q(published_at__isnull=True) | Q(published_at__lte=now))
         .filter(
             Q(match_id=match.pk)
+            | Q(matches__id=match.pk)
             | Q(team_id__in=[match.home_team_id, match.away_team_id])
+            | Q(teams__id__in=[match.home_team_id, match.away_team_id])
             | Q(league_id=match.league_id)
+            | Q(leagues__id=match.league_id)
         )
         .select_related("cover_media")
-        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_media__file")
+        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_image_url", "cover_media__file")
+        .distinct()
         .order_by("-published_at", "-created_at")[:6]
     )
 

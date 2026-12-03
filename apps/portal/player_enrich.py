@@ -169,27 +169,19 @@ def maybe_enrich_player(player: Player) -> bool:
         "goals": int(nat_raw.get("goals") or 0),
     } if nat_raw else {}
 
+    has_any_data = bool(match_log or radar or pos_list or neg_list or transfers or nat_stats)
+    ms = int((time.perf_counter() - t0) * 1000)
+    if not has_any_data:
+        trace_box("ENRICH PLAYER", "SofaScore returned EMPTY (HTTP 403 / rate limit)", [label, f"Not saved so it auto-retries | Elapsed={ms}ms"], color="red")
+        return False
+
     ss = dict(player.season_stats) if isinstance(player.season_stats, dict) else {}
-    ss.update({
-        "enriched_at": timezone.now().isoformat(),
-        "match_log": match_log,
-        "radar": radar,
-        "strengths": pos_list[:6],
-        "weaknesses": neg_list[:4],
-        "national_stats": nat_stats,
-    })
+    ss.update({"enriched_at": timezone.now().isoformat(), "match_log": match_log, "radar": radar, "strengths": pos_list[:6], "weaknesses": neg_list[:4], "national_stats": nat_stats})
     player.season_stats = ss
     if transfers:
         player.transfers_history = transfers
     player.save(update_fields=["season_stats", "transfers_history", "updated_at"])
-
-    ms = int((time.perf_counter() - t0) * 1000)
-    trace_box(
-        "ENRICH PLAYER",
-        "SofaScore API (5 parallel endpoints) → Neon PostgreSQL",
-        [label, f"matches={len(match_log)} | radar={bool(radar)} | transfers={len(transfers)} | nat={bool(nat_stats)} | Elapsed={ms}ms"],
-        color="green",
-    )
+    trace_box("ENRICH PLAYER", "SofaScore API (5 parallel endpoints) → Neon PostgreSQL", [label, f"matches={len(match_log)} | radar={bool(radar)} | transfers={len(transfers)} | nat={bool(nat_stats)} | Elapsed={ms}ms"], color="green")
     return True
 
 

@@ -118,10 +118,12 @@ def get_league_detail_data(slug: str, season_id: str = "") -> dict[str, Any]:
 
     now = timezone.now()
     league_news = list(
-        Article.objects.filter(status=Article.StatusChoices.PUBLISHED, league_id=league.pk)
+        Article.objects.filter(status=Article.StatusChoices.PUBLISHED)
+        .filter(Q(league_id=league.pk) | Q(leagues__id=league.pk))
         .filter(Q(published_at__isnull=True) | Q(published_at__lte=now))
         .select_related("cover_media")
-        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_media__file")
+        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_image_url", "cover_media__file")
+        .distinct()
         .order_by("-published_at", "-created_at")[:9]
     )
 

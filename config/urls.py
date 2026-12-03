@@ -7,10 +7,12 @@ from django.urls import include, path
 from apps.analytics.views.apis import track_page_time_beacon
 from apps.core.storage import StoredMediaServeView
 from apps.editorial.views.api import PublicAdsTxtView
+from apps.editorial.views.news_sync import news_cron_api
 
 urlpatterns = [
     path("ads.txt", PublicAdsTxtView.as_view(), name="ads_txt"),
     path("api/analytics/track-time/", track_page_time_beacon, name="analytics_track_time"),
+    path("api/editorial/news-cron/", news_cron_api, name="editorial_news_cron"),
     path("media/<path:path>", StoredMediaServeView.as_view(), name="stored_media"),
     path("django-admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),

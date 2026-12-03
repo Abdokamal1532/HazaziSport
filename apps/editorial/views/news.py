@@ -59,53 +59,70 @@ class NewsListView(DashboardPermissionMixin, PerPageMixin, ListView):
         return ctx
 
 
-def _picked_labels_from_post(post_data) -> dict[str, str]:
+def _parse_csv_ids(raw: str) -> list[int]:
+    return list(dict.fromkeys(int(x) for x in (raw or "").split(",") if x.strip().isdigit()))
+
+
+def _picked_from_post(post_data) -> tuple[dict[str, str], dict[str, str]]:
     picked: dict[str, str] = {}
-    for key, model in (("league", League), ("team", Team), ("player", Player)):
-        val = (post_data.get(key) or "").strip()
-        if val.isdigit():
-            obj = model.objects.only("id", "name", "name_ar").filter(pk=int(val)).first()
-            if obj:
-                picked[key] = obj.name_ar or obj.name
-    m_val = (post_data.get("match") or "").strip()
-    if m_val.isdigit():
-        m = Match.objects.select_related("home_team", "away_team").filter(pk=int(m_val)).first()
-        if m:
-            picked["match"] = f"{m.home_team.name_ar or m.home_team.name} × {m.away_team.name_ar or m.away_team.name}"
+    multi: dict[str, str] = {}
+    for key, field_name, model in (
+        ("leagues", "leagues_ids", League),
+        ("teams", "teams_ids", Team),
+        ("players", "players_ids", Player),
+    ):
+        ids = _parse_csv_ids(post_data.get(field_name) or "")
+        objs = {o.pk: (o.name_ar or o.name) for o in model.objects.only("id", "name", "name_ar").filter(pk__in=ids)} if ids else {}
+        multi[key] = json.dumps([{"id": i, "label": objs[i]} for i in ids if i in objs], ensure_ascii=False)
+    m_ids = _parse_csv_ids(post_data.get("matches_ids") or "")
+    m_objs = {
+        m.pk: f"{m.home_team.name_ar or m.home_team.name} × {m.away_team.name_ar or m.away_team.name}"
+        for m in Match.objects.select_related("home_team", "away_team").filter(pk__in=m_ids)
+    } if m_ids else {}
+    multi["matches"] = json.dumps([{"id": i, "label": m_objs[i]} for i in m_ids if i in m_objs], ensure_ascii=False)
     cm_val = (post_data.get("cover_media") or "").strip()
     if cm_val.isdigit():
         cm = MediaAsset.objects.only("id", "title").filter(pk=int(cm_val)).first()
         if cm:
             picked["cover_media"] = cm.title
-    return picked
+    return picked, multi
 
 
 def _editor_hydration_context(article: Article | None, request: HttpRequest | None = None) -> dict[str, Any]:
+    empty_multi = {"leagues": "[]", "teams": "[]", "players": "[]", "matches": "[]"}
     if request and request.method == "POST":
+        picked, picked_multi = _picked_from_post(request.POST)
         return {
             "initial_blocks_json": request.POST.get("blocks_json") or "[]",
             "initial_gallery_json": request.POST.get("gallery_json") or "[]",
-            "picked": _picked_labels_from_post(request.POST),
+            "picked": picked,
+            "picked_multi": picked_multi,
         }
     if not article or not article.pk:
-        return {"initial_blocks_json": "[]", "initial_gallery_json": "[]", "picked": {}}
+        return {"initial_blocks_json": "[]", "initial_gallery_json": "[]", "picked": {}, "picked_multi": empty_multi}
     blocks = article.blocks or []
     if not blocks and article.body:
         blocks = [{"type": "paragraph", "text": p.strip()} for p in article.body.split("\n\n") if p.strip()]
-    match_label = ""
-    if article.match_id and article.match:
-        h = article.match.home_team.name_ar or article.match.home_team.name
-        a = article.match.away_team.name_ar or article.match.away_team.name
-        match_label = f"{h} × {a}"
+
+    def _collect(qs_items, fallback_obj, label_fn):
+        items = list(qs_items)
+        if fallback_obj and all(o.pk != fallback_obj.pk for o in items):
+            items.insert(0, fallback_obj)
+        return json.dumps([{"id": o.pk, "label": label_fn(o)} for o in items], ensure_ascii=False)
+
     return {
         "initial_blocks_json": json.dumps(blocks, ensure_ascii=False),
         "initial_gallery_json": json.dumps(article.gallery or [], ensure_ascii=False),
-        "picked": {
-            "league": (article.league.name_ar or article.league.name) if article.league_id else "",
-            "team": (article.team.name_ar or article.team.name) if article.team_id else "",
-            "player": (article.player.name_ar or article.player.name) if article.player_id else "",
-            "match": match_label,
-            "cover_media": article.cover_media.title if article.cover_media_id else "",
+        "picked": {"cover_media": article.cover_media.title if article.cover_media_id else ""},
+        "picked_multi": {
+            "leagues": _collect(article.leagues.all(), article.league, lambda o: o.name_ar or o.name),
+            "teams": _collect(article.teams.all(), article.team, lambda o: o.name_ar or o.name),
+            "players": _collect(article.players.all(), article.player, lambda o: o.name_ar or o.name),
+            "matches": _collect(
+                article.matches.all(),
+                article.match,
+                lambda m: f"{m.home_team.name_ar or m.home_team.name} × {m.away_team.name_ar or m.away_team.name}",
+            ),
         },
     }
 
@@ -125,6 +142,7 @@ class NewsCreateView(DashboardPermissionMixin, CreateView):
     def form_valid(self, form):
         article = form.save(commit=False)
         save_article_with_revision(article, user=self.request.user)
+        form.sync_entities(article)
         messages.success(self.request, _("تم حفظ ونشر الخبر بنجاح ✔"))
         return redirect(self.success_url)
 
@@ -137,8 +155,11 @@ class NewsUpdateView(DashboardPermissionMixin, UpdateView):
     success_url = reverse_lazy("editorial:news_list")
 
     def get_queryset(self):
-        return Article.objects.select_related(
-            "league", "team", "player", "cover_media", "match__home_team", "match__away_team"
+        return (
+            Article.objects.select_related(
+                "league", "team", "player", "cover_media", "match__home_team", "match__away_team"
+            )
+            .prefetch_related("leagues", "teams", "players", "matches__home_team", "matches__away_team")
         )
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
@@ -150,6 +171,7 @@ class NewsUpdateView(DashboardPermissionMixin, UpdateView):
     def form_valid(self, form):
         article = form.save(commit=False)
         save_article_with_revision(article, user=self.request.user)
+        form.sync_entities(article)
         messages.success(self.request, _("تم تحديث الخبر وحفظ نسخة في السجل ✔"))
         return redirect(self.success_url)
 

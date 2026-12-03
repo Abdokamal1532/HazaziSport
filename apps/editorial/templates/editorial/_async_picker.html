@@ -4,10 +4,12 @@
      data-url="{% url 'editorial:api_lookup' kind %}"
      data-input-id="{{ input_id }}"
      data-placeholder="{{ placeholder }}"
-     data-initial-label="{{ initial_label|default:'' }}">
+     data-multi="{% if multi %}1{% else %}0{% endif %}"
+     data-initial-label="{{ initial_label|default:'' }}"
+     data-initial-items="{{ initial_items_json|default:'[]' }}">
   {{ field }}
   <div class="ed-picker-trigger" tabindex="0">
-    <div class="ed-picker-value">
+    <div class="ed-picker-value" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
       <span class="ed-picker-placeholder">{{ placeholder }}</span>
     </div>
     <span style="opacity:.6;font-size:12px">▾</span>

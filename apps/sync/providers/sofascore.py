@@ -111,9 +111,7 @@ class SofaScoreProvider(BaseProvider):
                 if self._httpx_client is not None:
                     self._httpx_client.close()
             self._httpx_client = httpx.Client(
-                timeout=self.timeout_seconds,
-                headers={**SOFASCORE_HEADERS, "User-Agent": random.choice(_HTTPX_UA_LIST)},
-                follow_redirects=True,
+                timeout=self.timeout_seconds, headers={**SOFASCORE_HEADERS, "User-Agent": random.choice(_HTTPX_UA_LIST)}, follow_redirects=True,
             )
         self._warmed = False
 

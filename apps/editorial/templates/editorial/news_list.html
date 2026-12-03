@@ -11,6 +11,10 @@
     <p class="page-subtitle">{% trans "كتابة وجدولة الأخبار، تحديد مدة الظهور في الرئيسية، والأخبار العاجلة بسهولة تامة." %}</p>
   </div>
   <div class="page-header-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="{% url 'editorial:news_fetch_now' %}" style="margin:0" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='⏳ جاري السحب والصياغة...';">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary" style="background:linear-gradient(135deg,#0ea5e9,#10b981);border:none">⚡ {% trans "جلب الأخبار الآن" %}</button>
+    </form>
     <a href="{% url 'editorial:news_export_csv' %}" class="btn btn-secondary">⬇ {% trans "تصدير CSV" %}</a>
     <a href="{% url 'editorial:news_create' %}" class="btn btn-primary btn-gradient-shift">+ {% trans "كتابة خبر جديد" %}</a>
   </div>

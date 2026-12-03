@@ -39,12 +39,28 @@ class ArticleForm(forms.ModelForm):
     expires_at = _dt_field(_("أرشفة تلقائية في (اختياري)"))
     blocks_json = forms.CharField(required=False, widget=forms.HiddenInput(attrs={"id": "id_blocks_json"}))
     gallery_json = forms.CharField(required=False, widget=forms.HiddenInput(attrs={"id": "id_gallery_json"}))
+    leagues_ids = forms.CharField(required=False, widget=forms.HiddenInput(attrs={"id": "id_leagues_ids"}))
+    teams_ids = forms.CharField(required=False, widget=forms.HiddenInput(attrs={"id": "id_teams_ids"}))
+    players_ids = forms.CharField(required=False, widget=forms.HiddenInput(attrs={"id": "id_players_ids"}))
+    matches_ids = forms.CharField(required=False, widget=forms.HiddenInput(attrs={"id": "id_matches_ids"}))
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.fields["pin_order"].required = False
         if not (self.instance and self.instance.pk):
             self.fields["status"].initial = Article.StatusChoices.PUBLISHED
+        else:
+            for attr, fk_attr, field_name in (
+                ("leagues", "league_id", "leagues_ids"),
+                ("teams", "team_id", "teams_ids"),
+                ("players", "player_id", "players_ids"),
+                ("matches", "match_id", "matches_ids"),
+            ):
+                ids = list(getattr(self.instance, attr).values_list("pk", flat=True))
+                fk_val = getattr(self.instance, fk_attr, None)
+                if fk_val and fk_val not in ids:
+                    ids.insert(0, fk_val)
+                self.fields[field_name].initial = ",".join(str(i) for i in ids)
 
     def clean_pin_order(self) -> int:
         val = self.cleaned_data.get("pin_order")
@@ -58,7 +74,6 @@ class ArticleForm(forms.ModelForm):
             "published_at", "homepage_until", "expires_at",
             "is_breaking", "breaking_until", "is_pinned", "pin_order",
             "cover_media", "cover_image", "image_alt", "image_credit",
-            "league", "match", "team", "player",
             "focus_keyword", "meta_title", "meta_description",
         ]
         widgets = {
@@ -73,12 +88,7 @@ class ArticleForm(forms.ModelForm):
             "is_breaking": forms.CheckboxInput(attrs={"class": "toggle-input"}),
             "is_pinned": forms.CheckboxInput(attrs={"class": "toggle-input"}),
             "pin_order": forms.NumberInput(attrs={"class": "input num", "min": 0, "max": 99}),
-            # Async 10-item searchable infinite-scroll pickers (ZERO heavy queries on form render!)
             "cover_media": forms.HiddenInput(attrs={"id": "id_cover_media"}),
-            "league": forms.HiddenInput(attrs={"id": "id_league"}),
-            "match": forms.HiddenInput(attrs={"id": "id_match"}),
-            "team": forms.HiddenInput(attrs={"id": "id_team"}),
-            "player": forms.HiddenInput(attrs={"id": "id_player"}),
             "cover_image": forms.ClearableFileInput(attrs={"class": "ed-file-hidden", "accept": "image/*"}),
             "image_alt": forms.TextInput(attrs={"class": "input", "placeholder": "وصف الصورة البديل (Alt)"}),
             "image_credit": forms.TextInput(attrs={"class": "input", "placeholder": "عدسة هزازي سبورت"}),
@@ -101,6 +111,22 @@ class ArticleForm(forms.ModelForm):
             self.add_error("body", _("يرجى إضافة فقرة واحدة أو صورة واحدة على الأقل داخل محتوى الخبر."))
         return cleaned
 
+    def sync_entities(self, obj: Article) -> None:
+        """Persist M2M entities and keep primary single FKs synced to first selected item."""
+        def _ids(key: str) -> list[int]:
+            raw = (self.cleaned_data.get(key) or "").strip()
+            return list(dict.fromkeys(int(x) for x in raw.split(",") if x.strip().isdigit()))
+
+        l_ids, t_ids, p_ids, m_ids = _ids("leagues_ids"), _ids("teams_ids"), _ids("players_ids"), _ids("matches_ids")
+        obj.leagues.set(l_ids)
+        obj.teams.set(t_ids)
+        obj.players.set(p_ids)
+        obj.matches.set(m_ids)
+        Article.objects.filter(pk=obj.pk).update(
+            league_id=l_ids[0] if l_ids else None, team_id=t_ids[0] if t_ids else None,
+            player_id=p_ids[0] if p_ids else None, match_id=m_ids[0] if m_ids else None,
+        )
+
     def save(self, commit: bool = True) -> Article:
         obj = super().save(commit=False)
         blocks = self.cleaned_data.get("parsed_blocks")
@@ -111,6 +137,7 @@ class ArticleForm(forms.ModelForm):
             obj.gallery = gallery
         if commit:
             obj.save()
+            self.sync_entities(obj)
         return obj
 
 

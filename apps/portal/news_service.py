@@ -31,7 +31,7 @@ def get_news_list_data(*, category: str = "", q: str = "", tag: str = "", page: 
         .only(
             "id", "title", "subtitle", "slug", "excerpt", "category", "tags",
             "published_at", "is_breaking", "is_pinned", "views_count", "reading_time_minutes",
-            "cover_image", "cover_media__id", "cover_media__file",
+            "cover_image", "cover_image_url", "cover_media__id", "cover_media__file",
             "league__id", "league__name", "league__name_ar", "league__slug",
         )
     )
@@ -85,7 +85,8 @@ def get_article_detail_data(slug: str) -> dict[str, Any]:
         Article.objects.filter(live_articles_q(now))
         .select_related(
             "created_by", "cover_media", "league", "team", "player", "match__home_team", "match__away_team"
-        ),
+        )
+        .prefetch_related("leagues", "teams", "players", "matches__home_team", "matches__away_team"),
         slug=slug,
     )
     Article.objects.filter(pk=article.pk).update(views_count=F("views_count") + 1)
@@ -103,13 +104,29 @@ def get_article_detail_data(slug: str) -> dict[str, Any]:
             item["yt_embed"] = _youtube_embed_url(item.get("url", ""))
         blocks.append(item)
 
+    def _merge(m2m_items, primary_obj):
+        out = list(m2m_items)
+        if primary_obj and all(o.pk != primary_obj.pk for o in out):
+            out.insert(0, primary_obj)
+        return out
+
+    linked_leagues = _merge(article.leagues.all(), article.league)
+    linked_teams = _merge(article.teams.all(), article.team)
+    linked_players = _merge(article.players.all(), article.player)
+    linked_matches = _merge(article.matches.all(), article.match)
+    league_ids = [lg.pk for lg in linked_leagues]
+
     tags = [t.strip() for t in (article.tags or "").split(",") if t.strip()]
+    related_q = Q(category=article.category)
+    if league_ids:
+        related_q |= Q(league_id__in=league_ids) | Q(leagues__id__in=league_ids)
     related = list(
         Article.objects.filter(live_articles_q(now))
         .exclude(pk=article.pk)
-        .filter(Q(category=article.category) | (Q(league_id=article.league_id) if article.league_id else Q()))
+        .filter(related_q)
         .select_related("cover_media")
-        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_media__file")
+        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_image_url", "cover_media__file")
+        .distinct()
         .order_by("-published_at", "-created_at")[:4]
     )
 
@@ -118,5 +135,9 @@ def get_article_detail_data(slug: str) -> dict[str, Any]:
         "blocks": blocks,
         "gallery": article.gallery or [],
         "tags": tags,
+        "linked_leagues": linked_leagues,
+        "linked_teams": linked_teams,
+        "linked_players": linked_players,
+        "linked_matches": linked_matches,
         "related_articles": related,
     }

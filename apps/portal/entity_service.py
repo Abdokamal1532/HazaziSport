@@ -96,10 +96,12 @@ def get_team_detail_data(team_id: int) -> dict[str, Any]:
 
     now = timezone.now()
     team_news = list(
-        Article.objects.filter(status=Article.StatusChoices.PUBLISHED, team_id=team.pk)
+        Article.objects.filter(status=Article.StatusChoices.PUBLISHED)
+        .filter(Q(team_id=team.pk) | Q(teams__id=team.pk))
         .filter(Q(published_at__isnull=True) | Q(published_at__lte=now))
         .select_related("cover_media")
-        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_media__file")
+        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_image_url", "cover_media__file")
+        .distinct()
         .order_by("-published_at", "-created_at")[:6]
     )
 
@@ -155,10 +157,12 @@ def get_player_detail_data(player_id: int) -> dict[str, Any]:
 
     now = timezone.now()
     player_news = list(
-        Article.objects.filter(status=Article.StatusChoices.PUBLISHED, player_id=player.pk)
+        Article.objects.filter(status=Article.StatusChoices.PUBLISHED)
+        .filter(Q(player_id=player.pk) | Q(players__id=player.pk))
         .filter(Q(published_at__isnull=True) | Q(published_at__lte=now))
         .select_related("cover_media")
-        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_media__file")
+        .only("id", "title", "slug", "excerpt", "category", "reading_time_minutes", "views_count", "cover_image", "cover_image_url", "cover_media__file")
+        .distinct()
         .order_by("-published_at", "-created_at")[:6]
     )
 

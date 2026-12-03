@@ -61,14 +61,21 @@ class Article(AuditedModel):
         MediaAsset, verbose_name=_("صورة من المكتبة"), on_delete=models.SET_NULL, null=True, blank=True, related_name="articles"
     )
     cover_image = models.ImageField(_("أو رفع صورة غلاف"), upload_to="editorial/news/%Y/%m/", null=True, blank=True)
+    cover_image_url = models.URLField(_("رابط صورة غلاف خارجي"), max_length=500, blank=True)
     image_alt = models.CharField(_("وصف الصورة (Alt)"), max_length=220, blank=True)
     image_credit = models.CharField(_("حقوق التصوير"), max_length=140, blank=True)
+    author_name = models.CharField(_("اسم الكاتب"), max_length=120, blank=True, default="هزازي سبورت")
+    source_url = models.URLField(_("رابط المصدر الأصلي"), max_length=500, null=True, blank=True, unique=True, db_index=True)
 
-    # Sports entity links
+    # Sports entity links (primary FK kept for backwards compatibility + multi-select M2M)
     league = models.ForeignKey(League, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
     match = models.ForeignKey(Match, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
     team = models.ForeignKey(Team, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
     player = models.ForeignKey(Player, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
+    leagues = models.ManyToManyField(League, verbose_name=_("الدوريات المرتبطة"), blank=True, related_name="multi_articles")
+    matches = models.ManyToManyField(Match, verbose_name=_("المباريات المرتبطة"), blank=True, related_name="multi_articles")
+    teams = models.ManyToManyField(Team, verbose_name=_("الأندية المرتبطة"), blank=True, related_name="multi_articles")
+    players = models.ManyToManyField(Player, verbose_name=_("اللاعبون المرتبطون"), blank=True, related_name="multi_articles")
 
     # SEO & Analytics
     focus_keyword = models.CharField(_("الكلمة المفتاحية"), max_length=120, blank=True)
@@ -91,7 +98,7 @@ class Article(AuditedModel):
             return self.cover_image.url
         if self.cover_media and self.cover_media.file:
             return self.cover_media.file.url
-        return ""
+        return self.cover_image_url or ""
 
     @property
     def is_live_on_homepage(self) -> bool:

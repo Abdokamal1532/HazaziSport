@@ -131,28 +131,28 @@
         </div>
       </div>
 
-      <!-- 4. الربط بالكيانات الرياضية (بحث فوري + جلب 10 فقط + تحميل تلقائي عند التمرير) -->
+      <!-- 4. الربط بالكيانات الرياضية (اختيار متعدد + بحث فوري + جلب 10 فقط) -->
       <div class="ed-card">
         <div class="ed-card-header">
-          <h3 class="ed-card-title">🔗 {% trans "الربط بالدوري والنادي والمباراة واللاعب" %}</h3>
-          <span class="badge badge-teal">{% trans "بحث ذكي · 10 عناصر عند التمرير" %}</span>
+          <h3 class="ed-card-title">🔗 {% trans "الربط بالدوريات والأندية والمباريات واللاعبين" %}</h3>
+          <span class="badge badge-teal">{% trans "اختيار متعدد · بحث ذكي" %}</span>
         </div>
         <div class="pro-form-grid">
           <div class="form-group">
-            <label class="form-label">🏆 {% trans "ربط بدوري" %}</label>
-            {% include "editorial/_async_picker.html" with kind="league" field=form.league input_id="id_league" placeholder="ابحث عن دوري (عربي أو إنجليزي)..." initial_label=picked.league %}
+            <label class="form-label">🏆 {% trans "ربط بدوريات (يمكن اختيار أكثر من دوري)" %}</label>
+            {% include "editorial/_async_picker.html" with kind="league" field=form.leagues_ids input_id="id_leagues_ids" placeholder="ابحث واختر دورياً أو أكثر..." multi=1 initial_items_json=picked_multi.leagues %}
           </div>
           <div class="form-group">
-            <label class="form-label">🛡️ {% trans "ربط بنادي" %}</label>
-            {% include "editorial/_async_picker.html" with kind="team" field=form.team input_id="id_team" placeholder="ابحث عن نادي..." initial_label=picked.team %}
+            <label class="form-label">🛡️ {% trans "ربط بأندية (يمكن اختيار أكثر من نادي)" %}</label>
+            {% include "editorial/_async_picker.html" with kind="team" field=form.teams_ids input_id="id_teams_ids" placeholder="ابحث واختر نادياً أو أكثر..." multi=1 initial_items_json=picked_multi.teams %}
           </div>
           <div class="form-group">
-            <label class="form-label">🏟️ {% trans "ربط بمباراة" %}</label>
-            {% include "editorial/_async_picker.html" with kind="match" field=form.match input_id="id_match" placeholder="ابحث باسم الفريق أو الدوري..." initial_label=picked.match %}
+            <label class="form-label">🏟️ {% trans "ربط بمباريات (يمكن اختيار أكثر من مباراة)" %}</label>
+            {% include "editorial/_async_picker.html" with kind="match" field=form.matches_ids input_id="id_matches_ids" placeholder="ابحث واختر مباراة أو أكثر..." multi=1 initial_items_json=picked_multi.matches %}
           </div>
           <div class="form-group">
-            <label class="form-label">⚽ {% trans "ربط بلاعب" %}</label>
-            {% include "editorial/_async_picker.html" with kind="player" field=form.player input_id="id_player" placeholder="ابحث عن لاعب..." initial_label=picked.player %}
+            <label class="form-label">⚽ {% trans "ربط بلاعبين (يمكن اختيار أكثر من لاعب)" %}</label>
+            {% include "editorial/_async_picker.html" with kind="player" field=form.players_ids input_id="id_players_ids" placeholder="ابحث واختر لاعباً أو أكثر..." multi=1 initial_items_json=picked_multi.players %}
           </div>
         </div>
       </div>
@@ -243,4 +243,4 @@
 </form>
 {% endblock %}
 
-{% block extra_js %}<script defer src="{% static 'js/editorial/pro_editor.js' %}"></script>{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/editorial/pro_editor.js' %}?v=2.0"></script>{% endblock %}
