@@ -1,5 +1,8 @@
 """Centralized quota tracking and rate-limit enforcement across all 5 providers."""
 
+from contextlib import suppress
+
+from django.db import InterfaceError, OperationalError, close_old_connections, connection
 from django.db.models import F
 from django.utils import timezone
 
@@ -42,10 +45,19 @@ def record_usage(provider: str, entity: str = "default") -> int:
     cfg = PROVIDER_LIMITS.get(provider, {"limit": 60, "window": "minute"})
     w_key = _window_key(str(cfg["window"]))
     ent = entity if cfg.get("per_entity") else "default"
-    obj, created = ApiUsage.objects.get_or_create(
-        provider=provider, entity=ent, window_key=w_key, defaults={"count": 1}
-    )
-    if not created:
-        ApiUsage.objects.filter(pk=obj.pk).update(count=F("count") + 1)
-        obj.refresh_from_db(fields=["count"])
-    return obj.count
+    for attempt in range(2):
+        try:
+            obj, created = ApiUsage.objects.get_or_create(
+                provider=provider, entity=ent, window_key=w_key, defaults={"count": 1}
+            )
+            if not created:
+                ApiUsage.objects.filter(pk=obj.pk).update(count=F("count") + 1)
+                obj.refresh_from_db(fields=["count"])
+            return obj.count
+        except (OperationalError, InterfaceError):
+            with suppress(Exception):
+                connection.close()
+                close_old_connections()
+            if attempt == 1:
+                return 0
+    return 0

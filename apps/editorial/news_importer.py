@@ -16,6 +16,7 @@ from django.utils.dateparse import parse_datetime
 
 from apps.editorial.models import Article
 from apps.editorial.news_entity_matcher import match_sports_entities
+from apps.editorial.news_media import store_news_image_in_db
 from apps.editorial.news_scraper import (
     YS_HEADERS,
     fetch_and_parse_article,
@@ -150,17 +151,29 @@ def sync_yallashoot_news(
                     status = Article.StatusChoices.DRAFT
                     model_used = f"DRAFT_FALLBACK ({g_err})"
 
-                blocks = _build_blocks(paras, raw.get("inner_headings") or [], raw.get("inline_images") or [], raw.get("embeds") or [])
+                tags_str = ", ".join(raw.get("tags") or [])[:260]
+                cover_asset = store_news_image_in_db(
+                    client, raw.get("main_image") or "", title=title, tags=tags_str
+                )
+                stored_inlines: list[str] = []
+                for inl_url in raw.get("inline_images") or []:
+                    inl_asset = store_news_image_in_db(client, inl_url, title=title, tags=tags_str)
+                    if inl_asset and inl_asset.file:
+                        stored_inlines.append(inl_asset.file.url)
+
+                blocks = _build_blocks(paras, raw.get("inner_headings") or [], stored_inlines, raw.get("embeds") or [])
                 art = Article.objects.create(
                     title=title,
                     excerpt=excerpt,
                     blocks=blocks,
                     category=cat,
                     status=status,
-                    tags=", ".join(raw.get("tags") or [])[:260],
+                    tags=tags_str,
                     published_at=pub_dt if isinstance(pub_dt, datetime) else timezone.now(),
-                    cover_image_url=(raw.get("main_image") or "")[:500],
+                    cover_media=cover_asset,
+                    cover_image_url="" if cover_asset else (raw.get("main_image") or "")[:500],
                     image_alt=title[:220],
+                    image_credit="هزازي سبورت",
                     author_name="هزازي سبورت",
                     source_url=url,
                     league=leagues[0] if leagues else None,

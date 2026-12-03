@@ -9,6 +9,7 @@ from typing import Any
 
 import httpx
 from django.conf import settings
+from django.db import close_old_connections
 
 from apps.sync.providers.base import BaseProvider, ProviderError, sanitize_url
 from apps.sync.quota import record_usage
@@ -103,6 +104,7 @@ class SofaScoreProvider(BaseProvider):
             self._warmed = True
 
     def _reset_session(self) -> None:
+        close_old_connections()
         if cffi_requests is not None:
             profile = random.choice(_IMPERSONATE_PROFILES)
             self._session = cffi_requests.Session(impersonate=profile)
@@ -115,12 +117,7 @@ class SofaScoreProvider(BaseProvider):
             )
         self._warmed = False
 
-    def request(
-        self,
-        path: str,
-        params: dict[str, Any] | None = None,
-        for_lineups: bool = False,
-    ) -> dict[str, Any]:
+    def request(self, path: str, params: dict[str, Any] | None = None, for_lineups: bool = False) -> dict[str, Any]:
         global _LAST_SOFA_REQ
         url = f"{self.base_url.rstrip('/')}/{path.lstrip('/')}"
         backoff_waits = (self.ban_wait_seconds,) * 6 if self.calm_mode else (8.0, 20.0)
@@ -130,6 +127,7 @@ class SofaScoreProvider(BaseProvider):
                 if callable(self.on_wait):
                     self.on_wait(f"[COOLDOWN] Auto-rest {int(self.cooldown_seconds)}s after {self._req_counter} requests...")
                 time.sleep(self.cooldown_seconds)
+                close_old_connections()
             with _SOFA_PACE_LOCK:
                 delay = random.uniform(*self.delay_range)
                 wait = delay - (time.monotonic() - _LAST_SOFA_REQ)

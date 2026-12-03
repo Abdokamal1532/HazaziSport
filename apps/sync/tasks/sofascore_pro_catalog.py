@@ -138,6 +138,7 @@ def run_pro_catalog_sync(
         f"       Remaining after DB Checkpoint: {len(ordered)} tournaments"
     )
 
+    close_old_connections()
     emit("[LIVE] Syncing live matches + 7-day schedule first...")
     c_live, u_live = sync_sofascore_live_and_scheduled(provider)
     emit(f"[LIVE] Done: +{c_live} new / ~{u_live} updated | {_db_line_en()}")
@@ -239,12 +240,11 @@ def run_pro_catalog_sync(
                 t_str = f" | Transfers: +{len(ex.get('transfers_in', []))}/-{len(ex.get('transfers_out', []))}" if ex else ""
                 emit(f"    -> Team {t_idx}/{len(league_teams)}: {team.name}{v_str}{c_str} | Squad +{c_p}/~{u_p}{t_str}{p_str}")
             except Exception as exc:
+                close_old_connections()
                 emit(f"    -> [WARN] Team {t_idx}/{len(league_teams)} (#{tm_id}) skipped error: {exc}")
-
         League.objects.filter(pk=league.pk).update(last_synced_at=timezone.now())
         totals["leagues_done"] += 1
         emit(f"  [DONE] {en} saved in Checkpoint | {_db_line_en()}")
-
     if enrich_top_players > 0:
         totals["top_players_enriched"] = enrich_top_players_batch(enrich_top_players, log=emit)
     return totals
